@@ -2,7 +2,7 @@
 
 import { LOCAL_STORAGE_KEY_PREFIX } from '@/utils/constants';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 
 const commonContext = {
   currentUrl: null,
@@ -36,10 +36,22 @@ export default function CommonProvider({ children }) {
     }
   }, [isReady]);
 
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const queryString = searchParams.toString();
-  const fullPath = queryString ? `${pathname}?${queryString}` : pathname;
+  const pathname = useMemo(() => {
+    if (typeof window === 'undefined') return '';
+    return window.location.pathname;
+  }, []);
+  const queryString = useMemo(() => {
+    if (typeof window === 'undefined') return '';
+
+    const params = new URLSearchParams(window.location.search).toString();
+    return params ? params : '';
+  }, []);
+  const fullPath = useMemo(() => {
+    if (queryString) {
+      return `${pathname}?${queryString}`;
+    }
+    return pathname;
+  }, [pathname, queryString]);
 
   useEffect(() => {
     if (!isReady) return;

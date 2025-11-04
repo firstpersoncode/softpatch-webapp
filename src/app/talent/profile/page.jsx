@@ -14,7 +14,6 @@ import {
 import {
   AttachFile,
   Close,
-  Edit,
   Info,
   InsertDriveFileOutlined,
 } from '@mui/icons-material';
@@ -205,7 +204,10 @@ export default function Profile() {
   return (
     <Box sx={{ maxHeight: '100vh', overflowY: 'auto', pb: 4 }}>
       <Container maxWidth='md'>
-        <Header actions={<ProfileMenu disabled={submitting} />} />
+        <Header
+          onBack={handleBack}
+          actions={<ProfileMenu disabled={submitting} />}
+        />
         <Stack
           direction='row'
           alignItems='center'
@@ -215,7 +217,12 @@ export default function Profile() {
           <Typography
             variant='h5'
             fontWeight='600'
-            sx={{ fontSize: '1.25rem', textAlign: 'center', my: 4, width: '100%' }}
+            sx={{
+              fontSize: '1.25rem',
+              textAlign: 'center',
+              my: 4,
+              width: '100%',
+            }}
           >
             {profile ? 'Update Your Profile' : 'Create Your Profile'}
           </Typography>

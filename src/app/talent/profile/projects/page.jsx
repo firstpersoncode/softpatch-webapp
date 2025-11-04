@@ -16,7 +16,7 @@ import {
   Dialog,
   Skeleton,
 } from '@mui/material';
-import { Add, Delete, Edit, EditNote, FolderCopy } from '@mui/icons-material';
+import { Add, Delete, EditNote, FolderCopy } from '@mui/icons-material';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSnackbar } from 'notistack';
@@ -211,7 +211,10 @@ export default function Projects() {
   return (
     <Box sx={{ maxHeight: '100vh', overflowY: 'auto', pb: 4 }}>
       <Container maxWidth='md'>
-        <Header actions={<ProfileMenu disabled={submitting} />} />
+        <Header
+          onBack={handleBack}
+          actions={<ProfileMenu disabled={submitting} />}
+        />
         <Typography
           variant='h5'
           fontWeight='600'

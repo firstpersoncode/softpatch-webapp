@@ -1,4 +1,4 @@
-import { Edit, Menu } from '@mui/icons-material';
+import { Edit, Home, Menu } from '@mui/icons-material';
 import {
   Button,
   Drawer,
@@ -13,7 +13,7 @@ import { useState } from 'react';
 
 export default function ProfileMenu({ disabled }) {
   const items = [
-    { label: 'Basic', href: '/talent/profile' },
+    { label: 'Profile', href: '/talent/profile' },
     { label: 'Experiences', href: '/talent/profile/experiences' },
     { label: 'Portfolio', href: '/talent/profile/projects' },
     { label: 'Skills', href: '/talent/profile/skills' },
@@ -39,8 +39,29 @@ export default function ProfileMenu({ disabled }) {
           <Menu />
         </IconButton>
 
-        <Drawer anchor='right' open={open} onClose={toggleDrawer}>
-          <Stack direction='column' alignItems='flex-end' spacing={2} sx={{ p: 2, width: 200 }}>
+        <Drawer
+          anchor='right'
+          open={open}
+          onClose={toggleDrawer}
+          ModalProps={{
+            keepMounted: true, // Better open performance on mobile
+          }}
+        >
+          <Stack
+            direction='column'
+            alignItems='flex-start'
+            spacing={2}
+            sx={{ p: 2, width: 200 }}
+          >
+            <Button
+              LinkComponent={Link}
+              href='/talent'
+              size='large'
+              variant='text'
+              startIcon={<Home />}
+            >
+              Home
+            </Button>
             {items.map((item) => (
               <Button
                 key={item.label}
@@ -50,6 +71,7 @@ export default function ProfileMenu({ disabled }) {
                 sx={{
                   textTransform: 'none',
                   fontWeight: currentPath === item.href ? '600' : '400',
+                  justifyContent: 'flex-start',
                 }}
                 variant={currentPath === item.href ? 'outlined' : 'text'}
                 endIcon={

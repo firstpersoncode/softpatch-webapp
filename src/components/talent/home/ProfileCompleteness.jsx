@@ -48,49 +48,59 @@ export default function ProfileCompleteness() {
       return {
         message: 'Add your name to make your profile more personal.',
         action: '/talent/profile?field=name',
-      };
-    if (!profile?.job_title)
-      return {
-        message: 'Include your job title to attract relevant employers.',
-        action: '/talent/profile?field=job_title',
-      };
-    if (!profile?.country)
-      return {
-        message: 'Specify your country to connect with local opportunities.',
-        action: '/talent/profile?field=country',
-      };
-    if (!profile?.nationality)
-      return {
-        message: 'Add your nationality to enhance your profile credibility.',
-        action: '/talent/profile?field=nationality',
+        actionLabel: 'Add Name',
       };
     if (!profile?.dob)
       return {
         message:
           'Providing your date of birth can help employers understand your background.',
         action: '/talent/profile?field=dob',
+        actionLabel: 'Add Date of Birth',
       };
+    if (!profile?.job_title)
+      return {
+        message: 'Include your job title to attract relevant employers.',
+        action: '/talent/profile?field=job_title',
+        actionLabel: 'Add Job Title',
+      };
+    if (!profile?.country)
+      return {
+        message: 'Specify your country to connect with local opportunities.',
+        action: '/talent/profile?field=country',
+        actionLabel: 'Add Country',
+      };
+    if (!profile?.nationality)
+      return {
+        message: 'Add your nationality to enhance your profile credibility.',
+        action: '/talent/profile?field=nationality',
+        actionLabel: 'Add Nationality',
+      };
+
     if (!profile?.about)
       return {
         message:
           'Write a brief about yourself to showcase your personality and skills.',
         action: '/talent/profile?field=about',
+        actionLabel: 'Add About',
       };
     if (experiences.length === 0)
       return {
         message:
           'Add work experiences to demonstrate your professional background.',
         action: '/talent/profile/experiences',
+        actionLabel: 'Add Work Experience',
       };
     if (projects.length === 0)
       return {
         message: 'Showcase your projects to highlight your practical skills.',
         action: '/talent/profile/projects',
+        actionLabel: 'Add Projects',
       };
     if (skills.length === 0)
       return {
         message: 'List your skills to attract potential employers.',
         action: '/talent/profile/skills',
+        actionLabel: 'Add Skills',
       };
 
     return { message: '', action: null };
@@ -146,7 +156,7 @@ export default function ProfileCompleteness() {
 
         <Box>
           {!entityQuery.isFetched ? (
-            <Skeleton width={100} height={80} />
+            <Skeleton width={100} height={50} />
           ) : (
             <Typography
               variant='h3'
@@ -222,7 +232,7 @@ export default function ProfileCompleteness() {
                 href={recommendation.action}
                 sx={{ textTransform: 'none' }}
               >
-                Complete Now
+                {recommendation.actionLabel || 'Take Action'}
               </Button>
             )}
           </Box>
@@ -239,7 +249,7 @@ export default function ProfileCompleteness() {
           </Typography>
         )
       ) : (
-        <Skeleton width={200} height={40} sx={{ mt: 2 }} />
+        <Skeleton width="100%" height={40} />
       )}
     </Paper>
   );

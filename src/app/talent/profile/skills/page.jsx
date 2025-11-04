@@ -15,7 +15,7 @@ import {
   Skeleton,
   Box,
 } from '@mui/material';
-import { Add, Delete, Edit, EditNote, HotelClass } from '@mui/icons-material';
+import { Add, Delete, EditNote, HotelClass } from '@mui/icons-material';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSnackbar } from 'notistack';
 import { useSession } from '@/providers/SessionProvider';
@@ -24,7 +24,6 @@ import { useSaveSkills } from '@/services/talent/profile';
 import FormSection from '@/components/talent/profile/FormSection';
 import { useTalentCommon } from '@/providers/talent/TalentCommonProvider';
 import SkillDialog from '@/components/talent/profile/SkillDialog';
-import Link from 'next/link';
 import Header from '@/components/talent/Header';
 import ProfileMenu from '@/components/talent/profile/ProfileMenu';
 
@@ -157,7 +156,10 @@ export default function Skills() {
   return (
     <Box sx={{ maxHeight: '100vh', overflowY: 'auto', pb: 4 }}>
       <Container maxWidth='md'>
-        <Header actions={<ProfileMenu disabled={submitting} />} />
+        <Header
+          onBack={handleBack}
+          actions={<ProfileMenu disabled={submitting} />}
+        />
         <Typography
           variant='h5'
           fontWeight='600'

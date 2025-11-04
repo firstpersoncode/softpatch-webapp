@@ -1,8 +1,9 @@
-import { Box, Button, Typography } from '@mui/material';
+import { Box, Button, IconButton, Typography } from '@mui/material';
 import Link from 'next/link';
 import Logo from '../Logo';
+import { ArrowBack } from '@mui/icons-material';
 
-export default function Header({ logoMarginLeft = 0, actions }) {
+export default function Header({ actions, onBack }) {
   return (
     <Box
       component='header'
@@ -11,7 +12,7 @@ export default function Header({ logoMarginLeft = 0, actions }) {
         py: 3,
         display: 'flex',
         alignItems: 'center',
-        gap: 2,
+        gap: 1,
         position: 'sticky',
         top: 0,
         width: '100%',
@@ -19,11 +20,19 @@ export default function Header({ logoMarginLeft = 0, actions }) {
         zIndex: 500,
       }}
     >
+      {onBack && (
+        <IconButton
+          onClick={onBack}
+          size="small"
+        >
+          <ArrowBack />
+        </IconButton>
+      )}
       <Button
         variant='text'
         component={Link}
         href='/talent'
-        sx={{ minWidth: 'auto', textTransform: 'none', p: 0, ml: logoMarginLeft }}
+        sx={{ minWidth: 'auto', textTransform: 'none', p: 0 }}
       >
         <Logo />
       </Button>

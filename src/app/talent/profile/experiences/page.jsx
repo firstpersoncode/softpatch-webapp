@@ -31,7 +31,6 @@ import FormSection from '@/components/talent/profile/FormSection';
 import { useTalentCommon } from '@/providers/talent/TalentCommonProvider';
 import ExperienceDialog from '@/components/talent/profile/ExperienceDialog';
 import Header from '@/components/talent/Header';
-import ProfileMenu from '@/components/talent/profile/ProfileMenu';
 
 export default function Experiences() {
   const { enqueueSnackbar } = useSnackbar();
@@ -210,7 +209,7 @@ export default function Experiences() {
       <Container maxWidth='md'>
         <Header
           onBack={handleBack}
-          actions={<ProfileMenu disabled={submitting} />}
+          // actions={<ProfileMenu disabled={submitting} />}
         />
         <Typography variant='h5' fontWeight='600' sx={{ fontSize: '1.25rem', textAlign: 'center', my: 4, width: '100%' }}>
           {experiences?.length > 0

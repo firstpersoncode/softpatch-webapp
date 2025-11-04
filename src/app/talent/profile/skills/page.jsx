@@ -25,7 +25,6 @@ import FormSection from '@/components/talent/profile/FormSection';
 import { useTalentCommon } from '@/providers/talent/TalentCommonProvider';
 import SkillDialog from '@/components/talent/profile/SkillDialog';
 import Header from '@/components/talent/Header';
-import ProfileMenu from '@/components/talent/profile/ProfileMenu';
 
 export default function Skills() {
   const { enqueueSnackbar } = useSnackbar();
@@ -158,7 +157,7 @@ export default function Skills() {
       <Container maxWidth='md'>
         <Header
           onBack={handleBack}
-          actions={<ProfileMenu disabled={submitting} />}
+          // actions={<ProfileMenu disabled={submitting} />}
         />
         <Typography
           variant='h5'

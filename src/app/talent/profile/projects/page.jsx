@@ -27,7 +27,6 @@ import FormSection from '@/components/talent/profile/FormSection';
 import { useTalentCommon } from '@/providers/talent/TalentCommonProvider';
 import ProjectDialog from '@/components/talent/profile/ProjectDialog';
 import Header from '@/components/talent/Header';
-import ProfileMenu from '@/components/talent/profile/ProfileMenu';
 
 export default function Projects() {
   const { enqueueSnackbar } = useSnackbar();
@@ -213,7 +212,7 @@ export default function Projects() {
       <Container maxWidth='md'>
         <Header
           onBack={handleBack}
-          actions={<ProfileMenu disabled={submitting} />}
+          // actions={<ProfileMenu disabled={submitting} />}
         />
         <Typography
           variant='h5'

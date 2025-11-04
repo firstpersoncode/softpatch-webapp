@@ -30,7 +30,6 @@ import LabeledInput from '@/components/talent/profile/LabeledInput';
 import { useTalentCommon } from '@/providers/talent/TalentCommonProvider';
 import { differenceInYears } from 'date-fns';
 import Header from '@/components/talent/Header';
-import ProfileMenu from '@/components/talent/profile/ProfileMenu';
 
 export default function Profile() {
   const { enqueueSnackbar } = useSnackbar();
@@ -206,7 +205,7 @@ export default function Profile() {
       <Container maxWidth='md'>
         <Header
           onBack={handleBack}
-          actions={<ProfileMenu disabled={submitting} />}
+          // actions={<ProfileMenu disabled={submitting} />}
         />
         <Stack
           direction='row'

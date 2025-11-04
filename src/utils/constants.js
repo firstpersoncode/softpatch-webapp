@@ -1,0 +1,10 @@
+import { format } from "date-fns";
+
+export const BASE_API_URL =
+  process.env.NEXT_PUBLIC_BASE_API_URL || 'http://localhost:8000/api';
+export const LOCAL_STORAGE_KEY_PREFIX = '__webapp_';
+export const YEARS = Array.from(
+  { length: Number(format(new Date(), 'yyyy')) - 1980 },
+  (_, i) => String(i + 1 + 1980)
+);
+export const PROFILE_COMPLETER_STORAGE_KEY = 'profile_completer_data';

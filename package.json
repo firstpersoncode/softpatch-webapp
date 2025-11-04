@@ -1,38 +1,32 @@
 {
-  "name": "landing_page",
+  "name": "webapp",
   "version": "0.1.0",
   "private": true,
-  "dependencies": {
-    "@testing-library/jest-dom": "^5.17.0",
-    "@testing-library/react": "^13.4.0",
-    "@testing-library/user-event": "^13.5.0",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "react-scripts": "5.0.1",
-    "web-vitals": "^2.1.4"
-  },
   "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start",
+    "lint": "eslint"
   },
-  "eslintConfig": {
-    "extends": [
-      "react-app",
-      "react-app/jest"
-    ]
+  "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@mui/icons-material": "^7.3.4",
+    "@mui/material": "^7.3.4",
+    "@mui/x-date-pickers": "^8.15.0",
+    "@tanstack/react-query": "^5.90.5",
+    "axios": "^1.12.2",
+    "date-fns": "^4.1.0",
+    "lodash.debounce": "^4.0.8",
+    "next": "16.0.0",
+    "notistack": "^3.0.2",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "react-verification-input": "^4.2.2"
   },
-  "browserslist": {
-    "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 1 chrome version",
-      "last 1 firefox version",
-      "last 1 safari version"
-    ]
+  "devDependencies": {
+    "@tanstack/react-query-devtools": "^5.90.2",
+    "eslint": "^9",
+    "eslint-config-next": "16.0.0"
   }
 }

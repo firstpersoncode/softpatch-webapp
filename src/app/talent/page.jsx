@@ -2,11 +2,15 @@
 
 import { useSession } from '@/providers/SessionProvider';
 import { useEffect } from 'react';
-import { Box, Button, Typography } from '@mui/material';
-import { signOut } from '@/services/session';
+import { Container, Grid } from '@mui/material';
+import ProfileHeader from '@/components/talent/home/ProfileHeader';
+import SideBar from '@/components/talent/home/Sidebar';
+import SkillTestsRecommendation from '@/components/talent/home/SkillTestsRecommendation';
+import ProfileCompleteness from '@/components/talent/home/ProfileCompleteness';
+import Header from '@/components/talent/header';
 
 export default function Home() {
-  const { createCheckSession, user } = useSession();
+  const { createCheckSession } = useSession();
 
   useEffect(() => {
     const checkSession = createCheckSession({
@@ -25,21 +29,21 @@ export default function Home() {
   }, [createCheckSession]);
 
   return (
-    <Box>
-      <Typography variant='h4' gutterBottom>
-        Welcome to the Talent Page
-      </Typography>
-
-      {!!user && <Button
-        variant='contained'
-        color='primary'
-        onClick={() => {
-            alert('Logging out...')
-            signOut();
-        }}
+    <Grid container>
+      <Grid size={{ xs: 12, sm: 3 }}>
+        <SideBar />
+      </Grid>
+      <Grid
+        size={{ xs: 12, sm: 9 }}
+        sx={{ maxHeight: '100vh', overflowY: 'auto' }}
       >
-        Log Out
-      </Button>}
-    </Box>
+        <Container maxWidth='md'>
+          <Header logoMarginLeft={{ xs: '30px', sm: 0 }} />
+          <ProfileHeader />
+          <ProfileCompleteness />
+          <SkillTestsRecommendation />
+        </Container>
+      </Grid>
+    </Grid>
   );
 }

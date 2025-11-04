@@ -90,7 +90,7 @@ export async function validateGoogleToken(token) {
     document.title,
     window.location.pathname + window.location.search
   );
-  window.location.reload();
+  // window.location.reload();
 }
 
 export async function signInLinkedIn(role) {
@@ -119,7 +119,7 @@ export async function validateLinkedInToken(token) {
     document.title,
     window.location.pathname + window.location.search
   );
-  window.location.reload();
+  // window.location.reload();
 }
 
 export async function signOut() {

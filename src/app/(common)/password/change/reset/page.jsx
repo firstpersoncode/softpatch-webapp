@@ -88,7 +88,7 @@ export default function ResetPassword() {
     } catch (err) {
       const errorMessage =
         err.response?.data?.message || err.data?.message || err.message || err;
-      setError(errorMessage);
+    //   setError(errorMessage);
       console.error(errorMessage);
     } finally {
       setSubmitting(false);
@@ -107,7 +107,7 @@ export default function ResetPassword() {
         changePassword.error.message ||
         changePassword.error;
       setError(errorMessage);
-      if (!submitting) setSubmitting(false);
+      if (submitting) setSubmitting(false);
     }
   }, [changePassword.error, submitting]);
 

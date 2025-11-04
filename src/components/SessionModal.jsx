@@ -31,6 +31,8 @@ import {
 } from '@/services/session';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import Logo from './Logo';
 
 export default function SessionModal({ header, forRole, open, onClose }) {
   const [mode, setMode] = useState('sign-in');
@@ -40,6 +42,7 @@ export default function SessionModal({ header, forRole, open, onClose }) {
   const [cvisible, setCVisible] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
+  const router = useRouter();
 
   const signin = useSignIn();
   const signup = useSignUp();
@@ -102,7 +105,7 @@ export default function SessionModal({ header, forRole, open, onClose }) {
     } catch (err) {
       const errorMessage =
         err.response?.data?.message || err.data?.message || err.message || err;
-      setError(errorMessage);
+      // setError(errorMessage);
       console.error(errorMessage);
     } finally {
       setSubmitting(false);
@@ -119,16 +122,17 @@ export default function SessionModal({ header, forRole, open, onClose }) {
         password: form.password,
         role: forRole,
       });
+      router.push('/talent/profile/get-started');
       onClose();
     } catch (err) {
       const errorMessage =
         err.response?.data?.message || err.data?.message || err.message || err;
-      setError(errorMessage);
+      // setError(errorMessage);
       console.error(errorMessage);
     } finally {
       setSubmitting(false);
     }
-  }, [form, forRole, validation, signup, onClose]);
+  }, [form, forRole, router, validation, signup, onClose]);
 
   const handleSignInGoogle = useCallback(async () => {
     try {
@@ -169,7 +173,7 @@ export default function SessionModal({ header, forRole, open, onClose }) {
         serviceError.message ||
         serviceError;
       setError(errorMessage);
-      if (!submitting) setSubmitting(false);
+      if (submitting) setSubmitting(false);
     }
   }, [signin.error, signup.error, submitting]);
 
@@ -177,18 +181,8 @@ export default function SessionModal({ header, forRole, open, onClose }) {
     if (mode === 'sign-in') {
       return (
         <DialogContent>
-          <Box
-            sx={{
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              mb: 2,
-            }}
-          >
-            <Image src='/logo.png' alt='Softpatch' width={30} height={30} />
-            <Typography sx={{ fontSize: 14, ml: 1, fontWeight: 600 }}>
-              Softpatch
-            </Typography>
+          <Box sx={{ mb: 4 }}>
+            <Logo />
           </Box>
           {header ? (
             <Alert severity='info' sx={{ mb: 3 }}>
@@ -473,17 +467,11 @@ export default function SessionModal({ header, forRole, open, onClose }) {
           </Stack>
           <Box
             sx={{
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
               mb: 2,
               my: { xs: 4, sm: 0 },
             }}
           >
-            <Image src='/logo.png' alt='Softpatch' width={30} height={30} />
-            <Typography sx={{ fontSize: 14, ml: 1, fontWeight: 600 }}>
-              Softpatch
-            </Typography>
+            <Logo />
           </Box>
           <Box
             sx={{

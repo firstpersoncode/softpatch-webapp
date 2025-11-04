@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from 'react';
 import {
@@ -15,6 +16,7 @@ import {
 import SessionModal from '@/components/SessionModal';
 import debounce from 'lodash.debounce';
 import { Box } from '@mui/material';
+import { useRouter } from 'next/navigation';
 
 const sessionContext = {
   userQuery: {
@@ -30,23 +32,8 @@ const sessionContext = {
 
 const SessionContext = createContext(sessionContext);
 
-const googleValidator = async (token) => {
-  try {
-    await validateGoogleToken(token);
-  } catch (error) {
-    console.error('Error validating Google token:', error);
-  }
-};
-
-const linkedInValidator = async (token) => {
-  try {
-    await validateLinkedInToken(token);
-  } catch (error) {
-    console.error('Error validating LinkedIn token:', error);
-  }
-};
-
 export default function SessionProvider({ children }) {
+  const router = useRouter();
   const [user, setUser] = useState(sessionContext.user);
   const [forRole, setForRole] = useState(sessionContext.forRole);
   const [modal, setLoginModal] = useState(sessionContext.modal);
@@ -56,6 +43,7 @@ export default function SessionProvider({ children }) {
 
   const [isReady, setIsReady] = useState(false);
   const [tokenHashChecked, setTokenHashChecked] = useState(false);
+  const [oauthCallbackParams, setOauthCallbackParams] = useState(null);
 
   const { data, ...userQuery } = useGetUser();
 
@@ -103,23 +91,47 @@ export default function SessionProvider({ children }) {
   useEffect(() => {
     if (!isReady || tokenHashChecked) return;
 
-    const url = new URL(window.location.href);
-    const hash = url.hash;
-    const params = new URLSearchParams(hash.replace('#', '?'));
-    const token = params.get('token');
-    const provider = params.get('provider');
+    const validator = async () => {
+      const url = new URL(window.location.href);
+      const hash = url.hash;
+      const _params = new URLSearchParams(hash.replace('#', '?'));
+      const token = _params.get('token');
+      const provider = _params.get('provider');
+      const isNewUser = !!Number(_params.get('new_user'));
 
-    if (token && provider) {
-      if (provider === 'google') {
-        googleValidator(token);
-      } else if (provider === 'linkedin') {
-        linkedInValidator(token);
+      if (token && provider) {
+        try {
+          if (provider === 'google') {
+            await validateGoogleToken(token);
+          } else if (provider === 'linkedin') {
+            await validateLinkedInToken(token);
+          }
+        } catch (error) {
+          console.error('Error during token validation:', error);
+        }
       }
-    }
 
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setTokenHashChecked(true);
-  }, [isReady, tokenHashChecked]);
+      if (!oauthCallbackParams)
+        setOauthCallbackParams({
+          token,
+          provider,
+          isNewUser,
+        });
+
+      setTokenHashChecked(true);
+    };
+
+    validator();
+  }, [isReady, oauthCallbackParams, tokenHashChecked]);
+
+  useEffect(() => {
+    const otoken = oauthCallbackParams?.token;
+    const isNewUser = oauthCallbackParams?.isNewUser || false;
+
+    if (!!otoken && isNewUser && user?.entity_role === 'talent') {
+      router.push('/talent/profile/get-started');
+    }
+  }, [oauthCallbackParams, user?.entity_role, router]);
 
   return (
     <SessionContext.Provider

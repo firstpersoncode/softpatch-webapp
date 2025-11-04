@@ -48,8 +48,8 @@ const VerifyChangePassword = () => {
     } catch (err) {
       const errorMessage =
         err.response?.data?.message || err.data?.message || err.message || err;
-      setError(errorMessage);
-      console.error(err);
+    //   setError(errorMessage);
+      console.error(errorMessage);
     } finally {
       setSubmitting(false);
     }
@@ -73,7 +73,7 @@ const VerifyChangePassword = () => {
     } catch (err) {
       const errorMessage =
         err.response?.data?.message || err.data?.message || err.message || err;
-      setError(errorMessage);
+    //   setError(errorMessage);
       console.error(errorMessage);
     } finally {
       setSubmitting(false);
@@ -89,16 +89,17 @@ const VerifyChangePassword = () => {
   }, [code]);
 
   useEffect(() => {
-    if (requestChangePasswordVerification.error) {
+    if (requestChangePassword.error || requestChangePasswordVerification.error) {
+        const serviceError = requestChangePassword.error || requestChangePasswordVerification.error;
       const errorMessage =
-        requestChangePasswordVerification.error.response?.data?.message ||
-        requestChangePasswordVerification.error.data?.message ||
-        requestChangePasswordVerification.error.message ||
-        requestChangePasswordVerification.error;
+        serviceError.response?.data?.message ||
+        serviceError.data?.message ||
+        serviceError.message ||
+        serviceError;
       setError(errorMessage);
-      if (!submitting) setSubmitting(false);
+      if (submitting) setSubmitting(false);
     }
-  }, [requestChangePasswordVerification.error, submitting]);
+  }, [requestChangePassword.error, requestChangePasswordVerification.error, submitting]);
 
   return (
     <Box

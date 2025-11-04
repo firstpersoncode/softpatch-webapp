@@ -1,9 +1,8 @@
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
+import Providers from '@/providers/Providers';
 import CommonProvider from '@/providers/CommonProvider';
 import SessionProvider from '@/providers/SessionProvider';
-import TanstackProvider from '@/providers/TanstackProvider';
-import MuiProvider from '@/providers/MuiProvider';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -24,13 +23,11 @@ export default function RootLayout({ children }) {
   return (
     <html lang='en'>
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
-        <TanstackProvider>
-          <MuiProvider>
-            <CommonProvider>
-              <SessionProvider>{children}</SessionProvider>
-            </CommonProvider>
-          </MuiProvider>
-        </TanstackProvider>
+        <Providers>
+          <CommonProvider>
+            <SessionProvider>{children}</SessionProvider>
+          </CommonProvider>
+        </Providers>
       </body>
     </html>
   );

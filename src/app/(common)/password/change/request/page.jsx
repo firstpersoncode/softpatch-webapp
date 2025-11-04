@@ -15,6 +15,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useChangePassword } from '@/providers/ChangePasswordProvider';
 import { useRequestChangePassword } from '@/services/user';
+import Logo from '@/components/Logo';
 
 export default function RequestChangePassword() {
   const [submitting, setSubmitting] = useState(false);
@@ -54,7 +55,7 @@ export default function RequestChangePassword() {
     } catch (err) {
       const errorMessage =
         err.response?.data?.message || err.data?.message || err.message || err;
-      setError(errorMessage);
+      // setError(errorMessage);
       console.error(errorMessage);
     } finally {
       setSubmitting(false);
@@ -77,7 +78,7 @@ export default function RequestChangePassword() {
         requestChangePassword.error.message ||
         requestChangePassword.error;
       setError(errorMessage);
-      if (!submitting) setSubmitting(false);
+      if (submitting) setSubmitting(false);
     }
   }, [requestChangePassword.error, submitting]);
 
@@ -133,6 +134,8 @@ export default function RequestChangePassword() {
                 <ArrowBackOutlined />
               </IconButton>
             </Box>
+
+            <Logo sx={{ mb: 5, mx: 'auto' }} />
 
             <Box
               sx={{

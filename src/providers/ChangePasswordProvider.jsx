@@ -5,7 +5,7 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import { validateEmail } from '@/utils/helpers';
 import { useCommon } from './CommonProvider';
 
-const talentCommonContext = {
+const changePasswordContext = {
   form: {
     email: '',
   },
@@ -14,17 +14,17 @@ const talentCommonContext = {
   redirectUrl: '',
 };
 
-const ChangePasswordContext = createContext(talentCommonContext);
+const ChangePasswordContext = createContext(changePasswordContext);
 
 export default function ChangePasswordProvider({ children }) {
   const [isReady, setIsReady] = useState(false);
-  const [form, _setForm] = useState(talentCommonContext.form);
-  const [mode, setMode] = useState(talentCommonContext.mode);
+  const [form, _setForm] = useState(changePasswordContext.form);
+  const [mode, setMode] = useState(changePasswordContext.mode);
   const [countdownResend, setCountdownResend] = useState(
-    talentCommonContext.countdownResend
+    changePasswordContext.countdownResend
   );
   const [redirectUrl, _setRedirectUrl] = useState(
-    talentCommonContext.redirectUrl
+    changePasswordContext.redirectUrl
   );
   const { lastUrl } = useCommon();
 

@@ -17,7 +17,6 @@ const TalentCommonContext = createContext(talentCommonContext);
 
 export default function TalentCommonProvider({ children }) {
   const [isReady, setIsReady] = useState(false);
-
   const { user } = useSession();
   const { data, ...entityQuery } = useGetEntity({ enabled: isReady && !!user });
 
@@ -29,7 +28,9 @@ export default function TalentCommonProvider({ children }) {
   }, [isReady]);
 
   return (
-    <TalentCommonContext.Provider value={{ entityQuery, entity: data }}>
+    <TalentCommonContext.Provider
+      value={{ entityQuery, entity: data }}
+    >
       {children}
     </TalentCommonContext.Provider>
   );

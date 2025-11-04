@@ -7,7 +7,7 @@ import ProfileHeader from '@/components/talent/home/ProfileHeader';
 import SideBar from '@/components/talent/home/Sidebar';
 import SkillTestsRecommendation from '@/components/talent/home/SkillTestsRecommendation';
 import ProfileCompleteness from '@/components/talent/home/ProfileCompleteness';
-import Header from '@/components/talent/header';
+import Header from '@/components/talent/Header';
 
 export default function Home() {
   const { createCheckSession } = useSession();

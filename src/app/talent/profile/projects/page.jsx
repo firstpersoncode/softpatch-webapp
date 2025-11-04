@@ -26,7 +26,7 @@ import { useSaveProjects } from '@/services/talent/profile';
 import FormSection from '@/components/talent/profile/FormSection';
 import { useTalentCommon } from '@/providers/talent/TalentCommonProvider';
 import ProjectDialog from '@/components/talent/profile/ProjectDialog';
-import Header from '@/components/talent/header';
+import Header from '@/components/talent/Header';
 import ProfileMenu from '@/components/talent/profile/ProfileMenu';
 
 export default function Projects() {

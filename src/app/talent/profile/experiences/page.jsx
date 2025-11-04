@@ -31,7 +31,7 @@ import { useSaveExperiences } from '@/services/talent/profile';
 import FormSection from '@/components/talent/profile/FormSection';
 import { useTalentCommon } from '@/providers/talent/TalentCommonProvider';
 import ExperienceDialog from '@/components/talent/profile/ExperienceDialog';
-import Header from '@/components/talent/header';
+import Header from '@/components/talent/Header';
 import Link from 'next/link';
 import ProfileMenu from '@/components/talent/profile/ProfileMenu';
 

@@ -25,7 +25,7 @@ import FormSection from '@/components/talent/profile/FormSection';
 import { useTalentCommon } from '@/providers/talent/TalentCommonProvider';
 import SkillDialog from '@/components/talent/profile/SkillDialog';
 import Link from 'next/link';
-import Header from '@/components/talent/header';
+import Header from '@/components/talent/Header';
 import ProfileMenu from '@/components/talent/profile/ProfileMenu';
 
 export default function Skills() {

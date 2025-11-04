@@ -30,7 +30,7 @@ import FormSection from '@/components/talent/profile/FormSection';
 import LabeledInput from '@/components/talent/profile/LabeledInput';
 import { useTalentCommon } from '@/providers/talent/TalentCommonProvider';
 import { differenceInYears } from 'date-fns';
-import Header from '@/components/talent/header';
+import Header from '@/components/talent/Header';
 import ProfileMenu from '@/components/talent/profile/ProfileMenu';
 
 export default function Profile() {

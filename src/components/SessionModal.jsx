@@ -702,6 +702,7 @@ export default function SessionModal({
     handleSignInGoogle,
     handleSignInLinkedIn,
     error,
+    onClose,
     cvisible,
     handleSignUp,
   ]);

@@ -58,18 +58,23 @@ export default function SessionProvider({ children }) {
 
   const setForRole = (role) => {
     _setForRole(role);
-    localStorage.setItem(`${LOCAL_STORAGE_KEY_PREFIX}_forRole`, role);
+    if (!role) localStorage.removeItem(`${LOCAL_STORAGE_KEY_PREFIX}_forRole`);
+    else localStorage.setItem(`${LOCAL_STORAGE_KEY_PREFIX}_forRole`, role);
   };
 
   const createCheckSession = useCallback(
     (configs) =>
       debounce(async () => {
         if (!isReady || !tokenHashChecked) return;
-        if (configs?.closable) setModalClosable(configs.closable);
         if (configs?.role) setForRole(configs.role);
-        if (configs?.isPublic) return;
-
         if (configs?.header) setLoginModalHeader(configs.header);
+        setModalClosable(configs?.closable || false);
+
+        if (configs?.isPublic) {
+          setLoginModal(false);
+          return;
+        }
+
         if (userQuery.isFetched) {
           if (
             !data ||
@@ -87,8 +92,8 @@ export default function SessionProvider({ children }) {
   );
 
   const handleCloseModal = () => {
+    setModalClosable(false);
     setLoginModal(false);
-    setLoginModalHeader(null);
   };
 
   useEffect(() => {
@@ -182,6 +187,7 @@ export default function SessionProvider({ children }) {
         handleCloseModal,
         setLoginModalHeader,
         setModalMode,
+        setModalClosable,
         setUser,
       }}
     >

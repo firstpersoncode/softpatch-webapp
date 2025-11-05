@@ -36,7 +36,7 @@ import { useQueryClient } from '@tanstack/react-query';
 
 export default function HomeMenu() {
   const queryClient = useQueryClient();
-  const { setUser } = useSession();
+  const { setUser, setForRole } = useSession();
   const { entityQuery, entity } = useTalentCommon();
   const pathname = usePathname();
   const theme = useTheme();
@@ -510,6 +510,7 @@ export default function HomeMenu() {
               }
 
               setUser(null);
+              setForRole(null);
 
               router.replace('/');
             }}

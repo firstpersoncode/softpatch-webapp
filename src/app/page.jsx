@@ -24,6 +24,8 @@ import {
   List,
   ListItemText,
   Grid,
+  Alert,
+  Collapse,
 } from '@mui/material';
 import {
   Menu as MenuIcon,
@@ -32,8 +34,12 @@ import {
   Work as WorkIcon,
   Schedule as ScheduleIcon,
   AccountCircleOutlined,
+  Info,
+  InfoOutlined,
+  Close,
+  Tune,
 } from '@mui/icons-material';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Logo from '@/components/Logo';
 import { useSession } from '@/providers/SessionProvider';
 import Link from 'next/link';
@@ -194,17 +200,21 @@ export default function Home() {
     userQuery,
     createCheckSession,
     setLoginModal,
-    setModalMode,
     setForRole,
     setLoginModalHeader,
+    setModalClosable,
   } = useSession();
 
-  const [sidebarOpen, setSidebarOpen] = useState(true); // Always open on desktop, controlled by drawer variant
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [jobs] = useState(generateMockJobs());
 
   const [anchorEl, setAnchorEl] = useState(null);
-  const [authType, setAuthType] = useState(null);
+  const [alert, setAlert] = useState(true);
+
+  const displayAlert = useMemo(() => {
+    return userQuery.isFetched && alert && !user;
+  }, [userQuery.isFetched, alert, user]);
 
   // Filters - Only Search and Frameworks now
   const [filters, setFilters] = useState({
@@ -504,6 +514,11 @@ export default function Home() {
     };
   }, [createCheckSession]);
 
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (!isMobile) setSidebarOpen(true);
+  }, [isMobile]);
+
   return (
     <Box
       sx={{
@@ -513,57 +528,10 @@ export default function Home() {
         position: 'relative',
       }}
     >
-      {/* AppBar for mobile */}
-      {isMobile && (
-        <AppBar
-          position='fixed'
-          sx={{
-            zIndex: theme.zIndex.drawer + 1,
-            background: 'linear-gradient(135deg, #6E8F59 0%, #5A7A47 100%)',
-            boxShadow: '0 8px 32px rgba(0,0,0,0.12)',
-            backdropFilter: 'blur(20px)',
-          }}
-        >
-          <Toolbar>
-            <IconButton
-              color='inherit'
-              edge='start'
-              onClick={() => setSidebarOpen(true)}
-              sx={{
-                mr: 2,
-                '&:hover': {
-                  backgroundColor: 'rgba(255,255,255,0.1)',
-                  transform: 'scale(1.05)',
-                  transition: 'all 0.2s ease-in-out',
-                },
-              }}
-            >
-              <MenuIcon />
-            </IconButton>
-            <Stack direction='row' alignItems='center' spacing={2}>
-              <Logo />
-              <Typography
-                variant='h2'
-                sx={{
-                  fontSize: '1rem',
-                  fontWeight: 700,
-                  background:
-                    'linear-gradient(45deg, #FE6B8B 30%, #FF8E53 90%)',
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                }}
-              >
-                Job Opportunities
-              </Typography>
-            </Stack>
-          </Toolbar>
-        </AppBar>
-      )}
-
       <Drawer
         variant={isMobile ? 'temporary' : 'persistent'}
         anchor='left'
-        open={!isMobile || sidebarOpen}
+        open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
         sx={{
           width: DRAWER_WIDTH,
@@ -576,51 +544,41 @@ export default function Home() {
             backdropFilter: 'blur(20px)',
             borderRight: '1px solid rgba(255,255,255,0.2)',
             boxShadow: '0 8px 32px rgba(0,0,0,0.1)',
-            ...(isMobile && {
-              mt: 8,
-              height: 'calc(100% - 64px)',
-            }),
           },
         }}
       >
-        {!isMobile && (
-          <Stack
+        <Stack
+          sx={{
+            p: 3,
+            borderBottom: '1px solid rgba(255,255,255,0.2)',
+            direction: 'row',
+            alignItems: 'center',
+            spacing: 2,
+            background:
+              'linear-gradient(135deg, rgba(110, 143, 89, 0.1) 0%, rgba(90, 122, 71, 0.1) 100%)',
+          }}
+        >
+          <Logo />
+          <Typography
+            variant='h5'
             sx={{
-              p: 3,
-              borderBottom: '1px solid rgba(255,255,255,0.2)',
-              direction: 'row',
-              alignItems: 'center',
-              spacing: 2,
-              background:
-                'linear-gradient(135deg, rgba(110, 143, 89, 0.1) 0%, rgba(90, 122, 71, 0.1) 100%)',
+              fontWeight: 700,
+              background: 'linear-gradient(45deg, #6E8F59 30%, #5A7A47 90%)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              fontSize: { xs: '1.2rem', sm: '1.5rem' },
             }}
           >
-            <Logo />
-            {/* <Typography
-              variant='h2'
-              sx={{
-                fontSize: '1.1rem',
-                fontWeight: 800,
-                background: 'linear-gradient(45deg, #6E8F59 30%, #5A7A47 90%)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-              }}
-            >
-              SoftPatch Jobs
-            </Typography> */}
-            <Typography
-              variant='h5'
-              sx={{
-                fontWeight: 700,
-                background: 'linear-gradient(45deg, #6E8F59 30%, #5A7A47 90%)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                fontSize: '1.5rem',
-              }}
-            >
-              Find Your Dream Job
-            </Typography>
-          </Stack>
+            Find Your Dream Job
+          </Typography>
+        </Stack>
+        {isMobile && (
+          <IconButton
+            onClick={() => setSidebarOpen(false)}
+            sx={{ position: 'absolute', top: 10, right: 10 }}
+          >
+            <Close />
+          </IconButton>
         )}
         {sidebarContent}
       </Drawer>
@@ -635,8 +593,6 @@ export default function Home() {
           background: 'transparent',
           position: 'relative',
           zIndex: 1,
-          ...(isMobile && { mt: 8 }),
-          ...(!isMobile && sidebarOpen && { ml: 0 }),
           transition: theme.transitions.create('margin', {
             easing: theme.transitions.easing.sharp,
             duration: theme.transitions.duration.leavingScreen,
@@ -647,14 +603,6 @@ export default function Home() {
       >
         <Box
           sx={{
-            pt: 2,
-            pb: 1,
-            // mx: -2,
-            px: 2,
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            mb: 2,
             position: 'sticky',
             top: 0,
             bgcolor: 'background.paper',
@@ -662,51 +610,136 @@ export default function Home() {
             borderBottomLeftRadius: 25,
             borderBottomRightRadius: 25,
             boxShadow: '0 4px 18px rgba(0,0,0,0.15)',
+            mb: 2,
+            mx: { xs: -2, sm: 0 },
           }}
         >
-          <Typography
-            variant='body2'
-            color='text.secondary'
-            sx={{ fontSize: { xs: '.7rem', sm: '.8rem' } }}
-          >
-            {filteredJobs.length} jobs found
-          </Typography>
-
-          {userQuery.isFetching ? (
-            <CircularProgress size={24} />
-          ) : user ? (
-            <Link href={`/${user.entity_role}`}>
-              <Stack direction='row' alignItems='center' spacing={1}>
-                <IconButton size='small' color='primary'>
-                  <AccountCircleOutlined />
-                </IconButton>
-                <Typography variant='body2' sx={{ fontSize: '.65rem' }}>
-                  {user.email}
+          <Collapse in={displayAlert}>
+            <Alert
+              severity='info'
+              icon={false}
+              sx={{
+                borderRadius: 0,
+                display: 'block',
+                position: 'relative',
+              }}
+            >
+              <IconButton
+                onClick={() => setAlert(false)}
+                size='small'
+                sx={{ position: 'absolute', right: '18px', top: 5 }}
+              >
+                <Close />
+              </IconButton>
+              <Stack
+                direction='row'
+                spacing={1}
+                sx={{
+                  justifyContent: { xs: 'flex-start', sm: 'center' },
+                }}
+              >
+                <InfoOutlined sx={{ color: 'info.main' }} />
+                <Typography>
+                  <Link href='/talent'>
+                    <Typography
+                      component='span'
+                      sx={{
+                        color: 'info.main',
+                        textDecoration: 'underline',
+                        fontSize: { xs: '.8rem', sm: '1rem' },
+                      }}
+                    >
+                      Create your profile
+                    </Typography>
+                  </Link>{' '}
+                  <Typography
+                    component='span'
+                    sx={{
+                      fontSize: { xs: '.8rem', sm: '1rem' },
+                    }}
+                  >
+                    to get personalized job recommendations and alerts!
+                  </Typography>
                 </Typography>
               </Stack>
-            </Link>
-          ) : (
-            <>
-              <Stack direction='row' alignItems='center' spacing={1}>
-                <Button
-                  variant='outlined'
-                  sx={{
-                    textTransform: 'none',
-                    py: 1,
-                    px: { xs: 2, sm: 4 },
-                    borderRadius: 2,
-                    fontSize: { xs: '.7rem', sm: '1rem' },
-                    fontWeight: 600,
-                  }}
-                  size='small'
-                  onClick={(e) => {
-                    setAuthType('sign-in');
-                    setAnchorEl(e.currentTarget);
-                  }}
+            </Alert>
+          </Collapse>
+
+          <Box
+            sx={{
+              justifyContent: 'space-between',
+              py: 2,
+              px: 2,
+              position: 'relative',
+              display: 'flex',
+              alignItems: 'flex-end',
+              gap: 2,
+            }}
+          >
+            <Stack direction='row' alignItems='center' spacing={2}>
+              {isMobile && (
+                <IconButton
+                  color='inherit'
+                  onClick={() => setSidebarOpen(true)}
                 >
-                  Sign In
-                </Button>
-                <Button
+                  <Tune />
+                </IconButton>
+              )}
+
+              <Typography
+                variant='body2'
+                color='text.secondary'
+                sx={{ fontSize: { xs: '.7rem', sm: '.8rem' }, ml: 0 }}
+              >
+                {filteredJobs.length} jobs found
+              </Typography>
+            </Stack>
+
+            {userQuery.isFetching ? (
+              <CircularProgress size={24} />
+            ) : user ? (
+              <Link href={`/${user.entity_role}`}>
+                <Stack direction='row' alignItems='center' spacing={1}>
+                  <IconButton size='small' color='primary'>
+                    <AccountCircleOutlined />
+                  </IconButton>
+                  <Typography variant='body2' sx={{ fontSize: '.65rem' }}>
+                    {user.email}
+                  </Typography>
+                </Stack>
+              </Link>
+            ) : (
+              <>
+                <Stack direction='row' alignItems='center' spacing={1}>
+                  <Button
+                    variant='contained'
+                    sx={{
+                      textTransform: 'none',
+                      py: 1,
+                      px: { xs: 2, sm: 4 },
+                      borderRadius: 2,
+                      fontSize: { xs: '.7rem', sm: '1rem' },
+                      fontWeight: 600,
+
+                      background:
+                        'linear-gradient(45deg, #6E8F59 30%, #5A7A47 90%)',
+                      boxShadow: '0 4px 20px rgba(110, 143, 89, 0.4)',
+                      '&:hover': {
+                        background:
+                          'linear-gradient(45deg, #5A7A47 30%, #4A6B39 90%)',
+                        boxShadow: '0 6px 25px rgba(110, 143, 89, 0.6)',
+                        transform: 'translateY(-2px)',
+                      },
+                      transition: 'all 0.3s ease-in-out',
+                    }}
+                    size='small'
+                    onClick={(e) => {
+                      setAnchorEl(e.currentTarget);
+                    }}
+                  >
+                    Sign In
+                  </Button>
+                  {/* <Button
                   variant='contained'
                   sx={{
                     textTransform: 'none',
@@ -723,57 +756,74 @@ export default function Home() {
                   }}
                 >
                   Sign Up
-                </Button>
-              </Stack>
+                </Button> */}
+                </Stack>
 
-              <Popover
-                open={Boolean(anchorEl)}
-                anchorEl={anchorEl}
-                onClose={() => {
-                  setAnchorEl(null);
-                }}
-                anchorOrigin={{
-                  vertical: 'bottom',
-                  horizontal: 'left',
-                }}
-                transformOrigin={{
-                  vertical: 'top',
-                  horizontal: 'left',
-                }}
-              >
-                <List>
-                  <ListItemButton
-                    onClick={() => {
-                      setAnchorEl(null);
-                      setForRole('talent');
-                      setLoginModalHeader(null);
-                      setModalMode(authType);
-                      setLoginModal(true);
-                    }}
-                  >
-                    <ListItemText
-                      primary='Talent'
-                      secondary='Looking for a job?'
-                    />
-                  </ListItemButton>
-                  <ListItemButton
-                    onClick={() => {
-                      setAnchorEl(null);
-                      setForRole('recruiter');
-                      setLoginModalHeader(null);
-                      setModalMode(authType);
-                      setLoginModal(true);
-                    }}
-                  >
-                    <ListItemText
-                      primary='Recruiter'
-                      secondary='Looking for talents?'
-                    />
-                  </ListItemButton>
-                </List>
-              </Popover>
-            </>
-          )}
+                <Popover
+                  open={Boolean(anchorEl)}
+                  anchorEl={anchorEl}
+                  onClose={() => {
+                    setAnchorEl(null);
+                  }}
+                  anchorOrigin={{
+                    vertical: 'bottom',
+                    horizontal: 'left',
+                  }}
+                  transformOrigin={{
+                    vertical: 'top',
+                    horizontal: 'left',
+                  }}
+                >
+                  <List>
+                    <ListItemButton
+                      onClick={() => {
+                        setAnchorEl(null);
+                        setForRole('talent');
+                        setLoginModalHeader({
+                          title: 'Hi There!',
+                          content:
+                            'Sign in to explore exciting job opportunities.',
+                        });
+                        setModalClosable(true);
+                        setLoginModal(true);
+                      }}
+                    >
+                      <ListItemText
+                        primary={
+                          <Typography variant='h6' sx={{ fontWeight: 600 }}>
+                            Talent
+                          </Typography>
+                        }
+                        secondary='Looking for a job?'
+                      />
+                    </ListItemButton>
+                    <ListItemButton
+                      onClick={() => {
+                        setAnchorEl(null);
+                        setForRole('recruiter');
+                        setLoginModalHeader({
+                          title: 'Welcome!',
+                          content:
+                            'Sign in to find the best talents for your company.',
+                        });
+                        setModalClosable(true);
+                        setLoginModal(true);
+                      }}
+                    >
+                      <ListItemText
+                        primary={
+                          <Typography variant='h6' sx={{ fontWeight: 600 }}>
+                            Recruiter
+                          </Typography>
+                        }
+                        secondary='Looking for talents?'
+                      />
+                    </ListItemButton>
+                  </List>
+                </Popover>
+              </>
+            )}
+          </Box>
         </Box>
 
         {/* Job List */}
@@ -858,7 +908,7 @@ export default function Home() {
                             alignItems: 'center',
                             gap: 1,
                             px: 2,
-                            py: .5,
+                            py: 0.5,
                             borderRadius: 2,
                             backgroundColor: 'rgba(255, 255, 255, 0.8)',
                             boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
@@ -886,7 +936,7 @@ export default function Home() {
                             alignItems: 'center',
                             gap: 1,
                             px: 2,
-                            py: .5,
+                            py: 0.5,
                             borderRadius: 2,
                             backgroundColor: 'rgba(255, 255, 255, 0.8)',
                             boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
@@ -914,7 +964,7 @@ export default function Home() {
                             alignItems: 'center',
                             gap: 1,
                             px: 2,
-                            py: .5,
+                            py: 0.5,
                             borderRadius: 2,
                             backgroundColor: 'rgba(255, 255, 255, 0.8)',
                             boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
@@ -960,7 +1010,7 @@ export default function Home() {
                         sx={{
                           mb: 2,
                           display: 'flex',
-                          gap: .5,
+                          gap: 0.5,
                           flexWrap: 'wrap',
                         }}
                       >
@@ -1008,7 +1058,7 @@ export default function Home() {
                         </Typography>
 
                         <Button
-                          variant='contained'
+                          variant='outlined'
                           size='large'
                           sx={{
                             textTransform: 'none',
@@ -1016,10 +1066,9 @@ export default function Home() {
                             px: 2,
                             py: 1,
                             borderRadius: 2,
-                            background:
-                              'linear-gradient(45deg, #6E8F59 30%, #5A7A47 90%)',
                             boxShadow: '0 4px 20px rgba(110, 143, 89, 0.4)',
                             '&:hover': {
+                              color: 'white',
                               background:
                                 'linear-gradient(45deg, #5A7A47 30%, #4A6B39 90%)',
                               boxShadow: '0 6px 25px rgba(110, 143, 89, 0.6)',
@@ -1038,7 +1087,6 @@ export default function Home() {
               </Grid>
             ))}
           </Grid>
-
         </Box>
       </Box>
     </Box>

@@ -1,4 +1,5 @@
 'use client';
+import { THEME_PRIMARY_COLOR } from '@/utils/constants';
 import { createTheme, ThemeProvider } from '@mui/material';
 import { LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
@@ -23,7 +24,7 @@ export default function Providers({ children }) {
   const [theme] = useState(
     createTheme({
       palette: {
-        primary: { main: '#6E8F59' },
+        primary: { main: THEME_PRIMARY_COLOR },
       },
       breakpoints: {
         values: {

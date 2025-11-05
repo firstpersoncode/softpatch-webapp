@@ -6,6 +6,7 @@ import {
   CircularProgress,
   Container,
   LinearProgress,
+  useTheme,
 } from '@mui/material';
 // Step components
 import PersonalInfoStep from '@/components/talent/profile/get-started/PersonalInfoStep';
@@ -43,6 +44,7 @@ const defaultFormData = {
 };
 
 export default function GetStarted() {
+  const theme = useTheme();
   const router = useRouter();
   const { createCheckSession } = useSession();
   const { entity, entityQuery } = useTalentCommon();
@@ -272,7 +274,7 @@ export default function GetStarted() {
       sx={{
         minHeight: '100vh',
         background:
-          'linear-gradient(135deg, #f8fdf7 0%, #e8f5e3 25%, #d1e7cc 50%, #b8d4b1 75%, #6E8F59 100%)',
+          `linear-gradient(135deg, #f8fdf7 0%, #e8f5e3 25%, #d1e7cc 50%, #b8d4b1 75%, ${theme.palette.primary.main} 100%)`,
         py: { xs: 2, sm: 4 },
       }}
     >

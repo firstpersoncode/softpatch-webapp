@@ -80,10 +80,9 @@ export default function HomeMenu() {
             fontWeight: 600,
             py: 1.2,
             borderRadius: 2,
-            background: 'linear-gradient(45deg, #6E8F59 30%, #5A7A47 90%)',
+            background: `linear-gradient(45deg, ${theme.palette.primary.main} 30%, #5A7A47 90%)`,
             boxShadow: '0 4px 20px rgba(110, 143, 89, 0.4)',
             '&:hover': {
-              background: 'linear-gradient(45deg, #5A7A47 30%, #4A6B39 90%)',
               boxShadow: '0 6px 25px rgba(110, 143, 89, 0.6)',
               transform: 'translateY(-2px)',
             },

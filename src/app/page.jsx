@@ -269,7 +269,7 @@ export default function Home() {
         InputProps={{
           startAdornment: (
             <InputAdornment position='start'>
-              <SearchIcon sx={{ color: '#6E8F59' }} />
+              <SearchIcon sx={{ color: 'primary.main' }} />
             </InputAdornment>
           ),
         }}
@@ -284,7 +284,8 @@ export default function Home() {
               border: '1px solid rgba(110, 143, 89, 0.4)',
             },
             '&.Mui-focused': {
-              border: '2px solid #6E8F59',
+              border: '2px solid',
+              borderColor: 'primary.main',
               boxShadow: '0 0 20px rgba(110, 143, 89, 0.3)',
             },
           },
@@ -325,7 +326,8 @@ export default function Home() {
                     border: '1px solid rgba(110, 143, 89, 0.4)',
                   },
                   '&.Mui-focused': {
-                    border: '2px solid #6E8F59',
+                    border: '2px solid',
+                    borderColor: 'primary.main',
                     boxShadow: '0 0 15px rgba(110, 143, 89, 0.2)',
                   },
                 },
@@ -340,8 +342,7 @@ export default function Home() {
                 label={option}
                 size='small'
                 sx={{
-                  background:
-                    'linear-gradient(45deg, #6E8F59 30%, #5A7A47 90%)',
+                  bgcolor: "primary.main",
                   color: 'white',
                   fontWeight: 500,
                   '& .MuiChip-deleteIcon': {
@@ -489,7 +490,7 @@ export default function Home() {
           sx={{
             mt: 3,
             alignSelf: 'flex-start',
-            color: '#6E8F59',
+            color: 'primary.main',
             '&:hover': {
               backgroundColor: 'rgba(110, 143, 89, 0.1)',
             },
@@ -563,7 +564,7 @@ export default function Home() {
             variant='h5'
             sx={{
               fontWeight: 700,
-              background: 'linear-gradient(45deg, #6E8F59 30%, #5A7A47 90%)',
+              background: `linear-gradient(45deg, ${theme.palette.primary.main} 30%, #5A7A47 90%)`,
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
               fontSize: { xs: '1.2rem', sm: '1.5rem' },
@@ -722,11 +723,9 @@ export default function Home() {
                       fontWeight: 600,
 
                       background:
-                        'linear-gradient(45deg, #6E8F59 30%, #5A7A47 90%)',
+                        `linear-gradient(45deg, ${theme.palette.primary.main} 30%, #5A7A47 90%)`,
                       boxShadow: '0 4px 20px rgba(110, 143, 89, 0.4)',
                       '&:hover': {
-                        background:
-                          'linear-gradient(45deg, #5A7A47 30%, #4A6B39 90%)',
                         boxShadow: '0 6px 25px rgba(110, 143, 89, 0.6)',
                         transform: 'translateY(-2px)',
                       },
@@ -848,7 +847,7 @@ export default function Home() {
                       right: 0,
                       height: '4px',
                       background:
-                        'linear-gradient(90deg, #6E8F59 0%, #5A7A47 100%)',
+                        `linear-gradient(90deg, ${theme.palette.primary.main} 0%, #5A7A47 100%)`,
                     },
                     '&:hover': {
                       transform: 'translateY(-8px)',
@@ -880,7 +879,7 @@ export default function Home() {
                           sx={{
                             fontWeight: 600,
                             background:
-                              'linear-gradient(45deg, #6E8F59 30%, #5A7A47 90%)',
+                              `linear-gradient(45deg, ${theme.palette.primary.main} 30%, #5A7A47 90%)`,
                             WebkitBackgroundClip: 'text',
                             WebkitTextFillColor: 'transparent',
                             fontSize: '.9rem',
@@ -916,7 +915,7 @@ export default function Home() {
                         >
                           <LocationIcon
                             fontSize='small'
-                            sx={{ color: '#6E8F59' }}
+                            sx={{ color: 'primary.main' }}
                           />
                           <Typography
                             variant='body2'
@@ -944,7 +943,7 @@ export default function Home() {
                         >
                           <WorkIcon
                             fontSize='small'
-                            sx={{ color: '#6E8F59' }}
+                            sx={{ color: 'primary.main' }}
                           />
                           <Typography
                             variant='body2'
@@ -972,7 +971,7 @@ export default function Home() {
                         >
                           <ScheduleIcon
                             fontSize='small'
-                            sx={{ color: '#6E8F59' }}
+                            sx={{ color: 'primary.main' }}
                           />
                           <Typography
                             variant='body2'
@@ -1021,8 +1020,8 @@ export default function Home() {
                             size='medium'
                             variant='outlined'
                             sx={{
-                              borderColor: '#6E8F59',
-                              color: '#6E8F59',
+                              borderColor: 'primary.main',
+                              color: 'primary.main',
                               fontWeight: 600,
                               fontSize: '.65rem',
                               height: 32,

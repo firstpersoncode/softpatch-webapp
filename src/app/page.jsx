@@ -12,38 +12,25 @@ import {
   CardContent,
   Chip,
   IconButton,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
   Autocomplete,
-  FormControl,
-  InputLabel,
   Stack,
-  Divider,
   useMediaQuery,
   useTheme,
-  Paper,
   InputAdornment,
-  Badge,
-  Pagination,
-  Container,
   CircularProgress,
   CardActionArea,
   Popover,
   ListItemButton,
   List,
   ListItemText,
+  Grid,
 } from '@mui/material';
 import {
   Menu as MenuIcon,
-  Close as CloseIcon,
   Search as SearchIcon,
-  Tune as TuneIcon,
   LocationOn as LocationIcon,
   Work as WorkIcon,
   Schedule as ScheduleIcon,
-  BusinessCenter as BusinessCenterIcon,
   AccountCircleOutlined,
 } from '@mui/icons-material';
 import { useEffect, useState } from 'react';
@@ -199,8 +186,6 @@ const remoteOptions = ['On-site', 'Remote', 'Hybrid'];
 
 const DRAWER_WIDTH = 320;
 
-const JOBS_PER_PAGE = 6;
-
 export default function Home() {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
@@ -217,7 +202,6 @@ export default function Home() {
   const [sidebarOpen, setSidebarOpen] = useState(true); // Always open on desktop, controlled by drawer variant
   const [searchQuery, setSearchQuery] = useState('');
   const [jobs] = useState(generateMockJobs());
-  const [currentPage, setCurrentPage] = useState(1);
 
   const [anchorEl, setAnchorEl] = useState(null);
   const [authType, setAuthType] = useState(null);
@@ -250,55 +234,63 @@ export default function Home() {
     return matchesSearch && matchesFrameworks;
   });
 
-  // Pagination logic
-  const totalPages = Math.ceil(filteredJobs.length / JOBS_PER_PAGE);
-  const startIndex = (currentPage - 1) * JOBS_PER_PAGE;
-  const paginatedJobs = filteredJobs.slice(
-    startIndex,
-    startIndex + JOBS_PER_PAGE
-  );
-
   // Reset page when filters change
   const handleFiltersChange = (newFilters) => {
     setFilters(newFilters);
-    setCurrentPage(1);
   };
 
   const sidebarContent = (
     <Box
       sx={{
-        p: 2,
+        p: 3,
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
-        bgcolor: 'grey.50',
       }}
     >
-      {/* Filters */}
-      <Divider sx={{ mb: 1 }} textAlign='left'>
-        <Typography variant='h6' sx={{ fontWeight: 600 }}>
-          Filters
-        </Typography>
-      </Divider>
-
       {/* Search */}
       <TextField
         fullWidth
-        placeholder='Search jobs...'
+        placeholder='Search jobs, companies, skills...'
         value={searchQuery}
         onChange={(e) => {
           setSearchQuery(e.target.value);
-          setCurrentPage(1); // Reset page when searching
         }}
         InputProps={{
           startAdornment: (
             <InputAdornment position='start'>
-              <SearchIcon color='action' />
+              <SearchIcon sx={{ color: '#6E8F59' }} />
             </InputAdornment>
           ),
         }}
-        sx={{ mb: 3, bgcolor: 'background.paper' }}
+        sx={{
+          mb: 3,
+          '& .MuiOutlinedInput-root': {
+            borderRadius: 2,
+            background: 'rgba(255,255,255,0.8)',
+            backdropFilter: 'blur(10px)',
+            border: '1px solid rgba(110, 143, 89, 0.2)',
+            '&:hover': {
+              border: '1px solid rgba(110, 143, 89, 0.4)',
+            },
+            '&.Mui-focused': {
+              border: '2px solid #6E8F59',
+              boxShadow: '0 0 20px rgba(110, 143, 89, 0.3)',
+            },
+          },
+        }}
       />
+
+      <Typography
+        variant='subtitle1'
+        sx={{
+          fontWeight: 600,
+          mb: 2,
+          color: '#4a5568',
+        }}
+      >
+        Job Preferences
+      </Typography>
 
       <Stack spacing={2}>
         <Autocomplete
@@ -311,9 +303,23 @@ export default function Home() {
           renderInput={(params) => (
             <TextField
               {...params}
-              label='Frameworks & Technologies'
+              label='Select technologies you know'
               size='small'
-              sx={{ bgcolor: 'background.paper' }}
+              sx={{
+                '& .MuiOutlinedInput-root': {
+                  borderRadius: 2,
+                  background: 'rgba(255,255,255,0.9)',
+                  backdropFilter: 'blur(10px)',
+                  border: '1px solid rgba(110, 143, 89, 0.2)',
+                  '&:hover': {
+                    border: '1px solid rgba(110, 143, 89, 0.4)',
+                  },
+                  '&.Mui-focused': {
+                    border: '2px solid #6E8F59',
+                    boxShadow: '0 0 15px rgba(110, 143, 89, 0.2)',
+                  },
+                },
+              }}
             />
           )}
           renderTags={(value, getTagProps) =>
@@ -323,17 +329,22 @@ export default function Home() {
                 key={option}
                 label={option}
                 size='small'
+                sx={{
+                  background:
+                    'linear-gradient(45deg, #6E8F59 30%, #5A7A47 90%)',
+                  color: 'white',
+                  fontWeight: 500,
+                  '& .MuiChip-deleteIcon': {
+                    color: 'rgba(255,255,255,0.8)',
+                    '&:hover': {
+                      color: 'white',
+                    },
+                  },
+                }}
               />
             ))
           }
         />
-
-        {/* Preferences Section */}
-        <Divider sx={{ mt: 3, mb: 1 }} textAlign='left'>
-          <Typography variant='subtitle2' sx={{ fontWeight: 600 }}>
-            Preferences
-          </Typography>
-        </Divider>
 
         <Autocomplete
           multiple
@@ -350,7 +361,14 @@ export default function Home() {
               {...params}
               label='Preferred Locations'
               size='small'
-              sx={{ bgcolor: 'background.paper' }}
+              sx={{
+                '& .MuiOutlinedInput-root': {
+                  borderRadius: 2,
+                  background: 'rgba(255,255,255,0.9)',
+                  backdropFilter: 'blur(10px)',
+                  border: '1px solid rgba(102, 126, 234, 0.2)',
+                },
+              }}
             />
           )}
           renderTags={(value, getTagProps) =>
@@ -360,6 +378,12 @@ export default function Home() {
                 key={option}
                 label={option}
                 size='small'
+                sx={{
+                  background:
+                    'linear-gradient(45deg, #FF6B6B 30%, #4ECDC4 90%)',
+                  color: 'white',
+                  fontWeight: 500,
+                }}
               />
             ))
           }
@@ -452,9 +476,16 @@ export default function Home() {
         <Button
           variant='text'
           onClick={() => handleFiltersChange({ frameworks: [] })}
-          sx={{ mt: 2, alignSelf: 'flex-start' }}
+          sx={{
+            mt: 3,
+            alignSelf: 'flex-start',
+            color: '#6E8F59',
+            '&:hover': {
+              backgroundColor: 'rgba(110, 143, 89, 0.1)',
+            },
+          }}
         >
-          Clear Filters
+          Clear All Filters
         </Button>
       )}
     </Box>
@@ -474,23 +505,55 @@ export default function Home() {
   }, [createCheckSession]);
 
   return (
-    <Box sx={{ display: 'flex', height: '100vh' }}>
+    <Box
+      sx={{
+        display: 'flex',
+        height: '100vh',
+        background: 'linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)',
+        position: 'relative',
+      }}
+    >
       {/* AppBar for mobile */}
       {isMobile && (
-        <AppBar position='fixed' sx={{ zIndex: theme.zIndex.drawer + 1 }}>
+        <AppBar
+          position='fixed'
+          sx={{
+            zIndex: theme.zIndex.drawer + 1,
+            background: 'linear-gradient(135deg, #6E8F59 0%, #5A7A47 100%)',
+            boxShadow: '0 8px 32px rgba(0,0,0,0.12)',
+            backdropFilter: 'blur(20px)',
+          }}
+        >
           <Toolbar>
             <IconButton
               color='inherit'
               edge='start'
               onClick={() => setSidebarOpen(true)}
-              sx={{ mr: 2 }}
+              sx={{
+                mr: 2,
+                '&:hover': {
+                  backgroundColor: 'rgba(255,255,255,0.1)',
+                  transform: 'scale(1.05)',
+                  transition: 'all 0.2s ease-in-out',
+                },
+              }}
             >
               <MenuIcon />
             </IconButton>
             <Stack direction='row' alignItems='center' spacing={2}>
               <Logo />
-              <Typography variant='h2' sx={{ fontSize: '1rem' }}>
-                Job Openings
+              <Typography
+                variant='h2'
+                sx={{
+                  fontSize: '1rem',
+                  fontWeight: 700,
+                  background:
+                    'linear-gradient(45deg, #FE6B8B 30%, #FF8E53 90%)',
+                  WebkitBackgroundClip: 'text',
+                  WebkitTextFillColor: 'transparent',
+                }}
+              >
+                Job Opportunities
               </Typography>
             </Stack>
           </Toolbar>
@@ -508,6 +571,11 @@ export default function Home() {
           '& .MuiDrawer-paper': {
             width: DRAWER_WIDTH,
             boxSizing: 'border-box',
+            background:
+              'linear-gradient(180deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.9) 100%)',
+            backdropFilter: 'blur(20px)',
+            borderRight: '1px solid rgba(255,255,255,0.2)',
+            boxShadow: '0 8px 32px rgba(0,0,0,0.1)',
             ...(isMobile && {
               mt: 8,
               height: 'calc(100% - 64px)',
@@ -518,17 +586,39 @@ export default function Home() {
         {!isMobile && (
           <Stack
             sx={{
-              p: 2,
-              borderBottom: 1,
-              borderColor: 'divider',
-              flexDirection: 'row',
+              p: 3,
+              borderBottom: '1px solid rgba(255,255,255,0.2)',
+              direction: 'row',
               alignItems: 'center',
-              gap: 2,
+              spacing: 2,
+              background:
+                'linear-gradient(135deg, rgba(110, 143, 89, 0.1) 0%, rgba(90, 122, 71, 0.1) 100%)',
             }}
           >
             <Logo />
-            <Typography variant='h2' sx={{ fontSize: '1rem' }}>
-              Job Openings
+            {/* <Typography
+              variant='h2'
+              sx={{
+                fontSize: '1.1rem',
+                fontWeight: 800,
+                background: 'linear-gradient(45deg, #6E8F59 30%, #5A7A47 90%)',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+              }}
+            >
+              SoftPatch Jobs
+            </Typography> */}
+            <Typography
+              variant='h5'
+              sx={{
+                fontWeight: 700,
+                background: 'linear-gradient(45deg, #6E8F59 30%, #5A7A47 90%)',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+                fontSize: '1.5rem',
+              }}
+            >
+              Find Your Dream Job
             </Typography>
           </Stack>
         )}
@@ -540,7 +630,11 @@ export default function Home() {
         component='main'
         sx={{
           flexGrow: 1,
-          p: 0,
+          px: 2,
+          pb: 2,
+          background: 'transparent',
+          position: 'relative',
+          zIndex: 1,
           ...(isMobile && { mt: 8 }),
           ...(!isMobile && sidebarOpen && { ml: 0 }),
           transition: theme.transitions.create('margin', {
@@ -551,166 +645,237 @@ export default function Home() {
           overflowY: 'auto',
         }}
       >
-        <Container maxWidth='md'>
-          <Box
-            sx={{
-              py: 3,
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              mb: 2,
-              position: 'sticky',
-              top: 0,
-              bgcolor: 'background.paper',
-              zIndex: 400,
-            }}
+        <Box
+          sx={{
+            pt: 2,
+            pb: 1,
+            // mx: -2,
+            px: 2,
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            mb: 2,
+            position: 'sticky',
+            top: 0,
+            bgcolor: 'background.paper',
+            zIndex: 400,
+            borderBottomLeftRadius: 25,
+            borderBottomRightRadius: 25,
+            boxShadow: '0 4px 18px rgba(0,0,0,0.15)',
+          }}
+        >
+          <Typography
+            variant='body2'
+            color='text.secondary'
+            sx={{ fontSize: { xs: '.7rem', sm: '.8rem' } }}
           >
-            <Typography
-              variant='body2'
-              color='text.secondary'
-              sx={{ fontSize: { xs: '.7rem', sm: '.8rem' } }}
-            >
-              {filteredJobs.length} jobs found • Page {currentPage} of{' '}
-              {totalPages}
-            </Typography>
+            {filteredJobs.length} jobs found
+          </Typography>
 
-            {userQuery.isFetching ? (
-              <CircularProgress size={24} />
-            ) : user ? (
-              <Link href={`/${user.entity_role}`}>
-                <Stack direction='row' alignItems='center' spacing={1}>
-                  <IconButton size='small' color='primary'>
-                    <AccountCircleOutlined />
-                  </IconButton>
-                  <Typography variant='body2' sx={{ fontSize: '.65rem' }}>
-                    {user.email}
-                  </Typography>
-                </Stack>
-              </Link>
-            ) : (
-              <>
-                <Stack direction='row' alignItems='center' spacing={1}>
-                  <Button
-                    variant='outlined'
-                    sx={{ textTransform: 'none' }}
-                    size='small'
-                    onClick={(e) => {
-                      setAuthType('sign-in');
-                      setAnchorEl(e.currentTarget);
-                    }}
-                  >
-                    Sign In
-                  </Button>
-                  <Button
-                    variant='contained'
-                    sx={{ textTransform: 'none' }}
-                    size='small'
-                    onClick={(e) => {
-                      setAuthType('sign-up');
-                      setAnchorEl(e.currentTarget);
-                    }}
-                  >
-                    Sign Up
-                  </Button>
-                </Stack>
-
-                <Popover
-                  open={Boolean(anchorEl)}
-                  anchorEl={anchorEl}
-                  onClose={() => {
-                    setAnchorEl(null);
-                  }}
-                  anchorOrigin={{
-                    vertical: 'bottom',
-                    horizontal: 'left',
-                  }}
-                  transformOrigin={{
-                    vertical: 'top',
-                    horizontal: 'left',
-                  }}
-                >
-                  <List>
-                    <ListItemButton
-                      onClick={() => {
-                        setAnchorEl(null);
-                        setForRole('talent');
-                        setLoginModalHeader(null);
-                        setModalMode(authType);
-                        setLoginModal(true);
-                      }}
-                    >
-                      <ListItemText
-                        primary='Talent'
-                        secondary='Looking for a job?'
-                      />
-                    </ListItemButton>
-                    <ListItemButton
-                      onClick={() => {
-                        setAnchorEl(null);
-                        setForRole('recruiter');
-                        setLoginModalHeader(null);
-                        setModalMode(authType);
-                        setLoginModal(true);
-                      }}
-                    >
-                      <ListItemText
-                        primary='Recruiter'
-                        secondary='Looking for talents?'
-                      />
-                    </ListItemButton>
-                  </List>
-                </Popover>
-              </>
-            )}
-          </Box>
-
-          {/* Job List */}
-          <Box sx={{ minHeight: 'calc(100vh - 200px)' }}>
-            <Stack spacing={2}>
-              {paginatedJobs.map((job) => (
-                <Card
-                  key={job.id}
+          {userQuery.isFetching ? (
+            <CircularProgress size={24} />
+          ) : user ? (
+            <Link href={`/${user.entity_role}`}>
+              <Stack direction='row' alignItems='center' spacing={1}>
+                <IconButton size='small' color='primary'>
+                  <AccountCircleOutlined />
+                </IconButton>
+                <Typography variant='body2' sx={{ fontSize: '.65rem' }}>
+                  {user.email}
+                </Typography>
+              </Stack>
+            </Link>
+          ) : (
+            <>
+              <Stack direction='row' alignItems='center' spacing={1}>
+                <Button
+                  variant='outlined'
                   sx={{
-                    '&:hover': {
-                      boxShadow: 4,
-                      transform: 'translateY(-2px)',
-                      transition: 'all 0.2s ease-in-out',
-                    },
-                    transition: 'all 0.2s ease-in-out',
+                    textTransform: 'none',
+                    py: 1,
+                    px: { xs: 2, sm: 4 },
+                    borderRadius: 2,
+                    fontSize: { xs: '.7rem', sm: '1rem' },
+                    fontWeight: 600,
+                  }}
+                  size='small'
+                  onClick={(e) => {
+                    setAuthType('sign-in');
+                    setAnchorEl(e.currentTarget);
                   }}
                 >
-                  <CardActionArea onClick={() => {}}>
-                    <CardContent sx={{ p: 3 }}>
+                  Sign In
+                </Button>
+                <Button
+                  variant='contained'
+                  sx={{
+                    textTransform: 'none',
+                    py: 1,
+                    px: { xs: 2, sm: 4 },
+                    borderRadius: 2,
+                    fontSize: { xs: '.7rem', sm: '1rem' },
+                    fontWeight: 600,
+                  }}
+                  size='small'
+                  onClick={(e) => {
+                    setAuthType('sign-up');
+                    setAnchorEl(e.currentTarget);
+                  }}
+                >
+                  Sign Up
+                </Button>
+              </Stack>
+
+              <Popover
+                open={Boolean(anchorEl)}
+                anchorEl={anchorEl}
+                onClose={() => {
+                  setAnchorEl(null);
+                }}
+                anchorOrigin={{
+                  vertical: 'bottom',
+                  horizontal: 'left',
+                }}
+                transformOrigin={{
+                  vertical: 'top',
+                  horizontal: 'left',
+                }}
+              >
+                <List>
+                  <ListItemButton
+                    onClick={() => {
+                      setAnchorEl(null);
+                      setForRole('talent');
+                      setLoginModalHeader(null);
+                      setModalMode(authType);
+                      setLoginModal(true);
+                    }}
+                  >
+                    <ListItemText
+                      primary='Talent'
+                      secondary='Looking for a job?'
+                    />
+                  </ListItemButton>
+                  <ListItemButton
+                    onClick={() => {
+                      setAnchorEl(null);
+                      setForRole('recruiter');
+                      setLoginModalHeader(null);
+                      setModalMode(authType);
+                      setLoginModal(true);
+                    }}
+                  >
+                    <ListItemText
+                      primary='Recruiter'
+                      secondary='Looking for talents?'
+                    />
+                  </ListItemButton>
+                </List>
+              </Popover>
+            </>
+          )}
+        </Box>
+
+        {/* Job List */}
+        <Box sx={{ minHeight: 'calc(100vh - 200px)' }}>
+          <Grid container spacing={2}>
+            {filteredJobs.map((job) => (
+              <Grid size={{ xs: 12, sm: 6, md: 4 }} key={job.id}>
+                <Card
+                  sx={{
+                    background: 'rgba(255, 255, 255, 0.95)',
+                    backdropFilter: 'blur(20px)',
+                    borderRadius: 3,
+                    border: '1px solid rgba(255, 255, 255, 0.2)',
+                    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1)',
+                    overflow: 'hidden',
+                    position: 'relative',
+                    '&::before': {
+                      content: '""',
+                      position: 'absolute',
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      height: '4px',
+                      background:
+                        'linear-gradient(90deg, #6E8F59 0%, #5A7A47 100%)',
+                    },
+                    '&:hover': {
+                      transform: 'translateY(-8px)',
+                      boxShadow: '0 20px 40px rgba(0, 0, 0, 0.15)',
+                      '&::before': {
+                        height: '6px',
+                      },
+                      transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                    },
+                    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                  }}
+                >
+                  <CardActionArea onClick={() => {}} sx={{ p: 0 }}>
+                    <CardContent sx={{ p: 2 }}>
                       <Box sx={{ mb: 2 }}>
                         <Typography
-                          variant='h6'
-                          sx={{ fontWeight: 600, mb: 0.5 }}
+                          variant='h5'
+                          sx={{
+                            fontWeight: 700,
+                            mb: 1,
+                            color: '#2d3748',
+                            fontSize: '1.25rem',
+                          }}
                         >
                           {job.title}
                         </Typography>
                         <Typography
-                          variant='body1'
-                          color='primary'
-                          sx={{ fontWeight: 500 }}
+                          variant='h6'
+                          sx={{
+                            fontWeight: 600,
+                            background:
+                              'linear-gradient(45deg, #6E8F59 30%, #5A7A47 90%)',
+                            WebkitBackgroundClip: 'text',
+                            WebkitTextFillColor: 'transparent',
+                            fontSize: '.9rem',
+                          }}
                         >
                           {job.company}
                         </Typography>
                       </Box>
 
-                      <Stack
-                        direction={{ xs: 'column', sm: 'row' }}
-                        spacing={2}
-                        sx={{ mb: 2 }}
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          flexWrap: 'wrap',
+                          gap: 0.5,
+                          mb: 1,
+                          p: 1,
+                          borderRadius: 2,
+                          backgroundColor: 'rgba(102, 126, 234, 0.05)',
+                          border: '1px solid rgba(102, 126, 234, 0.1)',
+                        }}
                       >
                         <Box
                           sx={{
                             display: 'flex',
                             alignItems: 'center',
-                            gap: 0.5,
+                            gap: 1,
+                            px: 2,
+                            py: .5,
+                            borderRadius: 2,
+                            backgroundColor: 'rgba(255, 255, 255, 0.8)',
+                            boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
                           }}
                         >
-                          <LocationIcon fontSize='small' color='action' />
-                          <Typography variant='body2' color='text.secondary'>
+                          <LocationIcon
+                            fontSize='small'
+                            sx={{ color: '#6E8F59' }}
+                          />
+                          <Typography
+                            variant='body2'
+                            sx={{
+                              fontWeight: 500,
+                              color: '#4a5568',
+                              fontSize: '.65rem',
+                            }}
+                          >
                             {job.location}
                           </Typography>
                         </Box>
@@ -719,11 +884,26 @@ export default function Home() {
                           sx={{
                             display: 'flex',
                             alignItems: 'center',
-                            gap: 0.5,
+                            gap: 1,
+                            px: 2,
+                            py: .5,
+                            borderRadius: 2,
+                            backgroundColor: 'rgba(255, 255, 255, 0.8)',
+                            boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
                           }}
                         >
-                          <WorkIcon fontSize='small' color='action' />
-                          <Typography variant='body2' color='text.secondary'>
+                          <WorkIcon
+                            fontSize='small'
+                            sx={{ color: '#6E8F59' }}
+                          />
+                          <Typography
+                            variant='body2'
+                            sx={{
+                              fontWeight: 500,
+                              color: '#4a5568',
+                              fontSize: '.65rem',
+                            }}
+                          >
                             {job.type}
                           </Typography>
                         </Box>
@@ -732,37 +912,77 @@ export default function Home() {
                           sx={{
                             display: 'flex',
                             alignItems: 'center',
-                            gap: 0.5,
+                            gap: 1,
+                            px: 2,
+                            py: .5,
+                            borderRadius: 2,
+                            backgroundColor: 'rgba(255, 255, 255, 0.8)',
+                            boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
                           }}
                         >
-                          <ScheduleIcon fontSize='small' color='action' />
-                          <Typography variant='body2' color='text.secondary'>
+                          <ScheduleIcon
+                            fontSize='small'
+                            sx={{ color: '#6E8F59' }}
+                          />
+                          <Typography
+                            variant='body2'
+                            sx={{
+                              fontWeight: 500,
+                              color: '#4a5568',
+                              fontSize: '.65rem',
+                            }}
+                          >
                             {job.remote}
                           </Typography>
                         </Box>
-                      </Stack>
+                      </Box>
 
                       <Typography
-                        variant='body1'
-                        sx={{ fontWeight: 600, mb: 1 }}
+                        variant='h6'
+                        sx={{
+                          fontWeight: 700,
+                          mb: 1,
+                          fontSize: '.75rem',
+                          color: '#2d3748',
+                          px: 3,
+                          py: 1,
+                          borderRadius: 2,
+                          background:
+                            'linear-gradient(135deg, rgba(110, 143, 89, 0.1) 0%, rgba(90, 122, 71, 0.1) 100%)',
+                          border: '2px solid rgba(110, 143, 89, 0.2)',
+                          display: 'inline-block',
+                        }}
                       >
                         {job.salary}
                       </Typography>
 
                       <Box
                         sx={{
-                          display: 'flex',
-                          gap: 1,
-                          flexWrap: 'wrap',
                           mb: 2,
+                          display: 'flex',
+                          gap: .5,
+                          flexWrap: 'wrap',
                         }}
                       >
-                        {job.tags.map((tag) => (
+                        {job.tags.map((tag, index) => (
                           <Chip
-                            key={tag}
+                            key={index}
                             label={tag}
-                            size='small'
+                            size='medium'
                             variant='outlined'
+                            sx={{
+                              borderColor: '#6E8F59',
+                              color: '#6E8F59',
+                              fontWeight: 600,
+                              fontSize: '.65rem',
+                              height: 32,
+                              borderRadius: 2,
+                              '&:hover': {
+                                transform: 'scale(1.05)',
+                                transition: 'transform 0.2s ease-in-out',
+                              },
+                              m: 0,
+                            }}
                           />
                         ))}
                       </Box>
@@ -772,38 +992,54 @@ export default function Home() {
                           display: 'flex',
                           justifyContent: 'space-between',
                           alignItems: 'center',
+                          pt: 2,
+                          borderTop: '1px solid rgba(102, 126, 234, 0.1)',
                         }}
                       >
-                        <Typography variant='caption' color='text.secondary'>
+                        <Typography
+                          variant='body2'
+                          sx={{
+                            color: '#718096',
+                            fontWeight: 500,
+                            fontSize: '.6rem',
+                          }}
+                        >
                           Posted {job.posted}
                         </Typography>
 
-                        <Typography>View Details</Typography>
+                        <Button
+                          variant='contained'
+                          size='large'
+                          sx={{
+                            textTransform: 'none',
+                            fontWeight: 600,
+                            px: 2,
+                            py: 1,
+                            borderRadius: 2,
+                            background:
+                              'linear-gradient(45deg, #6E8F59 30%, #5A7A47 90%)',
+                            boxShadow: '0 4px 20px rgba(110, 143, 89, 0.4)',
+                            '&:hover': {
+                              background:
+                                'linear-gradient(45deg, #5A7A47 30%, #4A6B39 90%)',
+                              boxShadow: '0 6px 25px rgba(110, 143, 89, 0.6)',
+                              transform: 'translateY(-2px)',
+                            },
+                            transition: 'all 0.3s ease-in-out',
+                            fontSize: '.8rem',
+                          }}
+                        >
+                          View Details
+                        </Button>
                       </Box>
                     </CardContent>
                   </CardActionArea>
                 </Card>
-              ))}
-            </Stack>
+              </Grid>
+            ))}
+          </Grid>
 
-            {/* Pagination */}
-            {totalPages > 1 && (
-              <Box
-                sx={{ display: 'flex', justifyContent: 'center', mt: 4, mb: 2 }}
-              >
-                <Pagination
-                  count={totalPages}
-                  page={currentPage}
-                  onChange={(_, page) => setCurrentPage(page)}
-                  color='primary'
-                  size={isMobile ? 'small' : 'medium'}
-                  showFirstButton
-                  showLastButton
-                />
-              </Box>
-            )}
-          </Box>
-        </Container>
+        </Box>
       </Box>
     </Box>
   );

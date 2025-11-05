@@ -17,6 +17,8 @@ import SessionModal from '@/components/SessionModal';
 import debounce from 'lodash.debounce';
 import { Box } from '@mui/material';
 import { useRouter } from 'next/navigation';
+import { LOCAL_STORAGE_KEY_PREFIX } from '@/utils/constants';
+import { useQueryClient } from '@tanstack/react-query';
 
 const sessionContext = {
   userQuery: {
@@ -36,14 +38,17 @@ const SessionContext = createContext(sessionContext);
 
 export default function SessionProvider({ children }) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [user, setUser] = useState(sessionContext.user);
-  const [forRole, setForRole] = useState(sessionContext.forRole);
+  const [forRole, _setForRole] = useState(sessionContext.forRole);
   const [modal, setLoginModal] = useState(sessionContext.modal);
   const [modalMode, setModalMode] = useState(sessionContext.modelMode);
   const [modalHeader, setLoginModalHeader] = useState(
     sessionContext.modalHeader
   );
-  const [modalClosable, setModalClosable] = useState(sessionContext.modalClosable);
+  const [modalClosable, setModalClosable] = useState(
+    sessionContext.modalClosable
+  );
 
   const [isReady, setIsReady] = useState(false);
   const [tokenHashChecked, setTokenHashChecked] = useState(false);
@@ -51,34 +56,31 @@ export default function SessionProvider({ children }) {
 
   const { data, ...userQuery } = useGetUser();
 
+  const setForRole = (role) => {
+    _setForRole(role);
+    localStorage.setItem(`${LOCAL_STORAGE_KEY_PREFIX}_forRole`, role);
+  };
+
   const createCheckSession = useCallback(
     (configs) =>
       debounce(async () => {
         if (!isReady || !tokenHashChecked) return;
+        if (configs?.closable) setModalClosable(configs.closable);
+        if (configs?.role) setForRole(configs.role);
+        if (configs?.isPublic) return;
+
+        if (configs?.header) setLoginModalHeader(configs.header);
         if (userQuery.isFetched) {
-          if (!data) {
-            setModalClosable(configs?.closable || false);
-            if (configs?.isPublic) return;
+          if (
+            !data ||
+            (data && configs?.role && data.entity_role !== configs.role)
+          ) {
             setLoginModal(true);
             setModalMode('sign-in');
-            setForRole(configs?.role);
-            if (configs?.header) {
-              setLoginModalHeader(configs.header);
-            }
-          } else {
-            if (configs?.role && configs.role !== data.entity_role) {
-              setModalClosable(configs?.closable || false);
-              setLoginModal(true);
-              setModalMode('sign-in');
-              setForRole(configs.role);
-              if (configs?.header) {
-                setLoginModalHeader(configs.header);
-              }
-              return;
-            }
-
-            setUser(data);
+            return;
           }
+
+          // setUser(data);
         }
       }, 500),
     [data, isReady, tokenHashChecked, userQuery.isFetched]
@@ -86,7 +88,6 @@ export default function SessionProvider({ children }) {
 
   const handleCloseModal = () => {
     setLoginModal(false);
-    setForRole(null);
     setLoginModalHeader(null);
   };
 
@@ -94,6 +95,17 @@ export default function SessionProvider({ children }) {
     if (!isReady) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setIsReady(true);
+    }
+  }, [isReady]);
+
+  useEffect(() => {
+    if (!isReady) return;
+    const savedForRole = localStorage.getItem(
+      `${LOCAL_STORAGE_KEY_PREFIX}_forRole`
+    );
+    if (savedForRole) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      _setForRole(savedForRole);
     }
   }, [isReady]);
 
@@ -142,6 +154,22 @@ export default function SessionProvider({ children }) {
     }
   }, [oauthCallbackParams, user?.entity_role, router]);
 
+  useEffect(() => {
+    if (data && forRole) {
+      if (data.entity_role === forRole) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setUser(data);
+      } else {
+        setUser(null);
+        const keys = ['session', data.entity_role, 'entity'];
+        for (const key of keys) {
+          queryClient.invalidateQueries({ queryKey: [key] });
+          queryClient.removeQueries({ queryKey: [key] });
+        }
+      }
+    }
+  }, [data, forRole, queryClient]);
+
   return (
     <SessionContext.Provider
       value={{
@@ -154,6 +182,7 @@ export default function SessionProvider({ children }) {
         handleCloseModal,
         setLoginModalHeader,
         setModalMode,
+        setUser,
       }}
     >
       {children}

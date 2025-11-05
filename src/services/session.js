@@ -123,9 +123,7 @@ export async function validateLinkedInToken(token) {
 }
 
 export async function signOut() {
-  await axios.get(`${BASE_API_URL}/session/signout`, {
+  return axios.get(`${BASE_API_URL}/session/signout`, {
     withCredentials: true,
   });
-
-  window.location.reload();
 }

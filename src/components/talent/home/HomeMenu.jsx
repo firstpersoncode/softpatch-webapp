@@ -30,9 +30,13 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useTalentCommon } from '@/providers/talent/TalentCommonProvider';
 import { signOut } from '@/services/session';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { useSession } from '@/providers/SessionProvider';
+import { useQueryClient } from '@tanstack/react-query';
 
 export default function HomeMenu() {
+  const queryClient = useQueryClient();
+  const { setUser } = useSession();
   const { entityQuery, entity } = useTalentCommon();
   const pathname = usePathname();
   const theme = useTheme();
@@ -40,6 +44,7 @@ export default function HomeMenu() {
   const isTablet = useMediaQuery(theme.breakpoints.between('sm', 'md'));
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profileMenuRef, setProfileMenuRef] = useState(null);
+  const router = useRouter();
 
   const smallScreen = isTablet || isMobile;
   const isActive = (path) =>
@@ -71,20 +76,26 @@ export default function HomeMenu() {
           LinkComponent={Link}
           href='/'
           sx={{
+            textTransform: 'none',
+            fontWeight: 600,
             py: 1.2,
-            borderRadius: '8px',
-            backgroundColor: 'transparent',
+            borderRadius: 2,
+            background: 'linear-gradient(45deg, #6E8F59 30%, #5A7A47 90%)',
+            boxShadow: '0 4px 20px rgba(110, 143, 89, 0.4)',
             '&:hover': {
-              backgroundColor: 'grey.100',
+              background: 'linear-gradient(45deg, #5A7A47 30%, #4A6B39 90%)',
+              boxShadow: '0 6px 25px rgba(110, 143, 89, 0.6)',
+              transform: 'translateY(-2px)',
             },
+            transition: 'all 0.3s ease-in-out',
           }}
           onClick={smallScreen ? handleDrawerToggle : undefined}
         >
-          <ListItemIcon sx={{ minWidth: 40 }}>
+          <ListItemIcon sx={{ minWidth: 25 }}>
             <WorkOutline
               fontSize='small'
               sx={{
-                color: 'text.secondary',
+                color: '#fff',
               }}
             />
           </ListItemIcon>
@@ -93,7 +104,7 @@ export default function HomeMenu() {
             primaryTypographyProps={{
               fontWeight: 500,
               fontSize: '0.875rem',
-              color: 'text.primary',
+              color: '#fff',
             }}
           />
         </ListItemButton>
@@ -124,13 +135,9 @@ export default function HomeMenu() {
                 : 'grey.100',
             },
           }}
-          onClick={
-            smallScreen
-              ? handleDrawerToggle
-              : undefined
-          }
+          onClick={smallScreen ? handleDrawerToggle : undefined}
         >
-          <ListItemIcon sx={{ minWidth: 40 }}>
+          <ListItemIcon sx={{ minWidth: 25 }}>
             {entityQuery.isFetching ? (
               <CircularProgress size={20} />
             ) : (
@@ -185,7 +192,7 @@ export default function HomeMenu() {
             setProfileMenuRef((v) => (v ? null : e.currentTarget));
           }}
         >
-          <ListItemIcon sx={{ minWidth: 40 }}>
+          <ListItemIcon sx={{ minWidth: 25 }}>
             {entityQuery.isFetching ? (
               <CircularProgress size={20} />
             ) : (
@@ -200,7 +207,7 @@ export default function HomeMenu() {
             )}
           </ListItemIcon>
           <ListItemText
-            primary='Profile'
+            primary='Account'
             primaryTypographyProps={{
               fontWeight: isActive('profile') ? 600 : 500,
               fontSize: '0.875rem',
@@ -496,6 +503,15 @@ export default function HomeMenu() {
               if (smallScreen) handleDrawerToggle();
               setProfileMenuRef(null);
               signOut();
+              const keys = ['session', 'talent', 'entity'];
+              for (const key of keys) {
+                queryClient.invalidateQueries({ queryKey: [key] });
+                queryClient.removeQueries({ queryKey: [key] });
+              }
+
+              setUser(null);
+
+              router.replace('/');
             }}
           >
             <ListItemIcon sx={{ minWidth: 40 }}>
@@ -556,6 +572,7 @@ export default function HomeMenu() {
               height: '100%',
               display: 'flex',
               flexDirection: 'column',
+              px: 2,
             }}
           >
             <Box sx={{ height: 54 }} />

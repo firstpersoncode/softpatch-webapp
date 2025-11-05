@@ -2,1092 +2,2783 @@
 
 import {
   Box,
-  Drawer,
-  AppBar,
-  Toolbar,
+  Container,
   Typography,
-  TextField,
   Button,
+  Grid,
   Card,
   CardContent,
+  Avatar,
   Chip,
+  Rating,
   IconButton,
-  Autocomplete,
-  Stack,
-  useMediaQuery,
   useTheme,
-  InputAdornment,
-  CircularProgress,
-  CardActionArea,
-  Popover,
-  ListItemButton,
-  List,
-  ListItemText,
-  Grid,
-  Alert,
-  Collapse,
+  useMediaQuery,
+  Stack,
 } from '@mui/material';
 import {
-  Menu as MenuIcon,
-  Search as SearchIcon,
-  LocationOn as LocationIcon,
-  Work as WorkIcon,
-  Schedule as ScheduleIcon,
-  AccountCircleOutlined,
-  Info,
-  InfoOutlined,
-  Close,
-  Tune,
+  WorkOutline,
+  BusinessOutlined,
+  StarRate,
+  Security,
+  TrendingUp,
+  Groups,
+  Business,
+  CheckCircle,
+  Speed,
+  Assessment,
+  VerifiedUser,
+  AutoAwesome,
+  Timeline,
+  AccountTree,
+  Schedule,
+  SmartToy,
+  Code,
+  BugReport,
+  Psychology,
+  Engineering,
+  Business as BusinessIcon,
+  MailOutline,
+  Twitter,
+  Instagram,
+  Facebook,
 } from '@mui/icons-material';
-import { useEffect, useMemo, useState } from 'react';
+import { useState, useEffect } from 'react';
 import Logo from '@/components/Logo';
-import { useSession } from '@/providers/SessionProvider';
 import Link from 'next/link';
-
-// Mock data - Extended for pagination demo
-const generateMockJobs = () => {
-  const baseJobs = [
-    {
-      id: 1,
-      title: 'Senior Frontend Developer',
-      company: 'TechCorp Inc.',
-      location: 'San Francisco, CA',
-      type: 'Full-time',
-      remote: 'Hybrid',
-      salary: '$120,000 - $160,000',
-      tags: ['React', 'TypeScript', 'Next.js'],
-      posted: '2 days ago',
-    },
-    {
-      id: 2,
-      title: 'Product Manager',
-      company: 'StartupXYZ',
-      location: 'New York, NY',
-      type: 'Full-time',
-      remote: 'Remote',
-      salary: '$130,000 - $180,000',
-      tags: ['Strategy', 'Analytics', 'Agile'],
-      posted: '1 week ago',
-    },
-    {
-      id: 3,
-      title: 'Backend Engineer',
-      company: 'CloudTech Solutions',
-      location: 'Austin, TX',
-      type: 'Contract',
-      remote: 'On-site',
-      salary: '$90,000 - $130,000',
-      tags: ['Python', 'AWS', 'Docker'],
-      posted: '3 days ago',
-    },
-    {
-      id: 4,
-      title: 'UX Designer',
-      company: 'DesignStudio',
-      location: 'Los Angeles, CA',
-      type: 'Full-time',
-      remote: 'Hybrid',
-      salary: '$100,000 - $140,000',
-      tags: ['Figma', 'User Research', 'Prototyping'],
-      posted: '5 days ago',
-    },
-    {
-      id: 5,
-      title: 'DevOps Engineer',
-      company: 'CloudFirst',
-      location: 'Seattle, WA',
-      type: 'Full-time',
-      remote: 'Remote',
-      salary: '$110,000 - $150,000',
-      tags: ['Kubernetes', 'Docker', 'CI/CD'],
-      posted: '4 days ago',
-    },
-    {
-      id: 6,
-      title: 'Data Scientist',
-      company: 'DataCorp',
-      location: 'Boston, MA',
-      type: 'Full-time',
-      remote: 'Hybrid',
-      salary: '$125,000 - $165,000',
-      tags: ['Python', 'Machine Learning', 'SQL'],
-      posted: '6 days ago',
-    },
-  ];
-
-  // Duplicate and modify to create more jobs for pagination
-  const extendedJobs = [];
-  for (let i = 0; i < 5; i++) {
-    baseJobs.forEach((job) => {
-      extendedJobs.push({
-        ...job,
-        id: job.id + i * baseJobs.length,
-        posted: `${Math.floor(Math.random() * 10) + 1} days ago`,
-      });
-    });
-  }
-
-  return extendedJobs;
-};
-
-const frameworks = [
-  'React',
-  'Vue.js',
-  'Angular',
-  'Node.js',
-  'Python',
-  'Java',
-  'TypeScript',
-  'JavaScript',
-  'Docker',
-  'Kubernetes',
-  'AWS',
-  'Azure',
-  'GCP',
-  'MongoDB',
-  'PostgreSQL',
-  'MySQL',
-  'Redis',
-  'GraphQL',
-  'REST API',
-  'Microservices',
-  'Git',
-  'Jenkins',
-  'CI/CD',
-  'Figma',
-  'Adobe XD',
-  'Sketch',
-  'Photoshop',
-  'Machine Learning',
-  'TensorFlow',
-  'PyTorch',
-  'Pandas',
-  'NumPy',
-  'SQL',
-  'NoSQL',
-  'Elasticsearch',
-];
-
-const locations = [
-  'San Francisco, CA',
-  'New York, NY',
-  'Austin, TX',
-  'Los Angeles, CA',
-  'Seattle, WA',
-  'Chicago, IL',
-];
-const workArrangements = [
-  'Standard Hours',
-  'Flexible Hours',
-  '4-Day Week',
-  'Compressed Hours',
-];
-const companySizes = [
-  'Startup (1-50)',
-  'Medium (51-200)',
-  'Large (201-1000)',
-  'Enterprise (1000+)',
-];
-const remoteOptions = ['On-site', 'Remote', 'Hybrid'];
-
-const DRAWER_WIDTH = 320;
 
 export default function Home() {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
-  const {
-    user,
-    userQuery,
-    createCheckSession,
-    setLoginModal,
-    setForRole,
-    setLoginModalHeader,
-    setModalClosable,
-  } = useSession();
 
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [jobs] = useState(generateMockJobs());
+  return (
+    <Box sx={{ minHeight: '100vh', bgcolor: '#f8fafc' }}>
+      {/* Hero Section */}
+      <HeroSection />
 
-  const [anchorEl, setAnchorEl] = useState(null);
-  const [alert, setAlert] = useState(true);
+      {/* Rating Section */}
+      <RatingSection />
 
-  const displayAlert = useMemo(() => {
-    return userQuery.isFetched && alert && !user;
-  }, [userQuery.isFetched, alert, user]);
+      {/* Anti-Cheating Section */}
+      <AntiCheatingSection />
 
-  // Filters - Only Search and Frameworks now
-  const [filters, setFilters] = useState({
-    frameworks: [],
-  });
+      {/* Stats Section */}
+      <StatsSection />
 
-  // Preferences
-  const [preferences, setPreferences] = useState({
-    preferredLocations: [],
-    workSetup: [],
-    arrangements: [],
-    companySizes: [],
-  });
+      {/* Partners Section */}
+      <PartnersSection />
 
-  const filteredJobs = jobs.filter((job) => {
-    const matchesSearch =
-      job.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      job.company.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesFrameworks =
-      filters.frameworks.length === 0 ||
-      filters.frameworks.some((framework) =>
-        job.tags.some((tag) =>
-          tag.toLowerCase().includes(framework.toLowerCase())
-        )
-      );
+      {/* Dual User Platform Section */}
+      <DualPlatformSection />
 
-    return matchesSearch && matchesFrameworks;
-  });
+      {/* Automated Hiring Section */}
+      <AutomatedHiringSection />
 
-  // Reset page when filters change
-  const handleFiltersChange = (newFilters) => {
-    setFilters(newFilters);
-  };
+      {/* Job Seeker Benefits Section */}
+      <JobSeekerBenefitsSection />
 
-  const sidebarContent = (
-    <Box
-      sx={{
-        p: 3,
-        height: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-      }}
-    >
-      {/* Search */}
-      <TextField
-        fullWidth
-        placeholder='Search jobs, companies, skills...'
-        value={searchQuery}
-        onChange={(e) => {
-          setSearchQuery(e.target.value);
-        }}
-        InputProps={{
-          startAdornment: (
-            <InputAdornment position='start'>
-              <SearchIcon sx={{ color: 'primary.main' }} />
-            </InputAdornment>
-          ),
-        }}
-        sx={{
-          mb: 3,
-          '& .MuiOutlinedInput-root': {
-            borderRadius: 2,
-            background: 'rgba(255,255,255,0.8)',
-            backdropFilter: 'blur(10px)',
-            border: '1px solid rgba(110, 143, 89, 0.2)',
-            '&:hover': {
-              border: '1px solid rgba(110, 143, 89, 0.4)',
-            },
-            '&.Mui-focused': {
-              border: '2px solid',
-              borderColor: 'primary.main',
-              boxShadow: '0 0 20px rgba(110, 143, 89, 0.3)',
-            },
-          },
-        }}
-      />
+      {/* Profile Matching Section */}
+      <ProfileMatchingSection />
 
-      <Typography
-        variant='subtitle1'
-        sx={{
-          fontWeight: 600,
-          mb: 2,
-          color: '#4a5568',
-        }}
-      >
-        Job Preferences
-      </Typography>
+      {/* Assessment Section */}
+      <AssessmentSection />
 
-      <Stack spacing={2}>
-        <Autocomplete
-          multiple
-          options={frameworks}
-          value={filters.frameworks}
-          onChange={(_, newValue) =>
-            handleFiltersChange({ frameworks: newValue })
-          }
-          renderInput={(params) => (
-            <TextField
-              {...params}
-              label='Select technologies you know'
-              size='small'
-              sx={{
-                '& .MuiOutlinedInput-root': {
-                  borderRadius: 2,
-                  background: 'rgba(255,255,255,0.9)',
-                  backdropFilter: 'blur(10px)',
-                  border: '1px solid rgba(110, 143, 89, 0.2)',
-                  '&:hover': {
-                    border: '1px solid rgba(110, 143, 89, 0.4)',
-                  },
-                  '&.Mui-focused': {
-                    border: '2px solid',
-                    borderColor: 'primary.main',
-                    boxShadow: '0 0 15px rgba(110, 143, 89, 0.2)',
-                  },
-                },
-              }}
-            />
-          )}
-          renderTags={(value, getTagProps) =>
-            value.map((option, index) => (
-              <Chip
-                {...getTagProps({ index })}
-                key={option}
-                label={option}
-                size='small'
-                sx={{
-                  bgcolor: "primary.main",
-                  color: 'white',
-                  fontWeight: 500,
-                  '& .MuiChip-deleteIcon': {
-                    color: 'rgba(255,255,255,0.8)',
-                    '&:hover': {
-                      color: 'white',
-                    },
-                  },
-                }}
-              />
-            ))
-          }
-        />
+      {/* Reviews Section */}
+      <ReviewsSection />
 
-        <Autocomplete
-          multiple
-          options={locations}
-          value={preferences.preferredLocations}
-          onChange={(_, newValue) =>
-            setPreferences((prev) => ({
-              ...prev,
-              preferredLocations: newValue,
-            }))
-          }
-          renderInput={(params) => (
-            <TextField
-              {...params}
-              label='Preferred Locations'
-              size='small'
-              sx={{
-                '& .MuiOutlinedInput-root': {
-                  borderRadius: 2,
-                  background: 'rgba(255,255,255,0.9)',
-                  backdropFilter: 'blur(10px)',
-                  border: '1px solid rgba(102, 126, 234, 0.2)',
-                },
-              }}
-            />
-          )}
-          renderTags={(value, getTagProps) =>
-            value.map((option, index) => (
-              <Chip
-                {...getTagProps({ index })}
-                key={option}
-                label={option}
-                size='small'
-                sx={{
-                  background:
-                    'linear-gradient(45deg, #FF6B6B 30%, #4ECDC4 90%)',
-                  color: 'white',
-                  fontWeight: 500,
-                }}
-              />
-            ))
-          }
-        />
+      {/* Why Choose Us Section */}
+      <WhyChooseUsSection />
 
-        <Autocomplete
-          multiple
-          options={remoteOptions}
-          value={preferences.workSetup}
-          onChange={(_, newValue) =>
-            setPreferences((prev) => ({ ...prev, workSetup: newValue }))
-          }
-          renderInput={(params) => (
-            <TextField
-              {...params}
-              label='Work Setup'
-              size='small'
-              sx={{ bgcolor: 'background.paper' }}
-            />
-          )}
-          renderTags={(value, getTagProps) =>
-            value.map((option, index) => (
-              <Chip
-                {...getTagProps({ index })}
-                key={option}
-                label={option}
-                size='small'
-              />
-            ))
-          }
-        />
-
-        <Autocomplete
-          multiple
-          options={workArrangements}
-          value={preferences.arrangements}
-          onChange={(_, newValue) =>
-            setPreferences((prev) => ({ ...prev, arrangements: newValue }))
-          }
-          renderInput={(params) => (
-            <TextField
-              {...params}
-              label='Work Arrangements'
-              size='small'
-              sx={{ bgcolor: 'background.paper' }}
-            />
-          )}
-          renderTags={(value, getTagProps) =>
-            value.map((option, index) => (
-              <Chip
-                {...getTagProps({ index })}
-                key={option}
-                label={option}
-                size='small'
-              />
-            ))
-          }
-        />
-
-        <Autocomplete
-          multiple
-          options={companySizes}
-          value={preferences.companySizes}
-          onChange={(_, newValue) =>
-            setPreferences((prev) => ({ ...prev, companySizes: newValue }))
-          }
-          renderInput={(params) => (
-            <TextField
-              {...params}
-              label='Company Size'
-              size='small'
-              sx={{ bgcolor: 'background.paper' }}
-            />
-          )}
-          renderTags={(value, getTagProps) =>
-            value.map((option, index) => (
-              <Chip
-                {...getTagProps({ index })}
-                key={option}
-                label={option}
-                size='small'
-              />
-            ))
-          }
-        />
-      </Stack>
-
-      {/* Clear Filters */}
-      {filters.frameworks.length > 0 && (
-        <Button
-          variant='text'
-          onClick={() => handleFiltersChange({ frameworks: [] })}
-          sx={{
-            mt: 3,
-            alignSelf: 'flex-start',
-            color: 'primary.main',
-            '&:hover': {
-              backgroundColor: 'rgba(110, 143, 89, 0.1)',
-            },
-          }}
-        >
-          Clear All Filters
-        </Button>
-      )}
+      {/* Footer */}
+      <Footer />
     </Box>
   );
+}
 
-  useEffect(() => {
-    const checkSession = createCheckSession({
-      isPublic: true,
-      closable: true,
-    });
-
-    checkSession();
-
-    return () => {
-      checkSession.cancel();
-    };
-  }, [createCheckSession]);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (!isMobile) setSidebarOpen(true);
-  }, [isMobile]);
+// Hero Section Component
+function HeroSection() {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
 
   return (
     <Box
       sx={{
+        background: `linear-gradient(120deg, ${theme.palette.primary.main} 0%, #b9e2ffff 100%)`,
+        minHeight: '100vh',
         display: 'flex',
-        height: '100vh',
-        background: 'linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)',
+        alignItems: 'center',
         position: 'relative',
+        overflow: 'hidden',
       }}
     >
-      <Drawer
-        variant={isMobile ? 'temporary' : 'persistent'}
-        anchor='left'
-        open={sidebarOpen}
-        onClose={() => setSidebarOpen(false)}
+      {/* Animated Background Elements */}
+      <Box
         sx={{
-          width: DRAWER_WIDTH,
-          flexShrink: 0,
-          '& .MuiDrawer-paper': {
-            width: DRAWER_WIDTH,
-            boxSizing: 'border-box',
-            background:
-              'linear-gradient(180deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.9) 100%)',
-            backdropFilter: 'blur(20px)',
-            borderRight: '1px solid rgba(255,255,255,0.2)',
-            boxShadow: '0 8px 32px rgba(0,0,0,0.1)',
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          opacity: 0.1,
+          '&::before': {
+            content: '""',
+            position: 'absolute',
+            top: '20%',
+            left: '10%',
+            width: '300px',
+            height: '300px',
+            borderRadius: '50%',
+            background: 'white',
+            animation: 'float 6s ease-in-out infinite',
+          },
+          '&::after': {
+            content: '""',
+            position: 'absolute',
+            bottom: '20%',
+            right: '10%',
+            width: '200px',
+            height: '200px',
+            borderRadius: '50%',
+            background: 'white',
+            animation: 'float 8s ease-in-out infinite reverse',
           },
         }}
-      >
-        <Stack
-          sx={{
-            p: 3,
-            borderBottom: '1px solid rgba(255,255,255,0.2)',
-            direction: 'row',
-            alignItems: 'center',
-            spacing: 2,
-            background:
-              'linear-gradient(135deg, rgba(110, 143, 89, 0.1) 0%, rgba(90, 122, 71, 0.1) 100%)',
-          }}
-        >
-          <Logo />
-          <Typography
-            variant='h5'
-            sx={{
-              fontWeight: 700,
-              background: `linear-gradient(45deg, ${theme.palette.primary.main} 30%, #5A7A47 90%)`,
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              fontSize: { xs: '1.2rem', sm: '1.5rem' },
-            }}
-          >
-            Find Your Dream Job
-          </Typography>
-        </Stack>
-        {isMobile && (
-          <IconButton
-            onClick={() => setSidebarOpen(false)}
-            sx={{ position: 'absolute', top: 10, right: 10 }}
-          >
-            <Close />
-          </IconButton>
-        )}
-        {sidebarContent}
-      </Drawer>
+      />
 
-      {/* Main Content */}
-      <Box
-        component='main'
-        sx={{
-          flexGrow: 1,
-          px: 2,
-          pb: 2,
-          background: 'transparent',
-          position: 'relative',
-          zIndex: 1,
-          transition: theme.transitions.create('margin', {
-            easing: theme.transitions.easing.sharp,
-            duration: theme.transitions.duration.leavingScreen,
-          }),
-          maxHeight: '100vh',
-          overflowY: 'auto',
-        }}
-      >
+      <Container maxWidth='lg' sx={{ position: 'relative', zIndex: 1 }}>
+        {/* Navigation */}
         <Box
           sx={{
-            position: 'sticky',
-            top: 0,
-            bgcolor: 'background.paper',
-            zIndex: 400,
-            borderBottomLeftRadius: 25,
-            borderBottomRightRadius: 25,
-            boxShadow: '0 4px 18px rgba(0,0,0,0.15)',
-            mb: 2,
-            mx: { xs: -2, sm: 0 },
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            py: 2,
+            mb: 6,
           }}
         >
-          <Collapse in={displayAlert}>
-            <Alert
-              severity='info'
-              icon={false}
+          <Logo textColor='white' />
+          <Button
+            variant='contained'
+            sx={{
+              bgcolor: 'white',
+              color: 'primary.main',
+              fontWeight: 600,
+              '&:hover': {
+                bgcolor: 'rgba(255,255,255,0.9)',
+              },
+            }}
+          >
+            Get Started
+          </Button>
+        </Box>
+
+        <Grid container spacing={4} alignItems='center'>
+          <Grid size={{ xs: 12, md: 7 }}>
+            <Typography
+              variant={isMobile ? 'h3' : 'h2'}
               sx={{
-                borderRadius: 0,
-                display: 'block',
-                position: 'relative',
+                fontWeight: 800,
+                color: 'white',
+                mb: 3,
+                lineHeight: 1.2,
               }}
             >
-              <IconButton
-                onClick={() => setAlert(false)}
-                size='small'
-                sx={{ position: 'absolute', right: '18px', top: 5 }}
-              >
-                <Close />
-              </IconButton>
-              <Stack
-                direction='row'
-                spacing={1}
+              One Platform for{' '}
+              <Box component='span' sx={{ color: '#ffd700' }}>
+                Sourcing, Screening & Matching
+              </Box>{' '}
+              Top Talent
+            </Typography>
+
+            <Typography
+              variant='h6'
+              sx={{
+                color: 'rgba(255,255,255,0.9)',
+                mb: 4,
+                fontWeight: 400,
+                lineHeight: 1.6,
+              }}
+            >
+              Connect exceptional candidates with dream opportunities. Our
+              intelligent platform streamlines recruitment while helping
+              professionals showcase verified skills and find perfect job
+              matches.
+            </Typography>
+
+            <Stack
+              direction={isMobile ? 'column' : 'row'}
+              spacing={3}
+              sx={{ mt: 4 }}
+            >
+              <Button
+                LinkComponent={Link}
+                href='/openings'
+                variant='contained'
+                size='large'
+                startIcon={<WorkOutline />}
                 sx={{
-                  justifyContent: { xs: 'flex-start', sm: 'center' },
+                  bgcolor: '#ff6b6b',
+                  color: 'white',
+                  py: 2,
+                  px: 4,
+                  borderRadius: 3,
+                  fontSize: '1.1rem',
+                  fontWeight: 600,
+                  boxShadow: '0 8px 25px rgba(255, 107, 107, 0.4)',
+                  '&:hover': {
+                    bgcolor: '#ff5252',
+                    transform: 'translateY(-2px)',
+                    boxShadow: '0 12px 35px rgba(255, 107, 107, 0.6)',
+                  },
+                  transition: 'all 0.3s ease',
                 }}
               >
-                <InfoOutlined sx={{ color: 'info.main' }} />
-                <Typography>
-                  <Link href='/talent'>
-                    <Typography
-                      component='span'
-                      sx={{
-                        color: 'info.main',
-                        textDecoration: 'underline',
-                        fontSize: { xs: '.8rem', sm: '1rem' },
-                      }}
-                    >
-                      Create your profile
-                    </Typography>
-                  </Link>{' '}
-                  <Typography
-                    component='span'
-                    sx={{
-                      fontSize: { xs: '.8rem', sm: '1rem' },
-                    }}
-                  >
-                    to get personalized job recommendations and alerts!
-                  </Typography>
+                I&apos;m Looking For Job
+              </Button>
+
+              <Button
+                variant='contained'
+                size='large'
+                LinkComponent={Link}
+                href='/recruiter'
+                startIcon={<BusinessOutlined />}
+                sx={{
+                  bgcolor: '#4ecdc4',
+                  color: 'white',
+                  py: 2,
+                  px: 4,
+                  borderRadius: 3,
+                  fontSize: '1.1rem',
+                  fontWeight: 600,
+                  boxShadow: '0 8px 25px rgba(78, 205, 196, 0.4)',
+                  '&:hover': {
+                    bgcolor: '#26a69a',
+                    transform: 'translateY(-2px)',
+                    boxShadow: '0 12px 35px rgba(78, 205, 196, 0.6)',
+                  },
+                  transition: 'all 0.3s ease',
+                }}
+              >
+                I&apos;m Hiring
+              </Button>
+            </Stack>
+          </Grid>
+
+          <Grid size={{ xs: 12, md: 5 }}>
+            <Box
+              sx={{
+                position: 'relative',
+                height: 400,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              {/* Placeholder for Hero Illustration */}
+              <Box
+                sx={{
+                  width: '100%',
+                  height: '100%',
+                  bgcolor: 'rgba(255,255,255,0.1)',
+                  borderRadius: 4,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backdropFilter: 'blur(10px)',
+                  border: '1px solid rgba(255,255,255,0.2)',
+                }}
+              >
+                <Typography variant='h4' sx={{ color: 'white', opacity: 0.7 }}>
+                  🚀 Hero Illustration
                 </Typography>
-              </Stack>
-            </Alert>
-          </Collapse>
+              </Box>
+            </Box>
+          </Grid>
+        </Grid>
+      </Container>
+
+      {/* CSS for animations */}
+      <style jsx>{`
+        @keyframes float {
+          0%,
+          100% {
+            transform: translateY(0px);
+          }
+          50% {
+            transform: translateY(-20px);
+          }
+        }
+      `}</style>
+    </Box>
+  );
+}
+
+// Rating Section Component
+function RatingSection() {
+  const [animatedRating, setAnimatedRating] = useState(0);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setAnimatedRating(5);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, []);
+
+  return (
+    <Box sx={{ py: 8, bgcolor: 'white' }}>
+      <Container maxWidth='lg'>
+        <Box sx={{ textAlign: 'center' }}>
+          <Typography
+            variant='h3'
+            sx={{
+              fontWeight: 700,
+              color: '#2d3748',
+              mb: 2,
+            }}
+          >
+            Trusted by Top Talent
+          </Typography>
 
           <Box
             sx={{
-              justifyContent: 'space-between',
-              py: 2,
-              px: 2,
-              position: 'relative',
               display: 'flex',
-              alignItems: 'flex-end',
+              justifyContent: 'center',
+              alignItems: 'center',
+              mb: 3,
+            }}
+          >
+            <Rating
+              value={animatedRating}
+              readOnly
+              size='large'
+              sx={{
+                fontSize: '3rem',
+                '& .MuiRating-icon': {
+                  mx: 0.5,
+                },
+                '& .MuiRating-iconFilled': {
+                  color: '#ffd700',
+                  animation: 'starPulse 2s ease-in-out infinite',
+                },
+              }}
+            />
+          </Box>
+
+          <Typography
+            variant='h6'
+            sx={{
+              color: '#4a5568',
+              maxWidth: 600,
+              mx: 'auto',
+              lineHeight: 1.6,
+            }}
+          >
+            Our platform features only{' '}
+            <Box component='span' sx={{ fontWeight: 700, color: 'primary.main' }}>
+              verified, high-rated professionals
+            </Box>{' '}
+            with proven track records. Every talent goes through rigorous skill
+            verification and maintains ongoing performance metrics.
+          </Typography>
+
+          <Stack
+            direction='row'
+            spacing={4}
+            sx={{
+              mt: 4,
+              justifyContent: 'center',
+              flexWrap: 'wrap',
               gap: 2,
             }}
           >
-            <Stack direction='row' alignItems='center' spacing={2}>
-              {isMobile && (
-                <IconButton
-                  color='inherit'
-                  onClick={() => setSidebarOpen(true)}
-                >
-                  <Tune />
-                </IconButton>
-              )}
+            <Chip
+              icon={<VerifiedUser />}
+              label='100% Verified Skills'
+              sx={{
+                bgcolor: '#e8f5e8',
+                color: '#2e7d32',
+                fontWeight: 600,
+                py: 2,
+                px: 1,
+              }}
+            />
+            <Chip
+              icon={<StarRate />}
+              label='4.9+ Average Rating'
+              sx={{
+                bgcolor: '#fff3e0',
+                color: '#f57c00',
+                fontWeight: 600,
+                py: 2,
+                px: 1,
+              }}
+            />
+            <Chip
+              icon={<Security />}
+              label='Fraud-Proof Assessments'
+              sx={{
+                bgcolor: '#e3f2fd',
+                color: '#1976d2',
+                fontWeight: 600,
+                py: 2,
+                px: 1,
+              }}
+            />
+          </Stack>
+        </Box>
+      </Container>
 
-              <Typography
-                variant='body2'
-                color='text.secondary'
-                sx={{ fontSize: { xs: '.7rem', sm: '.8rem' }, ml: 0 }}
+      <style jsx>{`
+        @keyframes starPulse {
+          0%,
+          100% {
+            transform: scale(1);
+          }
+          50% {
+            transform: scale(1.1);
+          }
+        }
+      `}</style>
+    </Box>
+  );
+}
+
+// Anti-Cheating Assessment Section
+function AntiCheatingSection() {
+  const features = [
+    {
+      icon: <Security />,
+      title: 'Full-Screen Mode',
+      description:
+        'Assessments run in mandatory full-screen mode to prevent tab switching or external assistance.',
+    },
+    {
+      icon: <VerifiedUser />,
+      title: 'Browser Activity Logging',
+      description:
+        'All browser activities are monitored and logged during assessment sessions.',
+    },
+    {
+      icon: <AutoAwesome />,
+      title: 'Smart Monitoring',
+      description:
+        'Advanced algorithms monitor behavior patterns and flag suspicious activities in real-time.',
+    },
+    {
+      icon: <Timeline />,
+      title: 'Time-Based Analytics',
+      description:
+        'Smart timing analysis detects unusual patterns that might indicate cheating attempts.',
+    },
+  ];
+
+  return (
+    <Box sx={{ py: 8, bgcolor: '#f7fafc' }}>
+      <Container maxWidth='lg'>
+        <Box sx={{ textAlign: 'center', mb: 6 }}>
+          <Typography
+            variant='h3'
+            sx={{
+              fontWeight: 700,
+              color: '#2d3748',
+              mb: 3,
+            }}
+          >
+            Anti-Cheating Assessment System
+          </Typography>
+
+          <Typography
+            variant='h6'
+            sx={{
+              color: '#4a5568',
+              maxWidth: 700,
+              mx: 'auto',
+              lineHeight: 1.6,
+            }}
+          >
+            Our advanced security measures ensure authentic skill verification
+            and maintain the integrity of every assessment.
+          </Typography>
+        </Box>
+
+        <Grid container spacing={4}>
+          {features.map((feature, index) => (
+            <Grid size={{ xs: 12, sm: 6, md: 3 }} key={index}>
+              <Card
+                sx={{
+                  height: '100%',
+                  p: 3,
+                  textAlign: 'center',
+                  border: 'none',
+                  boxShadow: '0 4px 20px rgba(0,0,0,0.08)',
+                  borderRadius: 3,
+                  transition: 'all 0.3s ease',
+                  '&:hover': {
+                    transform: 'translateY(-8px)',
+                    boxShadow: '0 12px 40px rgba(0,0,0,0.15)',
+                  },
+                }}
               >
-                {filteredJobs.length} jobs found
-              </Typography>
-            </Stack>
-
-            {userQuery.isFetching ? (
-              <CircularProgress size={24} />
-            ) : user ? (
-              <Link href={`/${user.entity_role}`}>
-                <Stack direction='row' alignItems='center' spacing={1}>
-                  <IconButton size='small' color='primary'>
-                    <AccountCircleOutlined />
-                  </IconButton>
-                  <Typography variant='body2' sx={{ fontSize: '.65rem' }}>
-                    {user.email}
-                  </Typography>
-                </Stack>
-              </Link>
-            ) : (
-              <>
-                <Stack direction='row' alignItems='center' spacing={1}>
-                  <Button
-                    variant='contained'
+                <Box
+                  sx={{
+                    display: 'flex',
+                    justifyContent: 'center',
+                    mb: 2,
+                  }}
+                >
+                  <Avatar
                     sx={{
-                      textTransform: 'none',
-                      py: 1,
-                      px: { xs: 2, sm: 4 },
-                      borderRadius: 2,
-                      fontSize: { xs: '.7rem', sm: '1rem' },
-                      fontWeight: 600,
-
-                      background:
-                        `linear-gradient(45deg, ${theme.palette.primary.main} 30%, #5A7A47 90%)`,
-                      boxShadow: '0 4px 20px rgba(110, 143, 89, 0.4)',
-                      '&:hover': {
-                        boxShadow: '0 6px 25px rgba(110, 143, 89, 0.6)',
-                        transform: 'translateY(-2px)',
-                      },
-                      transition: 'all 0.3s ease-in-out',
-                    }}
-                    size='small'
-                    onClick={(e) => {
-                      setAnchorEl(e.currentTarget);
+                      bgcolor: 'primary.main',
+                      width: 60,
+                      height: 60,
+                      mb: 2,
                     }}
                   >
-                    Sign In
-                  </Button>
-                  {/* <Button
-                  variant='contained'
+                    {feature.icon}
+                  </Avatar>
+                </Box>
+
+                <Typography
+                  variant='h6'
                   sx={{
-                    textTransform: 'none',
-                    py: 1,
-                    px: { xs: 2, sm: 4 },
-                    borderRadius: 2,
-                    fontSize: { xs: '.7rem', sm: '1rem' },
+                    fontWeight: 600,
+                    mb: 2,
+                    color: '#2d3748',
+                  }}
+                >
+                  {feature.title}
+                </Typography>
+
+                <Typography
+                  variant='body1'
+                  sx={{
+                    color: '#4a5568',
+                    lineHeight: 1.6,
+                  }}
+                >
+                  {feature.description}
+                </Typography>
+              </Card>
+            </Grid>
+          ))}
+        </Grid>
+
+        <Box sx={{ textAlign: 'center', mt: 6 }}>
+          <Button
+            variant='contained'
+            size='large'
+            sx={{
+              bgcolor: 'primary.main',
+              color: 'white',
+              py: 2,
+              px: 4,
+              borderRadius: 3,
+              fontSize: '1.1rem',
+              fontWeight: 600,
+              boxShadow: '0 8px 25px rgba(102, 126, 234, 0.4)',
+              '&:hover': {
+                bgcolor: '#5a67d8',
+                transform: 'translateY(-2px)',
+                boxShadow: '0 12px 35px rgba(102, 126, 234, 0.6)',
+              },
+              transition: 'all 0.3s ease',
+            }}
+          >
+            Learn More About Security
+          </Button>
+        </Box>
+      </Container>
+    </Box>
+  );
+}
+
+// Stats Section with Animated Counters
+function StatsSection() {
+  const [counters, setCounters] = useState({
+    hired: 0,
+    assessments: 0,
+    candidates: 0,
+  });
+
+  useEffect(() => {
+    const targets = {
+      hired: 12500,
+      assessments: 85000,
+      candidates: 45000,
+    };
+
+    const duration = 2000; // 2 seconds
+    const steps = 60;
+    const stepTime = duration / steps;
+
+    const timers = Object.keys(targets).map((key) => {
+      const increment = targets[key] / steps;
+      let current = 0;
+
+      return setInterval(() => {
+        current += increment;
+        if (current >= targets[key]) {
+          current = targets[key];
+          clearInterval(
+            timers.find(
+              (timer) => timer === timers[Object.keys(targets).indexOf(key)]
+            )
+          );
+        }
+        setCounters((prev) => ({ ...prev, [key]: Math.floor(current) }));
+      }, stepTime);
+    });
+
+    return () => timers.forEach((timer) => clearInterval(timer));
+  }, []);
+
+  const stats = [
+    {
+      icon: <Groups />,
+      number: counters.hired.toLocaleString(),
+      label: 'Hired Candidates',
+      color: '#ff6b6b',
+      bgColor: '#ffebee',
+    },
+    {
+      icon: <Assessment />,
+      number: counters.assessments.toLocaleString(),
+      label: 'Assessments Taken',
+      color: '#4ecdc4',
+      bgColor: '#e0f7fa',
+    },
+    {
+      icon: <Business />,
+      number: counters.candidates.toLocaleString(),
+      label: 'Active Candidates',
+      color: 'primary.main',
+      bgColor: '#e8eaf6',
+    },
+  ];
+
+  return (
+    <Box sx={{ py: 8, bgcolor: 'white' }}>
+      <Container maxWidth='lg'>
+        <Box sx={{ textAlign: 'center', mb: 6 }}>
+          <Typography
+            variant='h3'
+            sx={{
+              fontWeight: 700,
+              color: '#2d3748',
+              mb: 3,
+            }}
+          >
+            Trusted by Thousands
+          </Typography>
+
+          <Typography
+            variant='h6'
+            sx={{
+              color: '#4a5568',
+              maxWidth: 600,
+              mx: 'auto',
+              lineHeight: 1.6,
+            }}
+          >
+            Join the growing community of professionals and companies using our
+            platform to accelerate their success.
+          </Typography>
+        </Box>
+
+        <Grid container spacing={4}>
+          {stats.map((stat, index) => (
+            <Grid size={{ xs: 12, md: 4 }} key={index}>
+              <Card
+                sx={{
+                  p: 4,
+                  textAlign: 'center',
+                  border: 'none',
+                  boxShadow: '0 8px 32px rgba(0,0,0,0.08)',
+                  borderRadius: 4,
+                  height: '100%',
+                  transition: 'all 0.3s ease',
+                  '&:hover': {
+                    transform: 'translateY(-10px)',
+                    boxShadow: '0 20px 60px rgba(0,0,0,0.15)',
+                  },
+                }}
+              >
+                <Box
+                  sx={{
+                    display: 'flex',
+                    justifyContent: 'center',
+                    mb: 3,
+                  }}
+                >
+                  <Avatar
+                    sx={{
+                      bgcolor: stat.bgColor,
+                      color: stat.color,
+                      width: 80,
+                      height: 80,
+                      fontSize: '2rem',
+                    }}
+                  >
+                    {stat.icon}
+                  </Avatar>
+                </Box>
+
+                <Typography
+                  variant='h2'
+                  sx={{
+                    fontWeight: 800,
+                    color: stat.color,
+                    mb: 1,
+                    fontSize: { xs: '2.5rem', md: '3rem' },
+                  }}
+                >
+                  {stat.number}+
+                </Typography>
+
+                <Typography
+                  variant='h6'
+                  sx={{
+                    color: '#4a5568',
                     fontWeight: 600,
                   }}
-                  size='small'
-                  onClick={(e) => {
-                    setAuthType('sign-up');
-                    setAnchorEl(e.currentTarget);
+                >
+                  {stat.label}
+                </Typography>
+              </Card>
+            </Grid>
+          ))}
+        </Grid>
+      </Container>
+    </Box>
+  );
+}
+
+// Partners Section
+function PartnersSection() {
+  const partners = [
+    { name: 'TechCorp', logo: '🏢' },
+    { name: 'InnovateLab', logo: '🔬' },
+    { name: 'StartupHub', logo: '🚀' },
+    { name: 'CloudFirst', logo: '☁️' },
+    { name: 'DataFlow', logo: '📊' },
+    { name: 'DevStudio', logo: '💻' },
+    { name: 'Tech Solutions', logo: '🤖' },
+    { name: 'CyberSafe', logo: '🔒' },
+  ];
+
+  return (
+    <Box sx={{ py: 8, bgcolor: '#f7fafc' }}>
+      <Container maxWidth='lg'>
+        <Box sx={{ textAlign: 'center', mb: 6 }}>
+          <Typography
+            variant='h3'
+            sx={{
+              fontWeight: 700,
+              color: '#2d3748',
+              mb: 3,
+            }}
+          >
+            Trusted Partners & Collaborators
+          </Typography>
+
+          <Typography
+            variant='h6'
+            sx={{
+              color: '#4a5568',
+              maxWidth: 600,
+              mx: 'auto',
+              lineHeight: 1.6,
+            }}
+          >
+            Leading companies worldwide trust our platform to find and verify
+            top talent.
+          </Typography>
+        </Box>
+
+        {/* Partner Logos Grid */}
+        <Grid container spacing={3} justifyContent='center' alignItems='center'>
+          {partners.map((partner, index) => (
+            <Grid size={{ xs: 6, sm: 4, md: 3 }} key={index}>
+              <Card
+                sx={{
+                  p: 3,
+                  textAlign: 'center',
+                  bgcolor: 'white',
+                  border: '1px solid rgba(0,0,0,0.08)',
+                  borderRadius: 3,
+                  height: 120,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  transition: 'all 0.3s ease',
+                  '&:hover': {
+                    transform: 'translateY(-5px)',
+                    boxShadow: '0 10px 30px rgba(0,0,0,0.1)',
+                    borderColor: 'primary.main',
+                  },
+                }}
+              >
+                <Typography variant='h2' sx={{ fontSize: '2.5rem', mb: 1 }}>
+                  {partner.logo}
+                </Typography>
+                <Typography
+                  variant='body2'
+                  sx={{
+                    color: '#4a5568',
+                    fontWeight: 600,
+                    fontSize: '0.9rem',
                   }}
                 >
-                  Sign Up
-                </Button> */}
+                  {partner.name}
+                </Typography>
+              </Card>
+            </Grid>
+          ))}
+        </Grid>
+
+        <Box sx={{ textAlign: 'center', mt: 6 }}>
+          <Typography
+            variant='body1'
+            sx={{
+              color: '#4a5568',
+              fontStyle: 'italic',
+            }}
+          >
+            Join 500+ companies already using our platform
+          </Typography>
+
+          <Button
+            LinkComponent={Link}
+            href='/recruiter'
+            variant='outlined'
+            size='large'
+            sx={{
+              mt: 3,
+              color: 'primary.main',
+              borderColor: 'primary.main',
+              py: 1.5,
+              px: 4,
+              borderRadius: 3,
+              fontWeight: 600,
+              '&:hover': {
+                borderColor: 'primary.main',
+                bgcolor: 'rgba(102, 126, 234, 0.1)',
+              },
+            }}
+          >
+            Become a Partner
+          </Button>
+        </Box>
+      </Container>
+    </Box>
+  );
+}
+
+// Dual Platform Section
+function DualPlatformSection() {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+
+  return (
+    <Box sx={{ py: 8, bgcolor: 'white' }}>
+      <Container maxWidth='lg'>
+        <Box sx={{ textAlign: 'center', mb: 6 }}>
+          <Typography
+            variant='h3'
+            sx={{
+              fontWeight: 700,
+              color: '#2d3748',
+              mb: 3,
+            }}
+          >
+            One Platform, Two Perspectives
+          </Typography>
+
+          <Typography
+            variant='h6'
+            sx={{
+              color: '#4a5568',
+              maxWidth: 700,
+              mx: 'auto',
+              lineHeight: 1.6,
+            }}
+          >
+            Whether you&apos;re seeking talent or showcasing skills, our
+            platform adapts to your needs with specialized experiences.
+          </Typography>
+        </Box>
+
+        <Grid container spacing={6} alignItems='center'>
+          {/* Job Seekers Side */}
+          <Grid size={{ xs: 12, md: 6 }}>
+            <Card
+              sx={{
+                p: 4,
+                background: 'linear-gradient(135deg, #ff6b6b 0%, #ff8e8e 100%)',
+                color: 'white',
+                borderRadius: 4,
+                height: '100%',
+                position: 'relative',
+                overflow: 'hidden',
+                '&::before': {
+                  content: '""',
+                  position: 'absolute',
+                  top: -50,
+                  right: -50,
+                  width: 100,
+                  height: 100,
+                  borderRadius: '50%',
+                  bgcolor: 'rgba(255,255,255,0.1)',
+                },
+              }}
+            >
+              <Box sx={{ position: 'relative', zIndex: 1 }}>
+                <Avatar
+                  sx={{
+                    bgcolor: 'rgba(255,255,255,0.2)',
+                    color: 'white',
+                    width: 60,
+                    height: 60,
+                    mb: 3,
+                  }}
+                >
+                  <WorkOutline fontSize='large' />
+                </Avatar>
+
+                <Typography
+                  variant='h4'
+                  sx={{
+                    fontWeight: 700,
+                    mb: 2,
+                  }}
+                >
+                  For Job Seekers
+                </Typography>
+
+                <Typography
+                  variant='body1'
+                  sx={{
+                    mb: 3,
+                    opacity: 0.9,
+                    lineHeight: 1.6,
+                  }}
+                >
+                  Showcase your verified skills, get matched with perfect
+                  opportunities, and take assessments that truly reflect your
+                  abilities.
+                </Typography>
+
+                <Stack spacing={2} sx={{ mb: 4 }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                    <CheckCircle sx={{ mr: 2, fontSize: 20 }} />
+                    <Typography>Skill Verification</Typography>
+                  </Box>
+                  <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                    <CheckCircle sx={{ mr: 2, fontSize: 20 }} />
+                    <Typography>Smart Job Matching</Typography>
+                  </Box>
+                  <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                    <CheckCircle sx={{ mr: 2, fontSize: 20 }} />
+                    <Typography>Real-time Collaboration</Typography>
+                  </Box>
                 </Stack>
 
-                <Popover
-                  open={Boolean(anchorEl)}
-                  anchorEl={anchorEl}
-                  onClose={() => {
-                    setAnchorEl(null);
+                <Button
+                  variant='contained'
+                  size='large'
+                  sx={{
+                    bgcolor: 'white',
+                    color: '#ff6b6b',
+                    fontWeight: 600,
+                    '&:hover': {
+                      bgcolor: 'rgba(255,255,255,0.9)',
+                    },
                   }}
-                  anchorOrigin={{
-                    vertical: 'bottom',
-                    horizontal: 'left',
-                  }}
-                  transformOrigin={{
-                    vertical: 'top',
-                    horizontal: 'left',
+                  LinkComponent={Link}
+                  href='/openings'
+                >
+                  Start Job Search
+                </Button>
+              </Box>
+            </Card>
+          </Grid>
+
+          {/* Talent Seekers Side */}
+          <Grid size={{ xs: 12, md: 6 }}>
+            <Card
+              sx={{
+                p: 4,
+                background: 'linear-gradient(135deg, #4ecdc4 0%, #44b5a8 100%)',
+                color: 'white',
+                borderRadius: 4,
+                height: '100%',
+                position: 'relative',
+                overflow: 'hidden',
+                '&::before': {
+                  content: '""',
+                  position: 'absolute',
+                  top: -50,
+                  left: -50,
+                  width: 100,
+                  height: 100,
+                  borderRadius: '50%',
+                  bgcolor: 'rgba(255,255,255,0.1)',
+                },
+              }}
+            >
+              <Box sx={{ position: 'relative', zIndex: 1 }}>
+                <Avatar
+                  sx={{
+                    bgcolor: 'rgba(255,255,255,0.2)',
+                    color: 'white',
+                    width: 60,
+                    height: 60,
+                    mb: 3,
                   }}
                 >
-                  <List>
-                    <ListItemButton
-                      onClick={() => {
-                        setAnchorEl(null);
-                        setForRole('talent');
-                        setLoginModalHeader({
-                          title: 'Hi There!',
-                          content:
-                            'Sign in to explore exciting job opportunities.',
-                        });
-                        setModalClosable(true);
-                        setLoginModal(true);
-                      }}
-                    >
-                      <ListItemText
-                        primary={
-                          <Typography variant='h6' sx={{ fontWeight: 600 }}>
-                            Talent
-                          </Typography>
-                        }
-                        secondary='Looking for a job?'
-                      />
-                    </ListItemButton>
-                    <ListItemButton
-                      onClick={() => {
-                        setAnchorEl(null);
-                        setForRole('recruiter');
-                        setLoginModalHeader({
-                          title: 'Welcome!',
-                          content:
-                            'Sign in to find the best talents for your company.',
-                        });
-                        setModalClosable(true);
-                        setLoginModal(true);
-                      }}
-                    >
-                      <ListItemText
-                        primary={
-                          <Typography variant='h6' sx={{ fontWeight: 600 }}>
-                            Recruiter
-                          </Typography>
-                        }
-                        secondary='Looking for talents?'
-                      />
-                    </ListItemButton>
-                  </List>
-                </Popover>
-              </>
-            )}
-          </Box>
+                  <BusinessOutlined fontSize='large' />
+                </Avatar>
+
+                <Typography
+                  variant='h4'
+                  sx={{
+                    fontWeight: 700,
+                    mb: 2,
+                  }}
+                >
+                  For Talent Seekers
+                </Typography>
+
+                <Typography
+                  variant='body1'
+                  sx={{
+                    mb: 3,
+                    opacity: 0.9,
+                    lineHeight: 1.6,
+                  }}
+                >
+                  Source, screen, and hire top-tier talent with automated
+                  pipelines and comprehensive skill assessments.
+                </Typography>
+
+                <Stack spacing={2} sx={{ mb: 4 }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                    <CheckCircle sx={{ mr: 2, fontSize: 20 }} />
+                    <Typography>Automated Screening</Typography>
+                  </Box>
+                  <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                    <CheckCircle sx={{ mr: 2, fontSize: 20 }} />
+                    <Typography>Talent Pipeline</Typography>
+                  </Box>
+                  <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                    <CheckCircle sx={{ mr: 2, fontSize: 20 }} />
+                    <Typography>Assessment Scheduler</Typography>
+                  </Box>
+                </Stack>
+
+                <Button
+                  variant='contained'
+                  size='large'
+                  sx={{
+                    bgcolor: 'white',
+                    color: '#4ecdc4',
+                    fontWeight: 600,
+                    '&:hover': {
+                      bgcolor: 'rgba(255,255,255,0.9)',
+                    },
+                  }}
+                  LinkComponent={Link}
+                  href='/recruiter'
+                >
+                  Find Talent
+                </Button>
+              </Box>
+            </Card>
+          </Grid>
+        </Grid>
+      </Container>
+    </Box>
+  );
+}
+
+// Automated Hiring Section
+function AutomatedHiringSection() {
+  const steps = [
+    {
+      step: '01',
+      icon: <AccountTree />,
+      title: 'Talent Organizer',
+      description:
+        'Intelligent candidate sourcing and automatic profile organization based on skills and experience.',
+      color: 'primary.main',
+    },
+    {
+      step: '02',
+      icon: <Timeline />,
+      title: 'Hiring Pipeline',
+      description:
+        'Streamlined workflow management with automated candidate progression and status tracking.',
+      color: '#4ecdc4',
+    },
+    {
+      step: '03',
+      icon: <Schedule />,
+      title: 'Screening Scheduler',
+      description:
+        'Intelligent scheduling system for interviews and assessments with calendar integration.',
+      color: '#ff6b6b',
+    },
+    {
+      step: '04',
+      icon: <VerifiedUser />,
+      title: 'Assessment & Verification',
+      description:
+        'Comprehensive skill testing and verification with anti-cheating measures.',
+      color: '#ffa726',
+    },
+  ];
+
+  return (
+    <Box sx={{ py: 8, bgcolor: '#f7fafc' }}>
+      <Container maxWidth='lg'>
+        <Box sx={{ textAlign: 'center', mb: 6 }}>
+          <Typography
+            variant='h3'
+            sx={{
+              fontWeight: 700,
+              color: '#2d3748',
+              mb: 3,
+            }}
+          >
+            Automated Hiring Made Simple
+          </Typography>
+
+          <Typography
+            variant='h6'
+            sx={{
+              color: '#4a5568',
+              maxWidth: 700,
+              mx: 'auto',
+              lineHeight: 1.6,
+            }}
+          >
+            Transform your recruitment process with our intelligent automation
+            that handles everything from sourcing to final verification.
+          </Typography>
         </Box>
 
-        {/* Job List */}
-        <Box sx={{ minHeight: 'calc(100vh - 200px)' }}>
-          <Grid container spacing={2}>
-            {filteredJobs.map((job) => (
-              <Grid size={{ xs: 12, sm: 6, md: 4 }} key={job.id}>
+        <Grid container spacing={4}>
+          {steps.map((step, index) => (
+            <Grid size={{ xs: 12, sm: 6, md: 3 }} key={index}>
+              <Box
+                sx={{
+                  textAlign: 'center',
+                  position: 'relative',
+                  '&::after':
+                    index < steps.length - 1
+                      ? {
+                          content: '""',
+                          position: 'absolute',
+                          top: '30%',
+                          right: { xs: 'auto', md: '-50%' },
+                          bottom: { xs: '-20px', md: 'auto' },
+                          left: { xs: '50%', md: 'auto' },
+                          width: { xs: '2px', md: '100%' },
+                          height: { xs: '40px', md: '2px' },
+                          background: `linear-gradient(${
+                            index % 2 === 0 ? '90deg' : '90deg'
+                          }, ${step.color} 0%, ${
+                            steps[index + 1]?.color || step.color
+                          } 100%)`,
+                          zIndex: 0,
+                          display: { xs: 'none', md: 'block' },
+                        }
+                      : {},
+                }}
+              >
                 <Card
                   sx={{
-                    background: 'rgba(255, 255, 255, 0.95)',
-                    backdropFilter: 'blur(20px)',
-                    borderRadius: 3,
-                    border: '1px solid rgba(255, 255, 255, 0.2)',
-                    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1)',
-                    overflow: 'hidden',
+                    p: 3,
+                    border: 'none',
+                    borderRadius: 4,
                     position: 'relative',
-                    '&::before': {
-                      content: '""',
-                      position: 'absolute',
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      height: '4px',
-                      background:
-                        `linear-gradient(90deg, ${theme.palette.primary.main} 0%, #5A7A47 100%)`,
-                    },
+                    zIndex: 1,
+                    bgcolor: 'white',
+                    boxShadow: '0 8px 30px rgba(0,0,0,0.08)',
+                    transition: 'all 0.3s ease',
                     '&:hover': {
-                      transform: 'translateY(-8px)',
-                      boxShadow: '0 20px 40px rgba(0, 0, 0, 0.15)',
-                      '&::before': {
-                        height: '6px',
-                      },
-                      transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                      transform: 'translateY(-10px)',
+                      boxShadow: '0 20px 60px rgba(0,0,0,0.15)',
                     },
-                    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                   }}
                 >
-                  <CardActionArea onClick={() => {}} sx={{ p: 0 }}>
-                    <CardContent sx={{ p: 2 }}>
-                      <Box sx={{ mb: 2 }}>
-                        <Typography
-                          variant='h5'
-                          sx={{
-                            fontWeight: 700,
-                            mb: 1,
-                            color: '#2d3748',
-                            fontSize: '1.25rem',
-                          }}
-                        >
-                          {job.title}
-                        </Typography>
-                        <Typography
-                          variant='h6'
-                          sx={{
-                            fontWeight: 600,
-                            background:
-                              `linear-gradient(45deg, ${theme.palette.primary.main} 30%, #5A7A47 90%)`,
-                            WebkitBackgroundClip: 'text',
-                            WebkitTextFillColor: 'transparent',
-                            fontSize: '.9rem',
-                          }}
-                        >
-                          {job.company}
-                        </Typography>
-                      </Box>
+                  <Typography
+                    variant='h4'
+                    sx={{
+                      color: step.color,
+                      fontWeight: 800,
+                      mb: 2,
+                      opacity: 0.3,
+                    }}
+                  >
+                    {step.step}
+                  </Typography>
 
-                      <Box
-                        sx={{
-                          display: 'flex',
-                          flexWrap: 'wrap',
-                          gap: 0.5,
-                          mb: 1,
-                          p: 1,
-                          borderRadius: 2,
-                          backgroundColor: 'rgba(102, 126, 234, 0.05)',
-                          border: '1px solid rgba(102, 126, 234, 0.1)',
-                        }}
-                      >
-                        <Box
-                          sx={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 1,
-                            px: 2,
-                            py: 0.5,
-                            borderRadius: 2,
-                            backgroundColor: 'rgba(255, 255, 255, 0.8)',
-                            boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
-                          }}
-                        >
-                          <LocationIcon
-                            fontSize='small'
-                            sx={{ color: 'primary.main' }}
-                          />
-                          <Typography
-                            variant='body2'
-                            sx={{
-                              fontWeight: 500,
-                              color: '#4a5568',
-                              fontSize: '.65rem',
-                            }}
-                          >
-                            {job.location}
-                          </Typography>
-                        </Box>
+                  <Avatar
+                    sx={{
+                      bgcolor: step.color,
+                      color: 'white',
+                      width: 60,
+                      height: 60,
+                      mx: 'auto',
+                      mb: 3,
+                    }}
+                  >
+                    {step.icon}
+                  </Avatar>
 
-                        <Box
-                          sx={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 1,
-                            px: 2,
-                            py: 0.5,
-                            borderRadius: 2,
-                            backgroundColor: 'rgba(255, 255, 255, 0.8)',
-                            boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
-                          }}
-                        >
-                          <WorkIcon
-                            fontSize='small'
-                            sx={{ color: 'primary.main' }}
-                          />
-                          <Typography
-                            variant='body2'
-                            sx={{
-                              fontWeight: 500,
-                              color: '#4a5568',
-                              fontSize: '.65rem',
-                            }}
-                          >
-                            {job.type}
-                          </Typography>
-                        </Box>
+                  <Typography
+                    variant='h6'
+                    sx={{
+                      fontWeight: 600,
+                      mb: 2,
+                      color: '#2d3748',
+                    }}
+                  >
+                    {step.title}
+                  </Typography>
 
-                        <Box
-                          sx={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 1,
-                            px: 2,
-                            py: 0.5,
-                            borderRadius: 2,
-                            backgroundColor: 'rgba(255, 255, 255, 0.8)',
-                            boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
-                          }}
-                        >
-                          <ScheduleIcon
-                            fontSize='small'
-                            sx={{ color: 'primary.main' }}
-                          />
-                          <Typography
-                            variant='body2'
-                            sx={{
-                              fontWeight: 500,
-                              color: '#4a5568',
-                              fontSize: '.65rem',
-                            }}
-                          >
-                            {job.remote}
-                          </Typography>
-                        </Box>
-                      </Box>
-
-                      <Typography
-                        variant='h6'
-                        sx={{
-                          fontWeight: 700,
-                          mb: 1,
-                          fontSize: '.75rem',
-                          color: '#2d3748',
-                          px: 3,
-                          py: 1,
-                          borderRadius: 2,
-                          background:
-                            'linear-gradient(135deg, rgba(110, 143, 89, 0.1) 0%, rgba(90, 122, 71, 0.1) 100%)',
-                          border: '2px solid rgba(110, 143, 89, 0.2)',
-                          display: 'inline-block',
-                        }}
-                      >
-                        {job.salary}
-                      </Typography>
-
-                      <Box
-                        sx={{
-                          mb: 2,
-                          display: 'flex',
-                          gap: 0.5,
-                          flexWrap: 'wrap',
-                        }}
-                      >
-                        {job.tags.map((tag, index) => (
-                          <Chip
-                            key={index}
-                            label={tag}
-                            size='medium'
-                            variant='outlined'
-                            sx={{
-                              borderColor: 'primary.main',
-                              color: 'primary.main',
-                              fontWeight: 600,
-                              fontSize: '.65rem',
-                              height: 32,
-                              borderRadius: 2,
-                              '&:hover': {
-                                transform: 'scale(1.05)',
-                                transition: 'transform 0.2s ease-in-out',
-                              },
-                              m: 0,
-                            }}
-                          />
-                        ))}
-                      </Box>
-
-                      <Box
-                        sx={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                          pt: 2,
-                          borderTop: '1px solid rgba(102, 126, 234, 0.1)',
-                        }}
-                      >
-                        <Typography
-                          variant='body2'
-                          sx={{
-                            color: '#718096',
-                            fontWeight: 500,
-                            fontSize: '.6rem',
-                          }}
-                        >
-                          Posted {job.posted}
-                        </Typography>
-
-                        <Button
-                          variant='outlined'
-                          size='large'
-                          sx={{
-                            textTransform: 'none',
-                            fontWeight: 600,
-                            px: 2,
-                            py: 1,
-                            borderRadius: 2,
-                            boxShadow: '0 4px 20px rgba(110, 143, 89, 0.4)',
-                            '&:hover': {
-                              color: 'white',
-                              background:
-                                'linear-gradient(45deg, #5A7A47 30%, #4A6B39 90%)',
-                              boxShadow: '0 6px 25px rgba(110, 143, 89, 0.6)',
-                              transform: 'translateY(-2px)',
-                            },
-                            transition: 'all 0.3s ease-in-out',
-                            fontSize: '.8rem',
-                          }}
-                        >
-                          View Details
-                        </Button>
-                      </Box>
-                    </CardContent>
-                  </CardActionArea>
+                  <Typography
+                    variant='body1'
+                    sx={{
+                      color: '#4a5568',
+                      lineHeight: 1.6,
+                    }}
+                  >
+                    {step.description}
+                  </Typography>
                 </Card>
-              </Grid>
-            ))}
+              </Box>
+            </Grid>
+          ))}
+        </Grid>
+
+        <Box sx={{ textAlign: 'center', mt: 8 }}>
+          <Button
+            variant='contained'
+            size='large'
+            startIcon={<SmartToy />}
+            sx={{
+              bgcolor: 'primary.main',
+              color: 'white',
+              py: 2,
+              px: 4,
+              borderRadius: 3,
+              fontSize: '1.1rem',
+              fontWeight: 600,
+              boxShadow: '0 8px 25px rgba(102, 126, 234, 0.4)',
+              '&:hover': {
+                bgcolor: '#5a67d8',
+                transform: 'translateY(-2px)',
+                boxShadow: '0 12px 35px rgba(102, 126, 234, 0.6)',
+              },
+              transition: 'all 0.3s ease',
+            }}
+            LinkComponent={Link}
+            href='/recruiter'
+          >
+            Start Automated Hiring
+          </Button>
+        </Box>
+      </Container>
+    </Box>
+  );
+}
+
+// Job Seeker Benefits Section
+function JobSeekerBenefitsSection() {
+  const theme = useTheme();
+  const benefits = [
+    {
+      icon: <Speed />,
+      title: 'Real-time Collaboration',
+      description:
+        'Stay connected with recruiters throughout your application process with instant updates and transparent communication.',
+      gradient: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, #7fd9b5ff 100%)`,
+    },
+    {
+      icon: <AutoAwesome />,
+      title: 'Curated Job Matching',
+      description:
+        'Our intelligent algorithms match you with opportunities that truly fit your skills, experience, and career goals.',
+      gradient: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+    },
+    {
+      icon: <VerifiedUser />,
+      title: 'One-Place Skill Verification',
+      description:
+        'Verify all your skills in one comprehensive platform and showcase verified abilities to potential employers.',
+      gradient: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+    },
+  ];
+
+  return (
+    <Box sx={{ py: 8, bgcolor: 'white' }}>
+      <Container maxWidth='lg'>
+        <Box sx={{ textAlign: 'center', mb: 6 }}>
+          <Typography
+            variant='h3'
+            sx={{
+              fontWeight: 700,
+              color: '#2d3748',
+              mb: 3,
+            }}
+          >
+            No More Ghosting, No More Gaps
+          </Typography>
+
+          <Typography
+            variant='h6'
+            sx={{
+              color: '#4a5568',
+              maxWidth: 700,
+              mx: 'auto',
+              lineHeight: 1.6,
+            }}
+          >
+            Say goodbye to traditional hiring frustrations. Our platform ensures
+            transparency, efficiency, and meaningful connections throughout your
+            job search journey.
+          </Typography>
+        </Box>
+
+        <Grid container spacing={4}>
+          {benefits.map((benefit, index) => (
+            <Grid size={{ xs: 12, md: 4 }} key={index}>
+              <Card
+                sx={{
+                  height: '100%',
+                  background: benefit.gradient,
+                  color: 'white',
+                  borderRadius: 4,
+                  overflow: 'hidden',
+                  position: 'relative',
+                  transition: 'all 0.3s ease',
+                  '&:hover': {
+                    transform: 'translateY(-10px) scale(1.02)',
+                    boxShadow: '0 20px 60px rgba(0,0,0,0.2)',
+                  },
+                  '&::before': {
+                    content: '""',
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    background: 'rgba(255,255,255,0.1)',
+                    opacity: 0,
+                    transition: 'opacity 0.3s ease',
+                  },
+                  '&:hover::before': {
+                    opacity: 1,
+                  },
+                }}
+              >
+                <CardContent sx={{ p: 4, position: 'relative', zIndex: 1 }}>
+                  <Avatar
+                    sx={{
+                      bgcolor: 'rgba(255,255,255,0.2)',
+                      color: 'white',
+                      width: 60,
+                      height: 60,
+                      mb: 3,
+                    }}
+                  >
+                    {benefit.icon}
+                  </Avatar>
+
+                  <Typography
+                    variant='h5'
+                    sx={{
+                      fontWeight: 700,
+                      mb: 2,
+                    }}
+                  >
+                    {benefit.title}
+                  </Typography>
+
+                  <Typography
+                    variant='body1'
+                    sx={{
+                      opacity: 0.9,
+                      lineHeight: 1.6,
+                    }}
+                  >
+                    {benefit.description}
+                  </Typography>
+                </CardContent>
+
+                {/* Decorative Elements */}
+                <Box
+                  sx={{
+                    position: 'absolute',
+                    top: -20,
+                    right: -20,
+                    width: 100,
+                    height: 100,
+                    borderRadius: '50%',
+                    bgcolor: 'rgba(255,255,255,0.1)',
+                  }}
+                />
+                <Box
+                  sx={{
+                    position: 'absolute',
+                    bottom: -30,
+                    left: -30,
+                    width: 80,
+                    height: 80,
+                    borderRadius: '50%',
+                    bgcolor: 'rgba(255,255,255,0.05)',
+                  }}
+                />
+              </Card>
+            </Grid>
+          ))}
+        </Grid>
+
+        <Box sx={{ textAlign: 'center', mt: 8 }}>
+          <Typography
+            variant='h6'
+            sx={{
+              color: '#4a5568',
+              mb: 3,
+            }}
+          >
+            Ready to transform your job search experience?
+          </Typography>
+
+          <Button
+            variant='contained'
+            size='large'
+            startIcon={<WorkOutline />}
+            sx={{
+              background: 'linear-gradient(45deg, #ff6b6b 30%, #4ecdc4 90%)',
+              color: 'white',
+              py: 2,
+              px: 4,
+              borderRadius: 3,
+              fontSize: '1.1rem',
+              fontWeight: 600,
+              boxShadow: '0 8px 25px rgba(255, 107, 107, 0.4)',
+              '&:hover': {
+                transform: 'translateY(-2px)',
+                boxShadow: '0 12px 35px rgba(255, 107, 107, 0.6)',
+              },
+              transition: 'all 0.3s ease',
+            }}
+            LinkComponent={Link}
+            href='/talent'
+          >
+            Join as Job Seeker
+          </Button>
+        </Box>
+      </Container>
+    </Box>
+  );
+}
+
+// Profile Matching Section
+function ProfileMatchingSection() {
+  const theme = useTheme();
+  return (
+    <Box sx={{ py: 8, bgcolor: '#f7fafc' }}>
+      <Container maxWidth='lg'>
+        <Grid container spacing={6} alignItems='center'>
+          <Grid size={{ xs: 12, md: 6 }}>
+            <Typography
+              variant='h3'
+              sx={{
+                fontWeight: 700,
+                color: '#2d3748',
+                mb: 3,
+              }}
+            >
+              Lightning-Fast Profile Matching
+            </Typography>
+
+            <Typography
+              variant='h6'
+              sx={{
+                color: '#4a5568',
+                lineHeight: 1.6,
+                mb: 4,
+              }}
+            >
+              Our advanced matching algorithms analyze skills, experience, and
+              cultural fit to create perfect matches between candidates and
+              opportunities in seconds, not weeks.
+            </Typography>
+
+            <Stack spacing={3}>
+              <Box sx={{ display: 'flex', alignItems: 'flex-start' }}>
+                <Avatar
+                  sx={{
+                    bgcolor: 'primary.main',
+                    width: 40,
+                    height: 40,
+                    mr: 2,
+                    mt: 0.5,
+                  }}
+                >
+                  <SmartToy fontSize='small' />
+                </Avatar>
+                <Box>
+                  <Typography
+                    variant='h6'
+                    sx={{ fontWeight: 600, color: '#2d3748', mb: 1 }}
+                  >
+                    Algorithm-Based Matching
+                  </Typography>
+                  <Typography
+                    variant='body1'
+                    sx={{ color: '#4a5568', lineHeight: 1.6 }}
+                  >
+                    Advanced algorithms that continuously improve with every
+                    match, ensuring higher success rates.
+                  </Typography>
+                </Box>
+              </Box>
+
+              <Box sx={{ display: 'flex', alignItems: 'flex-start' }}>
+                <Avatar
+                  sx={{
+                    bgcolor: '#4ecdc4',
+                    width: 40,
+                    height: 40,
+                    mr: 2,
+                    mt: 0.5,
+                  }}
+                >
+                  <Speed fontSize='small' />
+                </Avatar>
+                <Box>
+                  <Typography
+                    variant='h6'
+                    sx={{ fontWeight: 600, color: '#2d3748', mb: 1 }}
+                  >
+                    Instant Results
+                  </Typography>
+                  <Typography
+                    variant='body1'
+                    sx={{ color: '#4a5568', lineHeight: 1.6 }}
+                  >
+                    Get matched with relevant opportunities or candidates within
+                    minutes of profile completion.
+                  </Typography>
+                </Box>
+              </Box>
+
+              <Box sx={{ display: 'flex', alignItems: 'flex-start' }}>
+                <Avatar
+                  sx={{
+                    bgcolor: '#ff6b6b',
+                    width: 40,
+                    height: 40,
+                    mr: 2,
+                    mt: 0.5,
+                  }}
+                >
+                  <TrendingUp fontSize='small' />
+                </Avatar>
+                <Box>
+                  <Typography
+                    variant='h6'
+                    sx={{ fontWeight: 600, color: '#2d3748', mb: 1 }}
+                  >
+                    95% Match Accuracy
+                  </Typography>
+                  <Typography
+                    variant='body1'
+                    sx={{ color: '#4a5568', lineHeight: 1.6 }}
+                  >
+                    Industry-leading accuracy in matching candidates with roles
+                    they&apos;ll excel in and love.
+                  </Typography>
+                </Box>
+              </Box>
+            </Stack>
+
+            <Box sx={{ mt: 4 }}>
+              <Button
+                variant='contained'
+                size='large'
+                sx={{
+                  bgcolor: 'primary.main',
+                  color: 'white',
+                  py: 2,
+                  px: 4,
+                  borderRadius: 3,
+                  fontSize: '1rem',
+                  fontWeight: 600,
+                  mr: 2,
+                  '&:hover': {
+                    bgcolor: '#5a67d8',
+                  },
+                }}
+              >
+                Try Smart Matching
+              </Button>
+
+              <Button
+                variant='outlined'
+                size='large'
+                sx={{
+                  color: 'primary.main',
+                  borderColor: 'primary.main',
+                  py: 2,
+                  px: 4,
+                  borderRadius: 3,
+                  fontSize: '1rem',
+                  fontWeight: 600,
+                  '&:hover': {
+                    borderColor: 'primary.main',
+                    bgcolor: 'rgba(102, 126, 234, 0.1)',
+                  },
+                }}
+              >
+                Learn More
+              </Button>
+            </Box>
+          </Grid>
+
+          <Grid size={{ xs: 12, md: 6 }}>
+            {/* Matching Visualization */}
+            <Box
+              sx={{
+                position: 'relative',
+                height: 400,
+                bgcolor: 'white',
+                borderRadius: 4,
+                p: 3,
+                boxShadow: '0 20px 60px rgba(0,0,0,0.1)',
+                overflow: 'hidden',
+              }}
+            >
+              <Typography
+                variant='h6'
+                sx={{
+                  textAlign: 'center',
+                  mb: 3,
+                  color: '#2d3748',
+                  fontWeight: 600,
+                }}
+              >
+                Profile → Match → Hire
+              </Typography>
+
+              {/* Animated matching visualization */}
+              <Box
+                sx={{
+                  display: 'flex',
+                  justifyContent: 'space-around',
+                  alignItems: 'center',
+                  height: '80%',
+                }}
+              >
+                <Box sx={{ textAlign: 'center' }}>
+                  <Avatar
+                    sx={{
+                      bgcolor: 'primary.main',
+                      width: 60,
+                      height: 60,
+                      mx: 'auto',
+                      mb: 2,
+                    }}
+                  >
+                    👨‍💻
+                  </Avatar>
+                  <Typography
+                    variant='body2'
+                    sx={{ color: '#4a5568', fontWeight: 600 }}
+                  >
+                    Candidate
+                  </Typography>
+                </Box>
+
+                <Box
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    flexDirection: 'column',
+                  }}
+                >
+                  <Box
+                    sx={{
+                      width: 4,
+                      height: 60,
+                      background:
+                        `linear-gradient(180deg, ${theme.palette.primary.main} 0%, #4ecdc4 100%)`,
+                      borderRadius: 2,
+                      animation: 'pulse 2s ease-in-out infinite',
+                    }}
+                  />
+                  <Typography
+                    variant='caption'
+                    sx={{
+                      mt: 1,
+                      color: '#4a5568',
+                      fontWeight: 600,
+                      transform: 'rotate(-90deg)',
+                      transformOrigin: 'center',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    Smart Matching
+                  </Typography>
+                </Box>
+
+                <Box sx={{ textAlign: 'center' }}>
+                  <Avatar
+                    sx={{
+                      bgcolor: '#4ecdc4',
+                      width: 60,
+                      height: 60,
+                      mx: 'auto',
+                      mb: 2,
+                    }}
+                  >
+                    🏢
+                  </Avatar>
+                  <Typography
+                    variant='body2'
+                    sx={{ color: '#4a5568', fontWeight: 600 }}
+                  >
+                    Company
+                  </Typography>
+                </Box>
+              </Box>
+
+              {/* Success indicators */}
+              <Box sx={{ position: 'absolute', top: 20, right: 20 }}>
+                <Chip
+                  label='95% Success Rate'
+                  size='small'
+                  sx={{
+                    bgcolor: '#e8f5e8',
+                    color: '#2e7d32',
+                    fontWeight: 600,
+                  }}
+                />
+              </Box>
+            </Box>
+          </Grid>
+        </Grid>
+      </Container>
+
+      <style jsx>{`
+        @keyframes pulse {
+          0%,
+          100% {
+            opacity: 1;
+            transform: scale(1);
+          }
+          50% {
+            opacity: 0.7;
+            transform: scale(1.1);
+          }
+        }
+      `}</style>
+    </Box>
+  );
+}
+
+// Assessment Section
+function AssessmentSection() {
+  const theme = useTheme();
+  const assessmentCategories = [
+    {
+      icon: <Code />,
+      title: 'Web Development',
+      topics: ['React', 'Vue.js', 'Angular', 'Node.js', 'TypeScript'],
+      color: 'primary.main',
+    },
+    {
+      icon: <Engineering />,
+      title: 'Software Engineering',
+      topics: [
+        'System Design',
+        'Algorithms',
+        'Data Structures',
+        'Architecture',
+      ],
+      color: '#4ecdc4',
+    },
+    {
+      icon: <BugReport />,
+      title: 'Quality Assurance',
+      topics: ['Test Automation', 'Manual Testing', 'Performance', 'Security'],
+      color: '#ff6b6b',
+    },
+    {
+      icon: <Psychology />,
+      title: 'Data Science & Analytics',
+      topics: ['Python', 'Data Analysis', 'Statistics', 'Machine Learning'],
+      color: '#ffa726',
+    },
+  ];
+
+  return (
+    <Box sx={{ py: 8, bgcolor: 'white' }}>
+      <Container maxWidth='lg'>
+        <Box sx={{ textAlign: 'center', mb: 6 }}>
+          <Typography
+            variant='h3'
+            sx={{
+              fontWeight: 700,
+              color: '#2d3748',
+              mb: 3,
+            }}
+          >
+            Comprehensive Skill Assessment
+          </Typography>
+
+          <Typography
+            variant='h6'
+            sx={{
+              color: '#4a5568',
+              maxWidth: 700,
+              mx: 'auto',
+              lineHeight: 1.6,
+              mb: 2,
+            }}
+          >
+            Test and verify skills across multiple domains with our extensive
+            library of professionally crafted assessments.
+          </Typography>
+
+          <Stack
+            direction='row'
+            spacing={2}
+            sx={{
+              justifyContent: 'center',
+              flexWrap: 'wrap',
+              gap: 1,
+            }}
+          >
+            <Chip
+              label='500+ Assessment Topics'
+              size='medium'
+              sx={{ bgcolor: '#e3f2fd', color: '#1976d2' }}
+            />
+            <Chip
+              label='Real-world Scenarios'
+              size='medium'
+              sx={{ bgcolor: '#e8f5e8', color: '#2e7d32' }}
+            />
+            <Chip
+              label='Instant Results'
+              size='medium'
+              sx={{ bgcolor: '#fff3e0', color: '#f57c00' }}
+            />
+          </Stack>
+        </Box>
+
+        <Grid container spacing={4} sx={{ mb: 6 }}>
+          {assessmentCategories.map((category, index) => (
+            <Grid size={{ xs: 12, sm: 6, md: 3 }} key={index}>
+              <Card
+                sx={{
+                  height: '100%',
+                  p: 3,
+                  textAlign: 'center',
+                  border: `2px solid ${category.color}20`,
+                  borderRadius: 4,
+                  transition: 'all 0.3s ease',
+                  '&:hover': {
+                    transform: 'translateY(-8px)',
+                    borderColor: category.color,
+                    boxShadow: `0 12px 40px ${category.color}30`,
+                  },
+                }}
+              >
+                <Avatar
+                  sx={{
+                    bgcolor: category.color,
+                    width: 60,
+                    height: 60,
+                    mx: 'auto',
+                    mb: 2,
+                  }}
+                >
+                  {category.icon}
+                </Avatar>
+
+                <Typography
+                  variant='h6'
+                  sx={{
+                    fontWeight: 600,
+                    mb: 2,
+                    color: '#2d3748',
+                  }}
+                >
+                  {category.title}
+                </Typography>
+
+                <Stack spacing={1}>
+                  {category.topics.map((topic, topicIndex) => (
+                    <Chip
+                      key={topicIndex}
+                      label={topic}
+                      size='small'
+                      sx={{
+                        bgcolor: `${category.color}10`,
+                        color: category.color,
+                        fontWeight: 500,
+                      }}
+                    />
+                  ))}
+                </Stack>
+              </Card>
+            </Grid>
+          ))}
+        </Grid>
+
+        {/* Assessment Process */}
+        <Box
+          sx={{
+            bgcolor: '#f7fafc',
+            borderRadius: 4,
+            p: 4,
+            textAlign: 'center',
+          }}
+        >
+          <Typography
+            variant='h5'
+            sx={{
+              fontWeight: 600,
+              color: '#2d3748',
+              mb: 3,
+            }}
+          >
+            How Our Assessments Work
+          </Typography>
+
+          <Grid container spacing={4} sx={{ mt: 2 }}>
+            <Grid size={{ xs: 12, md: 4 }}>
+              <Box sx={{ mb: 3 }}>
+                <Avatar
+                  sx={{
+                    bgcolor: 'primary.main',
+                    width: 50,
+                    height: 50,
+                    mx: 'auto',
+                    mb: 2,
+                  }}
+                >
+                  1
+                </Avatar>
+                <Typography
+                  variant='h6'
+                  sx={{ fontWeight: 600, color: '#2d3748', mb: 1 }}
+                >
+                  Choose Your Domain
+                </Typography>
+                <Typography variant='body1' sx={{ color: '#4a5568' }}>
+                  Select from 500+ assessment topics across multiple technology
+                  domains
+                </Typography>
+              </Box>
+            </Grid>
+
+            <Grid size={{ xs: 12, md: 4 }}>
+              <Box sx={{ mb: 3 }}>
+                <Avatar
+                  sx={{
+                    bgcolor: '#4ecdc4',
+                    width: 50,
+                    height: 50,
+                    mx: 'auto',
+                    mb: 2,
+                  }}
+                >
+                  2
+                </Avatar>
+                <Typography
+                  variant='h6'
+                  sx={{ fontWeight: 600, color: '#2d3748', mb: 1 }}
+                >
+                  Secure Assessment
+                </Typography>
+                <Typography variant='body1' sx={{ color: '#4a5568' }}>
+                  Complete assessments in our secure, monitored environment with
+                  anti-cheating measures
+                </Typography>
+              </Box>
+            </Grid>
+
+            <Grid size={{ xs: 12, md: 4 }}>
+              <Box sx={{ mb: 3 }}>
+                <Avatar
+                  sx={{
+                    bgcolor: '#ff6b6b',
+                    width: 50,
+                    height: 50,
+                    mx: 'auto',
+                    mb: 2,
+                  }}
+                >
+                  3
+                </Avatar>
+                <Typography
+                  variant='h6'
+                  sx={{ fontWeight: 600, color: '#2d3748', mb: 1 }}
+                >
+                  Get Verified
+                </Typography>
+                <Typography variant='body1' sx={{ color: '#4a5568' }}>
+                  Receive detailed results and verified skill badges for your
+                  profile
+                </Typography>
+              </Box>
+            </Grid>
+          </Grid>
+
+          <Button
+            variant='contained'
+            size='large'
+            startIcon={<Assessment />}
+            sx={{
+              mt: 4,
+              background: `linear-gradient(45deg, ${theme.palette.primary.main} 30%, #4ecdc4 90%)`,
+              color: 'white',
+              py: 2,
+              px: 4,
+              borderRadius: 3,
+              fontSize: '1.1rem',
+              fontWeight: 600,
+              boxShadow: '0 8px 25px rgba(102, 126, 234, 0.4)',
+              '&:hover': {
+                transform: 'translateY(-2px)',
+                boxShadow: '0 12px 35px rgba(102, 126, 234, 0.6)',
+              },
+              transition: 'all 0.3s ease',
+            }}
+            LinkComponent={Link}
+            href='/talent'
+          >
+            Start Assessment
+          </Button>
+        </Box>
+      </Container>
+    </Box>
+  );
+}
+
+// Reviews Section
+function ReviewsSection() {
+  const reviews = [
+    {
+      name: 'Sarah Chen',
+      role: 'Senior Frontend Developer',
+      company: 'TechCorp',
+      avatar: '👩‍💻',
+      rating: 5,
+      review:
+        'The skill verification process gave me confidence in showcasing my abilities. I got hired within 2 weeks of completing my assessments!',
+      type: 'candidate',
+    },
+    {
+      name: 'Michael Rodriguez',
+      role: 'CTO',
+      company: 'StartupXYZ',
+      avatar: '👨‍💼',
+      rating: 5,
+      review:
+        'We reduced our hiring time by 60% and found higher quality candidates. The automated screening is incredibly accurate.',
+      type: 'recruiter',
+    },
+    {
+      name: 'Emily Johnson',
+      role: 'Full Stack Engineer',
+      company: 'DevStudio',
+      avatar: '👩‍🔬',
+      rating: 5,
+      review:
+        'Finally, a platform that understands developers! The assessments are practical and the job matching is spot-on.',
+      type: 'candidate',
+    },
+    {
+      name: 'David Park',
+      role: 'HR Director',
+      company: 'CloudFirst',
+      avatar: '👨‍🏫',
+      rating: 5,
+      review:
+        'The anti-cheating measures give us confidence in candidate abilities. Best hiring platform we&apos;ve used.',
+      type: 'recruiter',
+    },
+  ];
+
+  return (
+    <Box sx={{ py: 8, bgcolor: '#f7fafc' }}>
+      <Container maxWidth='lg'>
+        <Box sx={{ textAlign: 'center', mb: 6 }}>
+          <Typography
+            variant='h3'
+            sx={{
+              fontWeight: 700,
+              color: '#2d3748',
+              mb: 3,
+            }}
+          >
+            What Our Community Says
+          </Typography>
+
+          <Typography
+            variant='h6'
+            sx={{
+              color: '#4a5568',
+              maxWidth: 600,
+              mx: 'auto',
+              lineHeight: 1.6,
+            }}
+          >
+            Join thousands of satisfied professionals and companies who have
+            transformed their hiring experience.
+          </Typography>
+        </Box>
+
+        <Grid container spacing={4}>
+          {reviews.map((review, index) => (
+            <Grid size={{ xs: 12, md: 6 }} key={index}>
+              <Card
+                sx={{
+                  p: 4,
+                  height: '100%',
+                  bgcolor: 'white',
+                  borderRadius: 4,
+                  boxShadow: '0 8px 30px rgba(0,0,0,0.08)',
+                  border: `2px solid ${
+                    review.type === 'candidate' ? '#ff6b6b20' : '#4ecdc420'
+                  }`,
+                  transition: 'all 0.3s ease',
+                  '&:hover': {
+                    transform: 'translateY(-8px)',
+                    boxShadow: '0 20px 60px rgba(0,0,0,0.15)',
+                    borderColor:
+                      review.type === 'candidate' ? '#ff6b6b' : '#4ecdc4',
+                  },
+                }}
+              >
+                <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
+                  <Avatar
+                    sx={{
+                      width: 50,
+                      height: 50,
+                      mr: 2,
+                      bgcolor:
+                        review.type === 'candidate' ? '#ff6b6b' : '#4ecdc4',
+                      fontSize: '1.5rem',
+                    }}
+                  >
+                    {review.avatar}
+                  </Avatar>
+
+                  <Box>
+                    <Typography
+                      variant='h6'
+                      sx={{
+                        fontWeight: 600,
+                        color: '#2d3748',
+                        mb: 0.5,
+                      }}
+                    >
+                      {review.name}
+                    </Typography>
+
+                    <Typography
+                      variant='body2'
+                      sx={{
+                        color: '#4a5568',
+                      }}
+                    >
+                      {review.role} at {review.company}
+                    </Typography>
+                  </Box>
+
+                  <Box sx={{ ml: 'auto' }}>
+                    <Chip
+                      label={
+                        review.type === 'candidate' ? 'Job Seeker' : 'Recruiter'
+                      }
+                      size='small'
+                      sx={{
+                        bgcolor:
+                          review.type === 'candidate'
+                            ? '#ff6b6b20'
+                            : '#4ecdc420',
+                        color:
+                          review.type === 'candidate' ? '#ff6b6b' : '#4ecdc4',
+                        fontWeight: 600,
+                      }}
+                    />
+                  </Box>
+                </Box>
+
+                <Rating
+                  value={review.rating}
+                  readOnly
+                  sx={{
+                    mb: 2,
+                    '& .MuiRating-iconFilled': {
+                      color: '#ffd700',
+                    },
+                  }}
+                />
+
+                <Typography
+                  variant='body1'
+                  sx={{
+                    color: '#4a5568',
+                    lineHeight: 1.6,
+                    fontStyle: 'italic',
+                  }}
+                >
+                  &ldquo;{review.review}&rdquo;
+                </Typography>
+              </Card>
+            </Grid>
+          ))}
+        </Grid>
+
+        {/* Overall Rating Summary */}
+        <Box
+          sx={{
+            mt: 8,
+            textAlign: 'center',
+            p: 4,
+            bgcolor: 'white',
+            borderRadius: 4,
+            boxShadow: '0 8px 30px rgba(0,0,0,0.08)',
+          }}
+        >
+          <Typography
+            variant='h4'
+            sx={{
+              fontWeight: 700,
+              color: '#2d3748',
+              mb: 2,
+            }}
+          >
+            4.9/5 Average Rating
+          </Typography>
+
+          <Stack
+            direction='row'
+            spacing={4}
+            sx={{
+              justifyContent: 'center',
+              flexWrap: 'wrap',
+              gap: 2,
+            }}
+          >
+            <Box sx={{ textAlign: 'center' }}>
+              <Typography
+                variant='h5'
+                sx={{ fontWeight: 700, color: '#ff6b6b' }}
+              >
+                2,500+
+              </Typography>
+              <Typography variant='body1' sx={{ color: '#4a5568' }}>
+                Job Seekers
+              </Typography>
+            </Box>
+
+            <Box sx={{ textAlign: 'center' }}>
+              <Typography
+                variant='h5'
+                sx={{ fontWeight: 700, color: '#4ecdc4' }}
+              >
+                500+
+              </Typography>
+              <Typography variant='body1' sx={{ color: '#4a5568' }}>
+                Companies
+              </Typography>
+            </Box>
+
+            <Box sx={{ textAlign: 'center' }}>
+              <Typography
+                variant='h5'
+                sx={{ fontWeight: 700, color: 'primary.main' }}
+              >
+                15,000+
+              </Typography>
+              <Typography variant='body1' sx={{ color: '#4a5568' }}>
+                Successful Matches
+              </Typography>
+            </Box>
+          </Stack>
+        </Box>
+      </Container>
+    </Box>
+  );
+}
+
+// Why Choose Us Section
+function WhyChooseUsSection() {
+  const theme = useTheme();
+  const benefits = [
+    {
+      icon: <SmartToy />,
+      title: 'Automate Coordination',
+      description:
+        'Eliminate manual coordination between recruiters and candidates with intelligent automation.',
+      stats: '85% Time Saved',
+      color: 'primary.main',
+    },
+    {
+      icon: <Speed />,
+      title: 'Reduce Communication Gap',
+      description:
+        'Real-time updates and transparent communication throughout the entire hiring process.',
+      stats: '90% Faster Response',
+      color: '#4ecdc4',
+    },
+    {
+      icon: <TrendingUp />,
+      title: 'Cost & Time Reduction',
+      description:
+        'Reduce hiring costs by up to 70% and time-to-hire by 60% with streamlined processes.',
+      stats: '70% Cost Reduction',
+      color: '#ff6b6b',
+    },
+    {
+      icon: <Groups />,
+      title: 'More Opportunities',
+      description:
+        'Access to largest pool of verified candidates and quality job opportunities in one place.',
+      stats: '45K+ Active Users',
+      color: '#ffa726',
+    },
+  ];
+
+  return (
+    <Box sx={{ py: 8, bgcolor: 'white' }}>
+      <Container maxWidth='lg'>
+        <Box sx={{ textAlign: 'center', mb: 6 }}>
+          <Typography
+            variant='h3'
+            sx={{
+              fontWeight: 700,
+              color: '#2d3748',
+              mb: 3,
+            }}
+          >
+            Why Choose Our Platform?
+          </Typography>
+
+          <Typography
+            variant='h6'
+            sx={{
+              color: '#4a5568',
+              maxWidth: 700,
+              mx: 'auto',
+              lineHeight: 1.6,
+            }}
+          >
+            Transform your hiring or job search experience with measurable
+            improvements in efficiency, quality, and success rates.
+          </Typography>
+        </Box>
+
+        <Grid container spacing={4} sx={{ mb: 8 }}>
+          {benefits.map((benefit, index) => (
+            <Grid size={{ xs: 12, sm: 6, md: 3 }} key={index}>
+              <Card
+                sx={{
+                  height: '100%',
+                  p: 3,
+                  textAlign: 'center',
+                  border: 'none',
+                  borderRadius: 4,
+                  background: `linear-gradient(135deg, ${benefit.color}10 0%, ${benefit.color}05 100%)`,
+                  transition: 'all 0.3s ease',
+                  '&:hover': {
+                    transform: 'translateY(-10px)',
+                    boxShadow: `0 20px 60px ${benefit.color}30`,
+                  },
+                }}
+              >
+                <Avatar
+                  sx={{
+                    bgcolor: benefit.color,
+                    width: 60,
+                    height: 60,
+                    mx: 'auto',
+                    mb: 3,
+                  }}
+                >
+                  {benefit.icon}
+                </Avatar>
+
+                <Typography
+                  variant='h6'
+                  sx={{
+                    fontWeight: 600,
+                    mb: 2,
+                    color: '#2d3748',
+                  }}
+                >
+                  {benefit.title}
+                </Typography>
+
+                <Typography
+                  variant='body1'
+                  sx={{
+                    color: '#4a5568',
+                    lineHeight: 1.6,
+                    mb: 3,
+                  }}
+                >
+                  {benefit.description}
+                </Typography>
+
+                <Chip
+                  label={benefit.stats}
+                  sx={{
+                    bgcolor: benefit.color,
+                    color: 'white',
+                    fontWeight: 600,
+                    fontSize: '0.9rem',
+                  }}
+                />
+              </Card>
+            </Grid>
+          ))}
+        </Grid>
+
+        {/* Call to Action */}
+        <Box
+          sx={{
+            textAlign: 'center',
+            p: 6,
+            background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, #764ba2 100%)`,
+            borderRadius: 4,
+            color: 'white',
+            position: 'relative',
+            overflow: 'hidden',
+          }}
+        >
+          {/* Background decoration */}
+          <Box
+            sx={{
+              position: 'absolute',
+              top: -100,
+              right: -100,
+              width: 200,
+              height: 200,
+              borderRadius: '50%',
+              bgcolor: 'rgba(255,255,255,0.1)',
+            }}
+          />
+          <Box
+            sx={{
+              position: 'absolute',
+              bottom: -80,
+              left: -80,
+              width: 160,
+              height: 160,
+              borderRadius: '50%',
+              bgcolor: 'rgba(255,255,255,0.05)',
+            }}
+          />
+
+          <Box sx={{ position: 'relative', zIndex: 1 }}>
+            <Typography
+              variant='h4'
+              sx={{
+                fontWeight: 700,
+                mb: 2,
+              }}
+            >
+              Ready to Transform Your Experience?
+            </Typography>
+
+            <Typography
+              variant='h6'
+              sx={{
+                opacity: 0.9,
+                mb: 4,
+                maxWidth: 600,
+                mx: 'auto',
+                lineHeight: 1.6,
+              }}
+            >
+              Join thousands who have already revolutionized their hiring and
+              job search process. Get started today!
+            </Typography>
+
+            <Stack
+              direction={{ xs: 'column', sm: 'row' }}
+              spacing={3}
+              sx={{ justifyContent: 'center', alignItems: 'center' }}
+            >
+              <Button
+                variant='contained'
+                size='large'
+                startIcon={<WorkOutline />}
+                sx={{
+                  bgcolor: '#ff6b6b',
+                  color: 'white',
+                  py: 2,
+                  px: 4,
+                  borderRadius: 3,
+                  fontSize: '1.1rem',
+                  fontWeight: 600,
+                  boxShadow: '0 8px 25px rgba(255, 107, 107, 0.4)',
+                  '&:hover': {
+                    bgcolor: '#ff5252',
+                    transform: 'translateY(-2px)',
+                    boxShadow: '0 12px 35px rgba(255, 107, 107, 0.6)',
+                  },
+                  transition: 'all 0.3s ease',
+                }}
+                LinkComponent={Link}
+                href='/openings'
+              >
+                Find Your Dream Job
+              </Button>
+
+              <Button
+                variant='contained'
+                size='large'
+                startIcon={<BusinessIcon />}
+                sx={{
+                  bgcolor: '#4ecdc4',
+                  color: 'white',
+                  py: 2,
+                  px: 4,
+                  borderRadius: 3,
+                  fontSize: '1.1rem',
+                  fontWeight: 600,
+                  boxShadow: '0 8px 25px rgba(78, 205, 196, 0.4)',
+                  '&:hover': {
+                    bgcolor: '#26a69a',
+                    transform: 'translateY(-2px)',
+                    boxShadow: '0 12px 35px rgba(78, 205, 196, 0.6)',
+                  },
+                  transition: 'all 0.3s ease',
+                }}
+                LinkComponent={Link}
+                href='/recruiter'
+              >
+                Hire Top Talent
+              </Button>
+            </Stack>
+          </Box>
+        </Box>
+      </Container>
+    </Box>
+  );
+}
+
+// Footer
+function Footer() {
+  const theme = useTheme();
+  const footerLinks = {
+    Platform: [
+      'For Job Seekers',
+      'For Companies',
+      'Skill Assessments',
+      'How It Works',
+    ],
+    Resources: ['Help Center', 'Blog', 'Case Studies', 'API Documentation'],
+    Company: ['About Us', 'Careers', 'Press', 'Partners'],
+    Legal: ['Privacy Policy', 'Terms of Service', 'Cookie Policy', 'GDPR'],
+  };
+
+  return (
+    <Box sx={{ bgcolor: '#2d3748', color: 'white' }}>
+      <Container maxWidth='lg' sx={{ py: 8 }}>
+        <Grid container spacing={4}>
+          {/* Company Info */}
+          <Grid size={{ xs: 12, md: 4 }}>
+            <Box sx={{ mb: 4 }}>
+              <Logo textColor='white' />
+              <Typography
+                variant='body1'
+                sx={{
+                  mt: 3,
+                  mb: 3,
+                  color: 'rgba(255,255,255,0.8)',
+                  lineHeight: 1.6,
+                }}
+              >
+                The leading platform for sourcing, screening, and matching top
+                talent with perfect opportunities through smart automation
+                and verified skill assessments.
+              </Typography>
+
+              <Stack direction='row' spacing={2}>
+                <IconButton
+                  sx={{
+                    bgcolor: 'rgba(255,255,255,0.1)',
+                    color: 'white',
+                    '&:hover': {
+                      bgcolor: 'rgba(255,255,255,0.2)',
+                    },
+                  }}
+                >
+                  <MailOutline />
+                </IconButton>
+                <IconButton
+                  sx={{
+                    bgcolor: 'rgba(255,255,255,0.1)',
+                    color: 'white',
+                    '&:hover': {
+                      bgcolor: 'rgba(255,255,255,0.2)',
+                    },
+                  }}
+                >
+                  <Twitter />
+                </IconButton>
+                <IconButton
+                  sx={{
+                    bgcolor: 'rgba(255,255,255,0.1)',
+                    color: 'white',
+                    '&:hover': {
+                      bgcolor: 'rgba(255,255,255,0.2)',
+                    },
+                  }}
+                >
+                  <Facebook />
+                </IconButton>
+                <IconButton
+                  sx={{
+                    bgcolor: 'rgba(255,255,255,0.1)',
+                    color: 'white',
+                    '&:hover': {
+                      bgcolor: 'rgba(255,255,255,0.2)',
+                    },
+                  }}
+                >
+                  <Instagram />
+                </IconButton>
+              </Stack>
+            </Box>
+          </Grid>
+
+          {/* Footer Links */}
+          {Object.entries(footerLinks).map(([category, links]) => (
+            <Grid size={{ xs: 12, sm: 6, md: 2 }} key={category}>
+              <Typography
+                variant='h6'
+                sx={{
+                  fontWeight: 600,
+                  mb: 2,
+                  color: 'white',
+                }}
+              >
+                {category}
+              </Typography>
+              <Stack spacing={1}>
+                {links.map((link) => (
+                  <Typography
+                    key={link}
+                    variant='body2'
+                    sx={{
+                      color: 'rgba(255,255,255,0.7)',
+                      cursor: 'pointer',
+                      '&:hover': {
+                        color: 'white',
+                      },
+                      transition: 'color 0.2s ease',
+                    }}
+                  >
+                    {link}
+                  </Typography>
+                ))}
+              </Stack>
+            </Grid>
+          ))}
+        </Grid>
+
+        {/* Newsletter Signup */}
+        <Box
+          sx={{
+            mt: 6,
+            pt: 6,
+            borderTop: '1px solid rgba(255,255,255,0.1)',
+          }}
+        >
+          <Grid container spacing={4} alignItems='center'>
+            <Grid size={{ xs: 12, md: 6 }}>
+              <Typography
+                variant='h6'
+                sx={{
+                  fontWeight: 600,
+                  mb: 1,
+                }}
+              >
+                Stay Updated
+              </Typography>
+              <Typography
+                variant='body2'
+                sx={{
+                  color: 'rgba(255,255,255,0.7)',
+                }}
+              >
+                Get the latest updates on new features, hiring trends, and
+                platform improvements.
+              </Typography>
+            </Grid>
+            <Grid size={{ xs: 12, md: 6 }}>
+              <Box sx={{ display: 'flex', gap: 2 }}>
+                <Box
+                  component='input'
+                  placeholder='Enter your email'
+                  sx={{
+                    flex: 1,
+                    p: 2,
+                    borderRadius: 2,
+                    border: 'none',
+                    bgcolor: 'rgba(255,255,255,0.1)',
+                    color: 'white',
+                    '&::placeholder': {
+                      color: 'rgba(255,255,255,0.5)',
+                    },
+                    '&:focus': {
+                      outline: `2px solid ${theme.palette.primary.main}`,
+                    },
+                  }}
+                />
+                <Button variant='contained'>Subscribe</Button>
+              </Box>
+            </Grid>
           </Grid>
         </Box>
-      </Box>
+
+        {/* Bottom Footer */}
+        <Box
+          sx={{
+            mt: 6,
+            pt: 4,
+            borderTop: '1px solid rgba(255,255,255,0.1)',
+            textAlign: 'center',
+          }}
+        >
+          <Typography
+            variant='body2'
+            sx={{
+              color: 'rgba(255,255,255,0.6)',
+            }}
+          >
+            © 2025 Softpatch. All rights reserved. | Made with ❤️ for better
+            hiring experiences.
+          </Typography>
+        </Box>
+      </Container>
     </Box>
   );
 }

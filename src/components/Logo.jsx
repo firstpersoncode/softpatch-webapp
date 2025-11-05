@@ -1,7 +1,7 @@
 import { Box, Typography } from '@mui/material';
 import Image from 'next/image';
 
-export default function Logo() {
+export default function Logo({ textColor = 'text.primary' }) {
   return (
     <Box
       sx={{
@@ -11,7 +11,9 @@ export default function Logo() {
       }}
     >
       <Image src='/logo.png' alt='Softpatch' width={30} height={30} />
-      <Typography sx={{ fontSize: 14, ml: .5, fontWeight: 600, color: 'text.primary' }}>
+      <Typography
+        sx={{ fontSize: 14, ml: 0.5, fontWeight: 600, color: textColor }}
+      >
         Softpatch
       </Typography>
     </Box>

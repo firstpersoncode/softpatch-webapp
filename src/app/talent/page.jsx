@@ -32,7 +32,7 @@ export default function Home() {
   return (
     <Box sx={{ maxHeight: '100vh', overflowY: 'auto', pb: 4 }}>
       <Container maxWidth='md'>
-        <Header logoHref='/' actions={<HomeMenu />} />
+        <Header logoHref='/openings' actions={<HomeMenu />} />
         <ProfileHeader />
         <ProfileCompleteness />
         <ActiveApplications />

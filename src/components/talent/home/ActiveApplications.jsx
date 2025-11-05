@@ -122,7 +122,7 @@ const ActiveApplications = () => {
             <Button
               variant='contained'
               color='primary'
-              href='/'
+              href='/openings'
               LinkComponent={Link}
               sx={{ textTransform: 'none' }}
             >

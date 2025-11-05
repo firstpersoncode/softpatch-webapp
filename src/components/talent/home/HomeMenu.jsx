@@ -74,7 +74,7 @@ export default function HomeMenu() {
       >
         <ListItemButton
           LinkComponent={Link}
-          href='/'
+          href='/openings'
           sx={{
             textTransform: 'none',
             fontWeight: 600,

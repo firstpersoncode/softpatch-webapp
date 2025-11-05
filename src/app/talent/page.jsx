@@ -8,6 +8,7 @@ import HomeMenu from '@/components/talent/home/HomeMenu';
 import SkillTestsRecommendation from '@/components/talent/home/SkillTestsRecommendation';
 import ProfileCompleteness from '@/components/talent/home/ProfileCompleteness';
 import Header from '@/components/talent/Header';
+import ActiveApplications from '@/components/talent/home/ActiveApplications';
 
 export default function Home() {
   const { createCheckSession } = useSession();
@@ -31,9 +32,10 @@ export default function Home() {
   return (
     <Box sx={{ maxHeight: '100vh', overflowY: 'auto', pb: 4 }}>
       <Container maxWidth='md'>
-        <Header actions={<HomeMenu />} />
+        <Header logoHref='/' actions={<HomeMenu />} />
         <ProfileHeader />
         <ProfileCompleteness />
+        <ActiveApplications />
         <SkillTestsRecommendation />
       </Container>
     </Box>

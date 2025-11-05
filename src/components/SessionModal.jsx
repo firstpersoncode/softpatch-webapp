@@ -16,6 +16,7 @@ import {
 } from '@mui/material';
 import {
   ArrowBack,
+  Close,
   Google,
   LinkedIn,
   LockOutlined,
@@ -29,13 +30,19 @@ import {
   useSignIn,
   useSignUp,
 } from '@/services/session';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Logo from './Logo';
 
-export default function SessionModal({ header, forRole, open, onClose }) {
-  const [mode, setMode] = useState('sign-in');
+export default function SessionModal({
+  header,
+  forRole,
+  open,
+  onClose,
+  initialMode = 'sign-in',
+  closable = false,
+}) {
+  const [mode, setMode] = useState(initialMode);
   const [form, setForm] = useState({ email: '', password: '', cpassword: '' });
   const [errors, setErrors] = useState({});
   const [visible, setVisible] = useState(false);
@@ -163,6 +170,12 @@ export default function SessionModal({ header, forRole, open, onClose }) {
       setSubmitting(false);
     }
   }, [forRole, onClose]);
+
+  useEffect(() => {
+    if (open) {
+      setMode(initialMode);
+    }
+  }, [open, initialMode]);
 
   useEffect(() => {
     if (signin.error || signup.error) {
@@ -694,7 +707,25 @@ export default function SessionModal({ header, forRole, open, onClose }) {
   ]);
 
   return (
-    <Dialog scroll='body' open={open}>
+    <Dialog
+      scroll='body'
+      open={open}
+      onClose={closable ? onClose : undefined}
+      maxWidth='sm'
+      fullWidth
+    >
+      {closable && (
+        <IconButton
+          onClick={onClose}
+          sx={{
+            position: 'absolute',
+            top: 8,
+            right: 8,
+          }}
+        >
+          <Close />
+        </IconButton>
+      )}
       {dialogForm}
     </Dialog>
   );

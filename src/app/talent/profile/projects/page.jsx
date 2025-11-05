@@ -27,6 +27,7 @@ import FormSection from '@/components/talent/profile/FormSection';
 import { useTalentCommon } from '@/providers/talent/TalentCommonProvider';
 import ProjectDialog from '@/components/talent/profile/ProjectDialog';
 import Header from '@/components/talent/Header';
+import { LOCAL_STORAGE_KEY_PREFIX } from '@/utils/constants';
 
 export default function Projects() {
   const { enqueueSnackbar } = useSnackbar();
@@ -49,11 +50,7 @@ export default function Projects() {
   const [indexToBeDeleted, setIndexToBeDeleted] = useState(null);
 
   const handleBack = useCallback(() => {
-    if (window.history.length > 1) {
-      router.back();
-    } else {
-      router.replace('/talent');
-    }
+    router.replace('/talent');
   }, [router]);
 
   const validation = useCallback(() => {
@@ -78,7 +75,7 @@ export default function Projects() {
             '(\\#[-a-z\\d_]*)?$',
           'i'
         );
-        if (!urlPattern.test(form.link.trim())) {
+        if (!urlPattern.test(project.link.trim())) {
           errs.projects = 'All projects must have a valid link';
           break;
         }
@@ -146,6 +143,7 @@ export default function Projects() {
       enqueueSnackbar('Portfolio updated successfully', {
         variant: 'success',
       });
+      localStorage.removeItem(`${LOCAL_STORAGE_KEY_PREFIX}_form_proj`);
       // handleBack();
     } catch (err) {
       const errorMessage = err.response?.data || err.data || err.message || err;
@@ -177,6 +175,25 @@ export default function Projects() {
         })),
     }));
   }, [projects]);
+
+  useEffect(() => {
+    const savedForm = localStorage.getItem(
+      `${LOCAL_STORAGE_KEY_PREFIX}_form_proj`
+    );
+    if (savedForm) {
+      try {
+        const parsedForm = JSON.parse(savedForm);
+        if (parsedForm && parsedForm.projects) {
+          setForm(parsedForm);
+        }
+      } catch (err) {
+        console.error(
+          'Error parsing saved projects form from localStorage',
+          err
+        );
+      }
+    }
+  }, []);
 
   useEffect(() => {
     const checkSession = createCheckSession({
@@ -269,12 +286,14 @@ export default function Projects() {
                   sx={{
                     px: 2,
                     py: 1,
+                    border: '1px dashed',
+                    borderColor: 'divider',
                     borderRadius: 1,
                     mb: 1,
-                    bgcolor: 'background.subtle',
-                    '&:hover': {
-                      bgcolor: 'action.hover',
-                    },
+                    // bgcolor: 'background.subtle',
+                    // '&:hover': {
+                    //   bgcolor: 'action.hover',
+                    // },
                   }}
                   secondaryAction={
                     <Stack direction='row'>
@@ -309,7 +328,11 @@ export default function Projects() {
                       </Typography>
                     }
                     secondary={
-                      <Stack direction='column' spacing={0.5}>
+                      <Stack
+                        direction='column'
+                        alignItems='flex-start'
+                        spacing={1}
+                      >
                         {project.link && (
                           <Link href={project.link} target='_blank'>
                             <Typography
@@ -318,6 +341,7 @@ export default function Projects() {
                               sx={{
                                 textDecoration: 'underline',
                                 cursor: 'pointer',
+                                display: 'inline',
                               }}
                             >
                               {project.link}
@@ -333,13 +357,13 @@ export default function Projects() {
                             variant='caption'
                             color='text.secondary'
                             sx={{
-                              display: '-webkit-box',
-                              overflow: 'hidden',
-                              WebkitBoxOrient: 'vertical',
-                              WebkitLineClamp: 2,
+                              whiteSpace: 'pre-line',
                             }}
                           >
-                            {project.description}
+                            {project.description.slice(0, 50)}
+                            {project.description.slice(0, 50).length > 0
+                              ? '...'
+                              : ''}
                           </Typography>
                         )}
                         {project.frameworks?.length > 0 && (
@@ -411,13 +435,21 @@ export default function Projects() {
               } else {
                 updatedProjects.push(formDialog);
               }
-              setIndexToBeEdited(null);
-              return {
+
+              const currForm = {
                 ...prev,
                 projects: updatedProjects.sort(
                   (a, b) => Number(b.start_year) - Number(a.start_year)
                 ),
               };
+
+              setIndexToBeEdited(null);
+              localStorage.setItem(
+                `${LOCAL_STORAGE_KEY_PREFIX}_form_proj`,
+                JSON.stringify(currForm)
+              );
+
+              return currForm;
             });
           }}
           project={form.projects[indexToBeEdited]}
@@ -449,14 +481,22 @@ export default function Projects() {
                 setForm((prev) => {
                   const updatedProjects = [...prev.projects];
                   updatedProjects.splice(indexToBeDeleted, 1);
-                  return {
+
+                  const currForm = {
                     ...prev,
                     projects: updatedProjects.sort(
                       (a, b) => Number(b.start_year) - Number(a.start_year)
                     ),
                   };
+
+                  setIndexToBeDeleted(null);
+                  localStorage.setItem(
+                    `${LOCAL_STORAGE_KEY_PREFIX}_form_proj`,
+                    JSON.stringify(currForm)
+                  );
+
+                  return currForm;
                 });
-                setIndexToBeDeleted(null);
               }}
             >
               Remove

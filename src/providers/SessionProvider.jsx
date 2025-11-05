@@ -27,7 +27,9 @@ const sessionContext = {
   user: null,
   forRole: null,
   modal: false,
+  modelMode: 'sign-in',
   modalHeader: null,
+  modalClosable: false,
 };
 
 const SessionContext = createContext(sessionContext);
@@ -37,9 +39,11 @@ export default function SessionProvider({ children }) {
   const [user, setUser] = useState(sessionContext.user);
   const [forRole, setForRole] = useState(sessionContext.forRole);
   const [modal, setLoginModal] = useState(sessionContext.modal);
+  const [modalMode, setModalMode] = useState(sessionContext.modelMode);
   const [modalHeader, setLoginModalHeader] = useState(
     sessionContext.modalHeader
   );
+  const [modalClosable, setModalClosable] = useState(sessionContext.modalClosable);
 
   const [isReady, setIsReady] = useState(false);
   const [tokenHashChecked, setTokenHashChecked] = useState(false);
@@ -53,14 +57,19 @@ export default function SessionProvider({ children }) {
         if (!isReady || !tokenHashChecked) return;
         if (userQuery.isFetched) {
           if (!data) {
+            setModalClosable(configs?.closable || false);
+            if (configs?.isPublic) return;
             setLoginModal(true);
+            setModalMode('sign-in');
             setForRole(configs?.role);
             if (configs?.header) {
               setLoginModalHeader(configs.header);
             }
           } else {
             if (configs?.role && configs.role !== data.entity_role) {
+              setModalClosable(configs?.closable || false);
               setLoginModal(true);
+              setModalMode('sign-in');
               setForRole(configs.role);
               if (configs?.header) {
                 setLoginModalHeader(configs.header);
@@ -140,8 +149,11 @@ export default function SessionProvider({ children }) {
         user,
         modal,
         setLoginModal,
+        setForRole,
         createCheckSession,
         handleCloseModal,
+        setLoginModalHeader,
+        setModalMode,
       }}
     >
       {children}
@@ -164,7 +176,9 @@ export default function SessionProvider({ children }) {
         open={!!modal}
         forRole={forRole}
         header={modalHeader}
+        initialMode={modalMode}
         onClose={handleCloseModal}
+        closable={modalClosable}
       />
     </SessionContext.Provider>
   );

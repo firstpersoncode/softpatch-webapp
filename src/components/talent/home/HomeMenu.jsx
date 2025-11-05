@@ -64,47 +64,36 @@ export default function HomeMenu() {
           mb: 1,
           borderRadius: '8px',
           overflow: 'hidden',
+          order: { xs: 1, sm: 0 },
         }}
       >
         <ListItemButton
           LinkComponent={Link}
-          href='/talent/openings'
+          href='/'
           sx={{
             py: 1.2,
             borderRadius: '8px',
-            backgroundColor: isActive('openings')
-              ? 'primary.lighter'
-              : 'transparent',
+            backgroundColor: 'transparent',
             '&:hover': {
-              backgroundColor: isActive('openings')
-                ? 'primary.lighter'
-                : 'grey.100',
+              backgroundColor: 'grey.100',
             },
           }}
-          onClick={
-            smallScreen
-              ? () => {
-                  handleDrawerToggle();
-
-                  setProfileMenuRef(null);
-                }
-              : undefined
-          }
+          onClick={smallScreen ? handleDrawerToggle : undefined}
         >
           <ListItemIcon sx={{ minWidth: 40 }}>
             <WorkOutline
               fontSize='small'
               sx={{
-                color: isActive('openings') ? 'primary.main' : 'text.secondary',
+                color: 'text.secondary',
               }}
             />
           </ListItemIcon>
           <ListItemText
             primary='Openings'
             primaryTypographyProps={{
-              fontWeight: isActive('openings') ? 600 : 500,
+              fontWeight: 500,
               fontSize: '0.875rem',
-              color: isActive('openings') ? 'primary.main' : 'text.primary',
+              color: 'text.primary',
             }}
           />
         </ListItemButton>
@@ -116,6 +105,7 @@ export default function HomeMenu() {
           mb: 1,
           borderRadius: '8px',
           overflow: 'hidden',
+          order: { xs: 1, sm: 0 },
         }}
       >
         <ListItemButton
@@ -136,11 +126,7 @@ export default function HomeMenu() {
           }}
           onClick={
             smallScreen
-              ? () => {
-                  handleDrawerToggle();
-
-                  setProfileMenuRef(null);
-                }
+              ? handleDrawerToggle
               : undefined
           }
         >
@@ -175,6 +161,7 @@ export default function HomeMenu() {
           mb: 1,
           borderRadius: '8px',
           overflow: 'hidden',
+          order: { xs: 0, sm: 1 },
         }}
       >
         <ListItemButton
@@ -213,7 +200,7 @@ export default function HomeMenu() {
             )}
           </ListItemIcon>
           <ListItemText
-            primary='Account'
+            primary='Profile'
             primaryTypographyProps={{
               fontWeight: isActive('profile') ? 600 : 500,
               fontSize: '0.875rem',
@@ -297,7 +284,7 @@ export default function HomeMenu() {
               )}
             </ListItemIcon>
             <ListItemText
-              primary='Profile'
+              primary='Basic Info'
               primaryTypographyProps={{
                 fontWeight:
                   isActive('profile') &&

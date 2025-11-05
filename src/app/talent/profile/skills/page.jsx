@@ -47,11 +47,7 @@ export default function Skills() {
   const [indexToBeDeleted, setIndexToBeDeleted] = useState(null);
 
   const handleBack = useCallback(() => {
-    if (window.history.length > 1) {
-      router.back();
-    } else {
-      router.replace('/talent');
-    }
+    router.replace('/talent');
   }, [router]);
 
   const validation = useCallback(() => {

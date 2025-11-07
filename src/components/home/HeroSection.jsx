@@ -9,14 +9,29 @@ import {
   useTheme,
   useMediaQuery,
   Stack,
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  IconButton,
 } from '@mui/material';
-import { WorkOutline, BusinessOutlined } from '@mui/icons-material';
+import { WorkOutline, BusinessOutlined, Close } from '@mui/icons-material';
+import { useState } from 'react';
 import Logo from '@/components/Logo';
 import Link from 'next/link';
+import DualPlatformSection from './DualPlatformSection';
 
 export default function HeroSection() {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+  const [dialogOpen, setDialogOpen] = useState(false);
+
+  const handleGetStartedClick = () => {
+    setDialogOpen(true);
+  };
+
+  const handleCloseDialog = () => {
+    setDialogOpen(false);
+  };
 
   return (
     <Box
@@ -77,6 +92,7 @@ export default function HeroSection() {
           <Logo textColor='white' />
           <Button
             variant='contained'
+            onClick={handleGetStartedClick}
             sx={{
               bgcolor: 'white',
               color: 'primary.main',
@@ -214,6 +230,38 @@ export default function HeroSection() {
           </Grid>
         </Grid>
       </Container>
+
+      {/* Get Started Dialog */}
+      <Dialog
+        open={dialogOpen}
+        onClose={handleCloseDialog}
+        maxWidth='lg'
+        fullWidth
+        scroll='body'
+        sx={{
+          '& .MuiDialog-paper': {
+            borderRadius: 4,
+          },
+        }}
+      >
+        <IconButton
+          onClick={handleCloseDialog}
+          sx={{
+            position: 'absolute',
+            top: 8,
+            right: 8,
+            color: '#4a5568',
+            '&:hover': {
+              bgcolor: 'rgba(0,0,0,0.1)',
+            },
+          }}
+        >
+          <Close />
+        </IconButton>
+        <DialogContent sx={{ p: 0 }}>
+          <DualPlatformSection isInDialog={true} />
+        </DialogContent>
+      </Dialog>
 
       {/* CSS for animations */}
       <style jsx>{`

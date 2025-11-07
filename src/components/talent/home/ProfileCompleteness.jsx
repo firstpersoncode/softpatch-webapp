@@ -241,16 +241,36 @@ export default function ProfileCompleteness() {
             )}
           </Box>
         ) : (
-          <Typography
-            variant='body2'
+          <Box
             sx={{
-              color: 'grey.600',
-              textAlign: 'center',
-              fontSize: '0.875rem',
+              mt: 2,
+              display: 'flex',
+              flexDirection: { xs: 'column', sm: 'row' },
+              alignItems: { xs: 'stretch', sm: 'center' },
+              justifyContent: 'center',
+              gap: 2,
             }}
           >
-            Great job! Your profile is very professional.
-          </Typography>
+            <Typography
+              variant='body2'
+              sx={{
+                color: 'grey.600',
+                textAlign: 'center',
+                fontSize: '0.875rem',
+              }}
+            >
+              Great job! Your profile is very professional.
+            </Typography>
+            <Button
+              variant='contained'
+              size='small'
+              LinkComponent={Link}
+              href='/talent/profile'
+              sx={{ textTransform: 'none' }}
+            >
+              View Profile
+            </Button>
+          </Box>
         )
       ) : (
         <Skeleton width='100%' height={40} />

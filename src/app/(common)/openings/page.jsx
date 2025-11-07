@@ -1054,6 +1054,7 @@ export default function Openings() {
                         </Typography>
 
                         <Button
+                          component="span"
                           variant='outlined'
                           size='large'
                           sx={{

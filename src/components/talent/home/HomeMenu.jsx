@@ -25,6 +25,7 @@ import {
   CircularProgress,
   Stack,
   Popover,
+  Divider,
 } from '@mui/material';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -60,10 +61,264 @@ export default function HomeMenu() {
     setMobileOpen(!mobileOpen);
   };
 
+  const accountNavigations = (
+    <>
+      <ListItem
+        disablePadding
+        sx={{
+          borderRadius: '8px',
+          overflow: 'hidden',
+        }}
+      >
+        <ListItemButton
+          disabled={!entity || entityQuery.status === 'pending'}
+          LinkComponent={Link}
+          href='/talent/profile'
+          sx={{
+            borderRadius: '8px',
+            backgroundColor:
+              isActive('profile') &&
+              !isActive('experiences') &&
+              !isActive('projects') &&
+              !isActive('skills')
+                ? 'primary.lighter'
+                : 'transparent',
+            '&:hover': {
+              backgroundColor:
+                isActive('profile') &&
+                !isActive('experiences') &&
+                !isActive('projects') &&
+                !isActive('skills')
+                  ? 'primary.lighter'
+                  : 'grey.100',
+            },
+          }}
+          onClick={
+            smallScreen
+              ? () => {
+                  handleDrawerToggle();
+                  setProfileMenuRef(null);
+                }
+              : undefined
+          }
+        >
+          <ListItemIcon sx={{ minWidth: 40 }}>
+            {entityQuery.status === 'pending' ? (
+              <CircularProgress size={15} />
+            ) : (
+              <Info
+                fontSize='small'
+                sx={{
+                  width: 16,
+                  height: 16,
+                  color:
+                    isActive('profile') &&
+                    !isActive('experiences') &&
+                    !isActive('projects') &&
+                    !isActive('skills')
+                      ? 'primary.main'
+                      : 'text.secondary',
+                }}
+              />
+            )}
+          </ListItemIcon>
+          <ListItemText
+            primary='Basic Info'
+            primaryTypographyProps={{
+              fontWeight:
+                isActive('profile') &&
+                !isActive('experiences') &&
+                !isActive('projects') &&
+                !isActive('skills')
+                  ? 600
+                  : 500,
+              fontSize: '0.8rem',
+              color:
+                isActive('profile') &&
+                !isActive('experiences') &&
+                !isActive('projects') &&
+                !isActive('skills')
+                  ? 'primary.main'
+                  : 'text.primary',
+            }}
+          />
+        </ListItemButton>
+      </ListItem>
+      <ListItem
+        disablePadding
+        sx={{
+          borderRadius: '8px',
+          overflow: 'hidden',
+        }}
+      >
+        <ListItemButton
+          disabled={!entity || entityQuery.status === 'pending'}
+          LinkComponent={Link}
+          href='/talent/profile/experiences'
+          sx={{
+            borderRadius: '8px',
+            backgroundColor: isActive('experiences')
+              ? 'primary.lighter'
+              : 'transparent',
+            '&:hover': {
+              backgroundColor: isActive('experiences')
+                ? 'primary.lighter'
+                : 'grey.100',
+            },
+          }}
+          onClick={
+            smallScreen
+              ? () => {
+                  handleDrawerToggle();
+                  setProfileMenuRef(null);
+                }
+              : undefined
+          }
+        >
+          <ListItemIcon sx={{ minWidth: 40 }}>
+            {entityQuery.status === 'pending' ? (
+              <CircularProgress size={15} />
+            ) : (
+              <BadgeOutlined
+                fontSize='small'
+                sx={{
+                  width: 16,
+                  height: 16,
+                  color: isActive('experiences')
+                    ? 'primary.main'
+                    : 'text.secondary',
+                }}
+              />
+            )}
+          </ListItemIcon>
+          <ListItemText
+            primary='Experiences'
+            primaryTypographyProps={{
+              fontWeight: isActive('experiences') ? 600 : 500,
+              fontSize: '0.8rem',
+              color: isActive('experiences') ? 'primary.main' : 'text.primary',
+            }}
+          />
+        </ListItemButton>
+      </ListItem>
+      <ListItem
+        disablePadding
+        sx={{
+          borderRadius: '8px',
+          overflow: 'hidden',
+        }}
+      >
+        <ListItemButton
+          disabled={!entity || entityQuery.status === 'pending'}
+          LinkComponent={Link}
+          href='/talent/profile/projects'
+          sx={{
+            borderRadius: '8px',
+            backgroundColor: isActive('projects')
+              ? 'primary.lighter'
+              : 'transparent',
+            '&:hover': {
+              backgroundColor: isActive('projects')
+                ? 'primary.lighter'
+                : 'grey.100',
+            },
+          }}
+          onClick={
+            smallScreen
+              ? () => {
+                  handleDrawerToggle();
+                  setProfileMenuRef(null);
+                }
+              : undefined
+          }
+        >
+          <ListItemIcon sx={{ minWidth: 40 }}>
+            {entityQuery.status === 'pending' ? (
+              <CircularProgress size={15} />
+            ) : (
+              <FolderCopyOutlined
+                fontSize='small'
+                sx={{
+                  width: 16,
+                  height: 16,
+                  color: isActive('projects')
+                    ? 'primary.main'
+                    : 'text.secondary',
+                }}
+              />
+            )}
+          </ListItemIcon>
+          <ListItemText
+            primary='Projects'
+            primaryTypographyProps={{
+              fontWeight: isActive('projects') ? 600 : 500,
+              fontSize: '0.8rem',
+              color: isActive('projects') ? 'primary.main' : 'text.primary',
+            }}
+          />
+        </ListItemButton>
+      </ListItem>
+      <ListItem
+        disablePadding
+        sx={{
+          borderRadius: '8px',
+          overflow: 'hidden',
+        }}
+      >
+        <ListItemButton
+          disabled={!entity || entityQuery.status === 'pending'}
+          LinkComponent={Link}
+          href='/talent/profile/skills'
+          sx={{
+            borderRadius: '8px',
+            backgroundColor: isActive('skills')
+              ? 'primary.lighter'
+              : 'transparent',
+            '&:hover': {
+              backgroundColor: isActive('skills')
+                ? 'primary.lighter'
+                : 'grey.100',
+            },
+          }}
+          onClick={
+            smallScreen
+              ? () => {
+                  handleDrawerToggle();
+                  setProfileMenuRef(null);
+                }
+              : undefined
+          }
+        >
+          <ListItemIcon sx={{ minWidth: 40 }}>
+            {entityQuery.status === 'pending' ? (
+              <CircularProgress size={15} />
+            ) : (
+              <HotelClass
+                fontSize='small'
+                sx={{
+                  width: 16,
+                  height: 16,
+                  color: isActive('skills') ? 'primary.main' : 'text.secondary',
+                }}
+              />
+            )}
+          </ListItemIcon>
+          <ListItemText
+            primary='Skills'
+            primaryTypographyProps={{
+              fontWeight: isActive('skills') ? 600 : 500,
+              fontSize: '0.8rem',
+              color: isActive('skills') ? 'primary.main' : 'text.primary',
+            }}
+          />
+        </ListItemButton>
+      </ListItem>
+    </>
+  );
+
   const navigationContent = (
     <Stack
       sx={{
-        flex: 1,
         flexDirection: { xs: 'column', sm: 'row' },
       }}
     >
@@ -73,7 +328,6 @@ export default function HomeMenu() {
           mb: 1,
           borderRadius: '8px',
           overflow: 'hidden',
-          order: { xs: 1, sm: 0 },
         }}
       >
         <ListItemButton
@@ -124,7 +378,7 @@ export default function HomeMenu() {
         }}
       >
         <ListItemButton
-          disabled={!entity || entityQuery.isFetching}
+          disabled={!entity || entityQuery.status === 'pending'}
           LinkComponent={Link}
           href='/talent/applications'
           sx={{
@@ -142,7 +396,7 @@ export default function HomeMenu() {
           onClick={smallScreen ? handleDrawerToggle : undefined}
         >
           <ListItemIcon sx={{ minWidth: 25 }}>
-            {entityQuery.isFetching ? (
+            {entityQuery.status === 'pending' ? (
               <CircularProgress size={20} />
             ) : (
               <Work
@@ -172,11 +426,12 @@ export default function HomeMenu() {
           mb: 1,
           borderRadius: '8px',
           overflow: 'hidden',
-          order: { xs: 0, sm: 1 },
+          // order: { xs: 0, sm: 1 },
+          display: { xs: 'none', sm: 'block' },
         }}
       >
         <ListItemButton
-          disabled={!entity || entityQuery.isFetching}
+          disabled={!entity || entityQuery.status === 'pending'}
           // LinkComponent={Link}
           // href='/talent/profile'
           // onClick={null}
@@ -197,7 +452,7 @@ export default function HomeMenu() {
           }}
         >
           <ListItemIcon sx={{ minWidth: 25 }}>
-            {entityQuery.isFetching ? (
+            {entityQuery.status === 'pending' ? (
               <CircularProgress size={20} />
             ) : (
               <AccountCircleOutlined
@@ -227,323 +482,6 @@ export default function HomeMenu() {
           />
         </ListItemButton>
       </ListItem>
-
-      <Popover
-        anchorEl={profileMenuRef}
-        open={!!profileMenuRef}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
-        // transformOrigin={{ vertical: 'top', horizontal: 'left' }}
-        onClose={() => setProfileMenuRef(null)}
-      >
-        <ListItem
-          disablePadding
-          sx={{
-            borderRadius: '8px',
-            overflow: 'hidden',
-          }}
-        >
-          <ListItemButton
-            disabled={!entity || entityQuery.isFetching}
-            LinkComponent={Link}
-            href='/talent/profile'
-            sx={{
-              borderRadius: '8px',
-              backgroundColor:
-                isActive('profile') &&
-                !isActive('experiences') &&
-                !isActive('projects') &&
-                !isActive('skills')
-                  ? 'primary.lighter'
-                  : 'transparent',
-              '&:hover': {
-                backgroundColor:
-                  isActive('profile') &&
-                  !isActive('experiences') &&
-                  !isActive('projects') &&
-                  !isActive('skills')
-                    ? 'primary.lighter'
-                    : 'grey.100',
-              },
-            }}
-            onClick={
-              smallScreen
-                ? () => {
-                    handleDrawerToggle();
-                    setProfileMenuRef(null);
-                  }
-                : undefined
-            }
-          >
-            <ListItemIcon sx={{ minWidth: 40 }}>
-              {entityQuery.isFetching ? (
-                <CircularProgress size={15} />
-              ) : (
-                <Info
-                  fontSize='small'
-                  sx={{
-                    width: 16,
-                    height: 16,
-                    color:
-                      isActive('profile') &&
-                      !isActive('experiences') &&
-                      !isActive('projects') &&
-                      !isActive('skills')
-                        ? 'primary.main'
-                        : 'text.secondary',
-                  }}
-                />
-              )}
-            </ListItemIcon>
-            <ListItemText
-              primary='Basic Info'
-              primaryTypographyProps={{
-                fontWeight:
-                  isActive('profile') &&
-                  !isActive('experiences') &&
-                  !isActive('projects') &&
-                  !isActive('skills')
-                    ? 600
-                    : 500,
-                fontSize: '0.8rem',
-                color:
-                  isActive('profile') &&
-                  !isActive('experiences') &&
-                  !isActive('projects') &&
-                  !isActive('skills')
-                    ? 'primary.main'
-                    : 'text.primary',
-              }}
-            />
-          </ListItemButton>
-        </ListItem>
-        <ListItem
-          disablePadding
-          sx={{
-            borderRadius: '8px',
-            overflow: 'hidden',
-          }}
-        >
-          <ListItemButton
-            disabled={!entity || entityQuery.isFetching}
-            LinkComponent={Link}
-            href='/talent/profile/experiences'
-            sx={{
-              borderRadius: '8px',
-              backgroundColor: isActive('experiences')
-                ? 'primary.lighter'
-                : 'transparent',
-              '&:hover': {
-                backgroundColor: isActive('experiences')
-                  ? 'primary.lighter'
-                  : 'grey.100',
-              },
-            }}
-            onClick={
-              smallScreen
-                ? () => {
-                    handleDrawerToggle();
-                    setProfileMenuRef(null);
-                  }
-                : undefined
-            }
-          >
-            <ListItemIcon sx={{ minWidth: 40 }}>
-              {entityQuery.isFetching ? (
-                <CircularProgress size={15} />
-              ) : (
-                <BadgeOutlined
-                  fontSize='small'
-                  sx={{
-                    width: 16,
-                    height: 16,
-                    color: isActive('experiences')
-                      ? 'primary.main'
-                      : 'text.secondary',
-                  }}
-                />
-              )}
-            </ListItemIcon>
-            <ListItemText
-              primary='Experiences'
-              primaryTypographyProps={{
-                fontWeight: isActive('experiences') ? 600 : 500,
-                fontSize: '0.8rem',
-                color: isActive('experiences')
-                  ? 'primary.main'
-                  : 'text.primary',
-              }}
-            />
-          </ListItemButton>
-        </ListItem>
-        <ListItem
-          disablePadding
-          sx={{
-            borderRadius: '8px',
-            overflow: 'hidden',
-          }}
-        >
-          <ListItemButton
-            disabled={!entity || entityQuery.isFetching}
-            LinkComponent={Link}
-            href='/talent/profile/projects'
-            sx={{
-              borderRadius: '8px',
-              backgroundColor: isActive('projects')
-                ? 'primary.lighter'
-                : 'transparent',
-              '&:hover': {
-                backgroundColor: isActive('projects')
-                  ? 'primary.lighter'
-                  : 'grey.100',
-              },
-            }}
-            onClick={
-              smallScreen
-                ? () => {
-                    handleDrawerToggle();
-                    setProfileMenuRef(null);
-                  }
-                : undefined
-            }
-          >
-            <ListItemIcon sx={{ minWidth: 40 }}>
-              {entityQuery.isFetching ? (
-                <CircularProgress size={15} />
-              ) : (
-                <FolderCopyOutlined
-                  fontSize='small'
-                  sx={{
-                    width: 16,
-                    height: 16,
-                    color: isActive('projects')
-                      ? 'primary.main'
-                      : 'text.secondary',
-                  }}
-                />
-              )}
-            </ListItemIcon>
-            <ListItemText
-              primary='Projects'
-              primaryTypographyProps={{
-                fontWeight: isActive('projects') ? 600 : 500,
-                fontSize: '0.8rem',
-                color: isActive('projects') ? 'primary.main' : 'text.primary',
-              }}
-            />
-          </ListItemButton>
-        </ListItem>
-        <ListItem
-          disablePadding
-          sx={{
-            borderRadius: '8px',
-            overflow: 'hidden',
-          }}
-        >
-          <ListItemButton
-            disabled={!entity || entityQuery.isFetching}
-            LinkComponent={Link}
-            href='/talent/profile/skills'
-            sx={{
-              borderRadius: '8px',
-              backgroundColor: isActive('skills')
-                ? 'primary.lighter'
-                : 'transparent',
-              '&:hover': {
-                backgroundColor: isActive('skills')
-                  ? 'primary.lighter'
-                  : 'grey.100',
-              },
-            }}
-            onClick={
-              smallScreen
-                ? () => {
-                    handleDrawerToggle();
-                    setProfileMenuRef(null);
-                  }
-                : undefined
-            }
-          >
-            <ListItemIcon sx={{ minWidth: 40 }}>
-              {entityQuery.isFetching ? (
-                <CircularProgress size={15} />
-              ) : (
-                <HotelClass
-                  fontSize='small'
-                  sx={{
-                    width: 16,
-                    height: 16,
-                    color: isActive('skills')
-                      ? 'primary.main'
-                      : 'text.secondary',
-                  }}
-                />
-              )}
-            </ListItemIcon>
-            <ListItemText
-              primary='Skills'
-              primaryTypographyProps={{
-                fontWeight: isActive('skills') ? 600 : 500,
-                fontSize: '0.8rem',
-                color: isActive('skills') ? 'primary.main' : 'text.primary',
-              }}
-            />
-          </ListItemButton>
-        </ListItem>
-
-        <ListItem
-          disablePadding
-          sx={{
-            borderRadius: '8px',
-            overflow: 'hidden',
-          }}
-        >
-          <ListItemButton
-            disabled={!entity || entityQuery.isFetching}
-            sx={{
-              borderRadius: '8px',
-              backgroundColor: 'transparent',
-            }}
-            onClick={() => {
-              if (smallScreen) handleDrawerToggle();
-              setProfileMenuRef(null);
-              signOut();
-              const keys = ['session', 'talent', 'entity'];
-              for (const key of keys) {
-                queryClient.invalidateQueries({ queryKey: [key] });
-                queryClient.removeQueries({ queryKey: [key] });
-              }
-
-              setUser(null);
-              setForRole(null);
-
-              router.replace('/');
-            }}
-          >
-            <ListItemIcon sx={{ minWidth: 40 }}>
-              {entityQuery.isFetching ? (
-                <CircularProgress size={15} />
-              ) : (
-                <Logout
-                  fontSize='small'
-                  sx={{
-                    width: 16,
-                    height: 16,
-                    color: 'error.main',
-                  }}
-                />
-              )}
-            </ListItemIcon>
-            <ListItemText
-              primary='Log Out'
-              primaryTypographyProps={{
-                fontWeight: 600,
-                fontSize: '0.8rem',
-                color: 'error.main',
-              }}
-            />
-          </ListItemButton>
-        </ListItem>
-      </Popover>
     </Stack>
   );
 
@@ -581,7 +519,66 @@ export default function HomeMenu() {
             }}
           >
             <Box sx={{ height: 54 }} />
+            {accountNavigations}
+            <Divider sx={{ my: 2 }} />
             {navigationContent}
+
+            <ListItem
+              disablePadding
+              sx={{
+                position: 'absolute',
+                bottom: 16,
+                width: 'calc(100% - 32px)',
+                borderRadius: '8px',
+                overflow: 'hidden',
+              }}
+            >
+              <ListItemButton
+                disabled={!entity || entityQuery.status === 'pending'}
+                sx={{
+                  borderRadius: '8px',
+                  backgroundColor: 'transparent',
+                }}
+                onClick={() => {
+                  if (smallScreen) handleDrawerToggle();
+                  setProfileMenuRef(null);
+                  signOut();
+                  const keys = ['session', 'talent', 'entity'];
+                  for (const key of keys) {
+                    queryClient.invalidateQueries({ queryKey: [key] });
+                    queryClient.removeQueries({ queryKey: [key] });
+                  }
+
+                  setUser(null);
+                  setForRole(null);
+
+                  router.replace('/');
+                }}
+              >
+                <ListItemIcon sx={{ minWidth: 40 }}>
+                  {entityQuery.status === 'pending' ? (
+                    <CircularProgress size={15} />
+                  ) : (
+                    <Logout
+                      fontSize='small'
+                      sx={{
+                        width: 16,
+                        height: 16,
+                        color: 'error.main',
+                      }}
+                    />
+                  )}
+                </ListItemIcon>
+                <ListItemText
+                  primary='Log Out'
+                  primaryTypographyProps={{
+                    fontWeight: 600,
+                    fontSize: '0.8rem',
+                    color: 'error.main',
+                  }}
+                />
+              </ListItemButton>
+            </ListItem>
           </Box>
         </Drawer>
       </>
@@ -596,6 +593,70 @@ export default function HomeMenu() {
       }}
     >
       {navigationContent}
+
+      <Popover
+        anchorEl={profileMenuRef}
+        open={!!profileMenuRef}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+        // transformOrigin={{ vertical: 'top', horizontal: 'left' }}
+        onClose={() => setProfileMenuRef(null)}
+      >
+        {accountNavigations}
+
+        <ListItem
+          disablePadding
+          sx={{
+            borderRadius: '8px',
+            overflow: 'hidden',
+          }}
+        >
+          <ListItemButton
+            disabled={!entity || entityQuery.status === 'pending'}
+            sx={{
+              borderRadius: '8px',
+              backgroundColor: 'transparent',
+            }}
+            onClick={() => {
+              if (smallScreen) handleDrawerToggle();
+              setProfileMenuRef(null);
+              signOut();
+              const keys = ['session', 'talent', 'entity'];
+              for (const key of keys) {
+                queryClient.invalidateQueries({ queryKey: [key] });
+                queryClient.removeQueries({ queryKey: [key] });
+              }
+
+              setUser(null);
+              setForRole(null);
+
+              router.replace('/');
+            }}
+          >
+            <ListItemIcon sx={{ minWidth: 40 }}>
+              {entityQuery.status === 'pending' ? (
+                <CircularProgress size={15} />
+              ) : (
+                <Logout
+                  fontSize='small'
+                  sx={{
+                    width: 16,
+                    height: 16,
+                    color: 'error.main',
+                  }}
+                />
+              )}
+            </ListItemIcon>
+            <ListItemText
+              primary='Log Out'
+              primaryTypographyProps={{
+                fontWeight: 600,
+                fontSize: '0.8rem',
+                color: 'error.main',
+              }}
+            />
+          </ListItemButton>
+        </ListItem>
+      </Popover>
     </Box>
   );
 }

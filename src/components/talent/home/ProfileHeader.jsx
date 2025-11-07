@@ -1,11 +1,13 @@
 'use client';
 
 import { Box, Typography, Skeleton } from '@mui/material';
-import { useTalentCommon } from '@/providers/talent/TalentCommonProvider';
+import { useTalentProvider } from '@/providers/talent/TalentProvider';
 import { useMemo } from 'react';
 
 export default function ProfileHeader() {
-  const { entityQuery, entity } = useTalentCommon();
+  const {
+    entity: { query: entityQuery, data: entity },
+  } = useTalentProvider();
   const profile = useMemo(() => entity?.profile || null, [entity]);
 
   return (

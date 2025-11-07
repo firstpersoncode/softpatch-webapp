@@ -21,13 +21,13 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { DatePicker } from '@mui/x-date-pickers';
 import { useSnackbar } from 'notistack';
-import { useSession } from '@/providers/SessionProvider';
+import { useGlobalProvider } from '@/providers/GlobalProvider';
 import { useRouter } from 'next/navigation';
 import CountrySelect from '@/components/CountrySelect';
 import { useSaveProfile } from '@/services/talent/profile';
 import FormSection from '@/components/talent/profile/FormSection';
 import LabeledInput from '@/components/talent/profile/LabeledInput';
-import { useTalentCommon } from '@/providers/talent/TalentCommonProvider';
+import { useTalentProvider } from '@/providers/talent/TalentProvider';
 import { differenceInYears } from 'date-fns';
 import Header from '@/components/talent/Header';
 
@@ -36,8 +36,12 @@ export default function Profile() {
   const [submitting, setSubmitting] = useState(false);
 
   const saveProfile = useSaveProfile();
-  const { createCheckSession } = useSession();
-  const { entity, entityQuery } = useTalentCommon();
+  const {
+    session: { createCheckSession },
+  } = useGlobalProvider();
+  const {
+    entity: { data: entity, query: entityQuery },
+  } = useTalentProvider();
   const router = useRouter();
 
   const profile = useMemo(() => entity?.profile || null, [entity?.profile]);
@@ -48,7 +52,7 @@ export default function Profile() {
     dob: null,
     country: '',
     nationality: '',
-    job_title: '',
+    title: '',
     about: '',
     resume: null,
   });
@@ -120,9 +124,9 @@ export default function Profile() {
         name: form.name.trim(),
         dob: form.dob ? new Date(form.dob) : null,
         country: form.country.trim(),
-        job_title:
-          form.job_title && form.job_title.trim() !== ''
-            ? form.job_title.trim()
+        title:
+          form.title && form.title.trim() !== ''
+            ? form.title.trim()
             : null,
         nationality: form.nationality.trim(),
         about:
@@ -165,7 +169,7 @@ export default function Profile() {
       dob: profile.dob ? new Date(profile.dob) : null,
       country: profile.country || '',
       nationality: profile.nationality || '',
-      job_title: profile.job_title || '',
+      title: profile.title || '',
       about: profile.about || '',
       resume: resumes?.length > 0 ? resumes[0] : null,
     }));
@@ -353,21 +357,21 @@ export default function Profile() {
                   <Skeleton variant='rectangular' sx={{ height: 40 }} />
                 ) : (
                   <TextField
-                    id='job_title'
-                    name='job_title'
+                    id='title'
+                    name='title'
                     fullWidth
                     size='small'
                     placeholder='Enter your current job title'
-                    value={form.job_title}
+                    value={form.title}
                     onChange={(e) => {
                       setForm((prev) => ({
                         ...prev,
-                        job_title: e.target.value,
+                        title: e.target.value,
                       }));
-                      setErrors((prev) => ({ ...prev, job_title: undefined }));
+                      setErrors((prev) => ({ ...prev, title: undefined }));
                     }}
-                    error={Boolean(errors.job_title)}
-                    helperText={errors.job_title}
+                    error={Boolean(errors.title)}
+                    helperText={errors.title}
                   />
                 )}
               </LabeledInput>

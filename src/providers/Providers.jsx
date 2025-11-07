@@ -7,6 +7,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { SnackbarProvider } from 'notistack';
 import { useState } from 'react';
+import GlobalProvider from './GlobalProvider';
 
 export default function Providers({ children }) {
   const [queryClient] = useState(
@@ -42,7 +43,9 @@ export default function Providers({ children }) {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider theme={theme}>
         <LocalizationProvider dateAdapter={AdapterDateFns}>
-          <SnackbarProvider maxSnack={3}>{children}</SnackbarProvider>
+          <SnackbarProvider maxSnack={3}>
+            <GlobalProvider>{children}</GlobalProvider>
+          </SnackbarProvider>
         </LocalizationProvider>
       </ThemeProvider>
       <ReactQueryDevtools initialIsOpen={false} />

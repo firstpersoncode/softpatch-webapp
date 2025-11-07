@@ -1,0 +1,53 @@
+'use client';
+
+import { Container, Box, Fade } from '@mui/material';
+import { useEffect } from 'react';
+import { useRequestVerifyEmail, useVerifyEmail } from '@/services/user';
+import { useGlobalProvider } from '@/providers/GlobalProvider';
+import OTPVerification from '@/components/OTPVerification';
+import { useRouter } from 'next/navigation';
+
+const VerifyEmail = () => {
+  const {
+    otpVerification: { setMode, redirectUrl },
+  } = useGlobalProvider();
+
+  const router = useRouter();
+
+  const verifyEmail = useVerifyEmail();
+  const requestVerifyEmail = useRequestVerifyEmail();
+
+  useEffect(() => {
+    setMode('verification');
+  }, [setMode]);
+
+  return (
+    <Box
+      sx={{
+        minHeight: '100vh',
+        bgcolor: (theme) => theme.palette.grey[50],
+      }}
+    >
+      <Container
+        sx={{
+          position: 'relative',
+          px: 2,
+        }}
+        maxWidth='sm'
+      >
+        <Fade in={true} timeout={800}>
+          <Box>
+            <OTPVerification
+              verifyService={verifyEmail}
+              requestService={requestVerifyEmail}
+              onSuccess={() => {
+                router.replace(redirectUrl || '/');
+              }}
+            />
+          </Box>
+        </Fade>
+      </Container>
+    </Box>
+  );
+};
+export default VerifyEmail;

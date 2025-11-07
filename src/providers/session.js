@@ -1,53 +1,28 @@
 'use client';
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   useGetUser,
   validateGoogleToken,
   validateLinkedInToken,
 } from '@/services/session';
-import SessionModal from '@/components/SessionModal';
 import debounce from 'lodash.debounce';
-import { Box } from '@mui/material';
 import { useRouter } from 'next/navigation';
 import { LOCAL_STORAGE_KEY_PREFIX } from '@/utils/constants';
 import { useQueryClient } from '@tanstack/react-query';
 
-const sessionContext = {
-  userQuery: {
-    isFetching: false,
-    isFetched: false,
-    error: null,
-  },
-  user: null,
-  forRole: null,
-  modal: false,
-  modelMode: 'sign-in',
-  modalHeader: null,
-  modalClosable: false,
-};
-
-const SessionContext = createContext(sessionContext);
-
-export default function SessionProvider({ children }) {
+export function useSessionProvider(defaultContext, otherContexts) {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const [user, setUser] = useState(sessionContext.user);
-  const [forRole, _setForRole] = useState(sessionContext.forRole);
-  const [modal, setLoginModal] = useState(sessionContext.modal);
-  const [modalMode, setModalMode] = useState(sessionContext.modelMode);
+  const [user, setUser] = useState(defaultContext.user);
+  const [forRole, _setForRole] = useState(defaultContext.forRole);
+  const [modal, setLoginModal] = useState(defaultContext.modal);
+  const [modalMode, setModalMode] = useState(defaultContext.modelMode);
   const [modalHeader, setLoginModalHeader] = useState(
-    sessionContext.modalHeader
+    defaultContext.modalHeader
   );
   const [modalClosable, setModalClosable] = useState(
-    sessionContext.modalClosable
+    defaultContext.modalClosable
   );
 
   const [isReady, setIsReady] = useState(false);
@@ -75,20 +50,26 @@ export default function SessionProvider({ children }) {
           return;
         }
 
-        if (userQuery.isFetched) {
-          if (
-            !data ||
-            (data && configs?.role && data.entity_role !== configs.role)
+        if (userQuery.status !== 'pending') {
+          if (!data) {
+            setLoginModal(true);
+            setModalMode('sign-in');
+          } else if (
+            data &&
+            configs?.role &&
+            data.entity_role !== configs.role
           ) {
             setLoginModal(true);
             setModalMode('sign-in');
-            return;
+            setLoginModalHeader({
+              severity: 'warning',
+              title: 'Access Denied',
+              content: `You must sign in as a ${configs.role} to access this section.`,
+            })
           }
-
-          // setUser(data);
         }
       }, 500),
-    [data, isReady, tokenHashChecked, userQuery.isFetched]
+    [data, isReady, tokenHashChecked, userQuery.status]
   );
 
   const handleCloseModal = () => {
@@ -108,7 +89,7 @@ export default function SessionProvider({ children }) {
     const savedForRole = localStorage.getItem(
       `${LOCAL_STORAGE_KEY_PREFIX}_forRole`
     );
-    if (savedForRole) {
+    if (savedForRole && savedForRole.trim() !== '') {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       _setForRole(savedForRole);
     }
@@ -151,10 +132,11 @@ export default function SessionProvider({ children }) {
   }, [isReady, oauthCallbackParams, tokenHashChecked]);
 
   useEffect(() => {
+    if (!user?.entity_role) return;
     const otoken = oauthCallbackParams?.token;
     const isNewUser = oauthCallbackParams?.isNewUser || false;
 
-    if (!!otoken && isNewUser && user?.entity_role === 'talent') {
+    if (!!otoken && isNewUser && user.entity_role === 'talent') {
       router.push('/talent/profile/get-started');
     }
   }, [oauthCallbackParams, user?.entity_role, router]);
@@ -164,6 +146,16 @@ export default function SessionProvider({ children }) {
       if (data.entity_role === forRole) {
         // eslint-disable-next-line react-hooks/set-state-in-effect
         setUser(data);
+        if (
+          !data.email_verified &&
+          !otherContexts.urlHistory.currentUrl.includes('/email/verification')
+        ) {
+          otherContexts.otpVerification.setRedirectUrl(
+            otherContexts.urlHistory.currentUrl
+          );
+          otherContexts.otpVerification.setCountdownResend(30);
+          router.replace('/email/verification');
+        }
       } else {
         setUser(null);
         const keys = ['session', data.entity_role, 'entity'];
@@ -173,50 +165,31 @@ export default function SessionProvider({ children }) {
         }
       }
     }
-  }, [data, forRole, queryClient]);
+  }, [
+    data,
+    forRole,
+    queryClient,
+    router,
+    otherContexts.urlHistory.currentUrl,
+    otherContexts.otpVerification.setRedirectUrl,
+    otherContexts.otpVerification.setCountdownResend,
+  ]);
 
-  return (
-    <SessionContext.Provider
-      value={{
-        userQuery,
-        user,
-        modal,
-        setLoginModal,
-        setForRole,
-        createCheckSession,
-        handleCloseModal,
-        setLoginModalHeader,
-        setModalMode,
-        setModalClosable,
-        setUser,
-      }}
-    >
-      {children}
-      {!!modal && (
-        <Box
-          sx={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            width: '100vw',
-            height: '100vh',
-            zIndex: 1300,
-            filter: 'blur(2px)',
-            backdropFilter: 'blur(2px)',
-            pointerEvents: 'none',
-          }}
-        />
-      )}
-      <SessionModal
-        open={!!modal}
-        forRole={forRole}
-        header={modalHeader}
-        initialMode={modalMode}
-        onClose={handleCloseModal}
-        closable={modalClosable}
-      />
-    </SessionContext.Provider>
-  );
+  return {
+    userQuery,
+    user,
+    modal,
+    modalMode,
+    modalHeader,
+    modalClosable,
+    forRole,
+    setLoginModal,
+    setForRole,
+    createCheckSession,
+    handleCloseModal,
+    setLoginModalHeader,
+    setModalMode,
+    setModalClosable,
+    setUser,
+  };
 }
-
-export const useSession = () => useContext(SessionContext);

@@ -27,11 +27,11 @@ import {
 import { Add, BadgeOutlined } from '@mui/icons-material';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSnackbar } from 'notistack';
-import { useSession } from '@/providers/SessionProvider';
+import { useGlobalProvider } from '@/providers/GlobalProvider';
 import { useRouter } from 'next/navigation';
 import { useSaveExperiences } from '@/services/talent/profile';
 import FormSection from '@/components/talent/profile/FormSection';
-import { useTalentCommon } from '@/providers/talent/TalentCommonProvider';
+import { useTalentProvider } from '@/providers/talent/TalentProvider';
 import ExperienceDialog from '@/components/talent/profile/ExperienceDialog';
 import Header from '@/components/talent/Header';
 import ExperienceCard, {
@@ -47,8 +47,12 @@ export default function Experiences() {
   const [submitting, setSubmitting] = useState(false);
 
   const saveExperiences = useSaveExperiences();
-  const { createCheckSession } = useSession();
-  const { entity, entityQuery } = useTalentCommon();
+  const {
+    session: { createCheckSession },
+  } = useGlobalProvider();
+  const {
+    entity: { data: entity, query: entityQuery },
+  } = useTalentProvider();
   const router = useRouter();
 
   const experiences = useMemo(

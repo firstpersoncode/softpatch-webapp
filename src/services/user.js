@@ -1,5 +1,5 @@
 import { BASE_API_URL } from '@/utils/constants';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
 
 async function changePassword(password) {
@@ -64,6 +64,56 @@ export const useRequestChangePasswordVerification = () => {
   return useMutation({
     mutationFn: async (otp) => {
       return requestChangePasswordVerification(otp);
+    },
+  });
+};
+
+async function verifyEmail(otp) {
+  const res = await axios.post(
+    `${BASE_API_URL}/user/email/verification`,
+    {
+      otp,
+    },
+    {
+      withCredentials: true,
+    }
+  );
+
+  return res.data;
+}
+
+export const useVerifyEmail = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (otp) => {
+      return verifyEmail(otp);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ['session'],
+      });
+    },
+  });
+};
+
+async function requestVerifyEmail(email) {
+  const res = await axios.post(
+    `${BASE_API_URL}/user/email/verification/request`,
+    {
+      email,
+    },
+    {
+      withCredentials: true,
+    }
+  );
+
+  return res.data;
+}
+
+export const useRequestVerifyEmail = () => {
+  return useMutation({
+    mutationFn: async (email) => {
+      return requestVerifyEmail(email);
     },
   });
 };

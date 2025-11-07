@@ -13,7 +13,7 @@ import {
 import { ArrowBackOutlined, MailOutline } from '@mui/icons-material';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { useChangePassword } from '@/providers/ChangePasswordProvider';
+import { useGlobalProvider } from '@/providers/GlobalProvider';
 import { useRequestChangePassword } from '@/services/user';
 import Logo from '@/components/Logo';
 
@@ -24,13 +24,16 @@ export default function RequestChangePassword() {
   const router = useRouter();
 
   const {
-    form,
-    setForm,
-    setMode,
-    validate: _validate,
-    setCountdownResend,
-    setRedirectUrl,
-  } = useChangePassword();
+    otpVerification: {
+      form,
+      setForm,
+      setMode,
+      validate: _validate,
+      setCountdownResend,
+      setRedirectUrl,
+    },
+    urlHistory: { lastUrl },
+  } = useGlobalProvider();
 
   const requestChangePassword = useRequestChangePassword();
 
@@ -51,6 +54,7 @@ export default function RequestChangePassword() {
       setSubmitting(true);
       await requestChangePassword.mutateAsync(form.email.trim());
       setCountdownResend(60);
+      setRedirectUrl(lastUrl);
       router.push('/password/change/verification');
     } catch (err) {
       const errorMessage =
@@ -61,10 +65,6 @@ export default function RequestChangePassword() {
       setSubmitting(false);
     }
   };
-
-  useEffect(() => {
-    setRedirectUrl();
-  }, [setRedirectUrl]);
 
   useEffect(() => {
     setMode('request');

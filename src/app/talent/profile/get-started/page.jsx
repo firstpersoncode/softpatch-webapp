@@ -17,8 +17,8 @@ import ProjectsStep from '@/components/talent/profile/get-started/ProjectsStep';
 import { PROFILE_COMPLETER_STORAGE_KEY } from '@/utils/constants';
 import SkillStep from '@/components/talent/profile/get-started/SkillStep';
 import { useRouter } from 'next/navigation';
-import { useTalentCommon } from '@/providers/talent/TalentCommonProvider';
-import { useSession } from '@/providers/SessionProvider';
+import { useTalentProvider } from '@/providers/talent/TalentProvider';
+import { useGlobalProvider } from '@/providers/GlobalProvider';
 import { useSaveProfile } from '@/services/talent/profile';
 
 // Define all steps configuration
@@ -37,7 +37,7 @@ const defaultFormData = {
   dob: null,
   country: '',
   nationality: '',
-  job_title: '',
+  title: '',
   experiences: [],
   projects: [],
   skills: [],
@@ -46,8 +46,12 @@ const defaultFormData = {
 export default function GetStarted() {
   const theme = useTheme();
   const router = useRouter();
-  const { createCheckSession } = useSession();
-  const { entity, entityQuery } = useTalentCommon();
+  const {
+    session: { createCheckSession },
+  } = useGlobalProvider();
+  const {
+    entity: { data: entity, query: entityQuery },
+  } = useTalentProvider();
   const profile = useMemo(() => entity?.profile || null, [entity]);
   const experiences = useMemo(() => entity?.experiences || null, [entity]);
   const projects = useMemo(() => entity?.projects || null, [entity]);
@@ -63,7 +67,7 @@ export default function GetStarted() {
       about: profile?.about || defaultFormData.about,
       country: profile?.country || defaultFormData.country,
       nationality: profile?.nationality || defaultFormData.nationality,
-      job_title: profile?.job_title || defaultFormData.job_title,
+      title: profile?.title || defaultFormData.title,
       experiences:
         experiences?.length > 0 ? experiences : defaultFormData.experiences,
       projects: projects?.length > 0 ? projects : defaultFormData.projects,
@@ -90,7 +94,7 @@ export default function GetStarted() {
           about: saved.about || _formData.about,
           country: saved.country || _formData.country,
           nationality: saved.nationality || _formData.nationality,
-          job_title: saved.job_title || _formData.job_title,
+          title: saved.title || _formData.title,
           experiences:
             saved.experiences?.length > 0
               ? saved.experiences
@@ -115,7 +119,7 @@ export default function GetStarted() {
     profile?.about,
     profile?.country,
     profile?.nationality,
-    profile?.job_title,
+    profile?.title,
     experiences,
     projects,
     skills,
@@ -213,9 +217,9 @@ export default function GetStarted() {
             name: currFormData.name.trim(),
             dob: currFormData.dob ? new Date(currFormData.dob) : null,
             country: currFormData.country.trim(),
-            job_title:
-              currFormData.job_title && currFormData.job_title.trim() !== ''
-                ? currFormData.job_title.trim()
+            title:
+              currFormData.title && currFormData.title.trim() !== ''
+                ? currFormData.title.trim()
                 : null,
             nationality: currFormData.nationality.trim(),
             about:
@@ -273,12 +277,11 @@ export default function GetStarted() {
     <Box
       sx={{
         minHeight: '100vh',
-        background:
-          `linear-gradient(135deg, #f8fdf7 0%, #e8f5e3 25%, #d1e7cc 50%, #b8d4b1 75%, ${theme.palette.primary.main} 100%)`,
+        background: `linear-gradient(135deg, #f8fdf7 0%, #e8f5e3 25%, #d1e7cc 50%, #b8d4b1 75%, ${theme.palette.primary.main} 100%)`,
         py: { xs: 2, sm: 4 },
       }}
     >
-      {!entityQuery.isFetched && (
+      {entityQuery.status === "pending" && (
         <Box
           sx={{
             position: 'fixed',

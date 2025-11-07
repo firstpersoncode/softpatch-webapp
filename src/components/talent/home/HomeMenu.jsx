@@ -28,16 +28,20 @@ import {
 } from '@mui/material';
 import Link from 'next/link';
 import { useState } from 'react';
-import { useTalentCommon } from '@/providers/talent/TalentCommonProvider';
+import { useTalentProvider } from '@/providers/talent/TalentProvider';
 import { signOut } from '@/services/session';
 import { usePathname, useRouter } from 'next/navigation';
-import { useSession } from '@/providers/SessionProvider';
+import { useGlobalProvider } from '@/providers/GlobalProvider';
 import { useQueryClient } from '@tanstack/react-query';
 
 export default function HomeMenu() {
   const queryClient = useQueryClient();
-  const { setUser, setForRole } = useSession();
-  const { entityQuery, entity } = useTalentCommon();
+  const {
+    session: { setUser, setForRole },
+  } = useGlobalProvider();
+  const {
+    entity: { query: entityQuery, data: entity },
+  } = useTalentProvider();
   const pathname = usePathname();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
@@ -76,17 +80,16 @@ export default function HomeMenu() {
           LinkComponent={Link}
           href='/openings'
           sx={{
-            textTransform: 'none',
-            fontWeight: 600,
             py: 1.2,
-            borderRadius: 2,
-            background: `linear-gradient(45deg, ${theme.palette.primary.main} 30%, #5A7A47 90%)`,
-            boxShadow: '0 4px 20px rgba(110, 143, 89, 0.4)',
+            borderRadius: '8px',
+            backgroundColor: isActive('openings')
+              ? 'primary.lighter'
+              : 'transparent',
             '&:hover': {
-              boxShadow: '0 6px 25px rgba(110, 143, 89, 0.6)',
-              transform: 'translateY(-2px)',
+              backgroundColor: isActive('openings')
+                ? 'primary.lighter'
+                : 'grey.100',
             },
-            transition: 'all 0.3s ease-in-out',
           }}
           onClick={smallScreen ? handleDrawerToggle : undefined}
         >
@@ -94,16 +97,18 @@ export default function HomeMenu() {
             <WorkOutline
               fontSize='small'
               sx={{
-                color: '#fff',
+                color: isActive('applications')
+                  ? 'primary.main'
+                  : 'text.secondary',
               }}
             />
           </ListItemIcon>
           <ListItemText
             primary='Openings'
             primaryTypographyProps={{
-              fontWeight: 500,
+              fontWeight: isActive('openings') ? 600 : 500,
               fontSize: '0.875rem',
-              color: '#fff',
+              color: isActive('openings') ? 'primary.main' : 'text.primary',
             }}
           />
         </ListItemButton>

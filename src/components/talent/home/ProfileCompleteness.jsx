@@ -11,12 +11,14 @@ import {
   CircularProgress,
 } from '@mui/material';
 import { CheckCircleOutline } from '@mui/icons-material';
-import { useTalentCommon } from '@/providers/talent/TalentCommonProvider';
+import { useTalentProvider } from '@/providers/talent/TalentProvider';
 import { useMemo } from 'react';
 import Link from 'next/link';
 
 export default function ProfileCompleteness() {
-  const { entityQuery, entity } = useTalentCommon();
+  const {
+    entity: { query: entityQuery, data: entity },
+  } = useTalentProvider();
   const experiences = useMemo(() => entity?.experiences || [], [entity]);
   const projects = useMemo(() => entity?.projects || [], [entity]);
   const skills = useMemo(() => entity?.skills || [], [entity]);
@@ -28,7 +30,7 @@ export default function ProfileCompleteness() {
     let score = 0;
     if (profile) {
       if (profile.name) score += 10;
-      if (profile.job_title) score += 5;
+      if (profile.title) score += 5;
       if (profile.country) score += 10;
       if (profile.nationality) score += 10;
       if (profile.dob) score += 10;
@@ -57,10 +59,10 @@ export default function ProfileCompleteness() {
         action: '/talent/profile?field=dob',
         actionLabel: 'Add Date of Birth',
       };
-    if (!profile?.job_title)
+    if (!profile?.title)
       return {
         message: 'Include your job title to attract relevant employers.',
-        action: '/talent/profile?field=job_title',
+        action: '/talent/profile?field=title',
         actionLabel: 'Add Job Title',
       };
     if (!profile?.country)
@@ -127,7 +129,7 @@ export default function ProfileCompleteness() {
     >
       <Stack direction='row' alignItems='center' sx={{ mb: 1.5, gap: 3 }}>
         <Stack direction='row' alignItems='center'>
-          {!entityQuery.isFetched ? (
+          {entityQuery.status === 'pending' ? (
             <CircularProgress sx={{ p: 1 }} size={35} />
           ) : (
             <Box
@@ -155,7 +157,7 @@ export default function ProfileCompleteness() {
         </Stack>
 
         <Box>
-          {!entityQuery.isFetched ? (
+          {entityQuery.status === 'pending' ? (
             <Skeleton width={100} height={50} />
           ) : (
             <Typography
@@ -179,8 +181,8 @@ export default function ProfileCompleteness() {
 
         <Box sx={{ flexGrow: 1 }}>
           <LinearProgress
-            variant={!entityQuery.isFetched ? 'indeterminate' : 'determinate'}
-            value={!entityQuery.isFetched ? undefined : completeness}
+            variant={entityQuery.status === 'pending' ? 'indeterminate' : 'determinate'}
+            value={entityQuery.status === 'pending' ? undefined : completeness}
             sx={{
               height: 6,
               borderRadius: 3,
@@ -190,7 +192,7 @@ export default function ProfileCompleteness() {
               },
             }}
             color={
-              !entityQuery.isFetched
+              entityQuery.status === 'pending'
                 ? 'success'
                 : completeness < 40
                 ? 'error'
@@ -202,7 +204,7 @@ export default function ProfileCompleteness() {
         </Box>
       </Stack>
 
-      {entityQuery.isFetched ? (
+      {entityQuery.status !== 'pending' ? (
         recommendation.message ? (
           <Box
             sx={{
@@ -249,7 +251,7 @@ export default function ProfileCompleteness() {
           </Typography>
         )
       ) : (
-        <Skeleton width="100%" height={40} />
+        <Skeleton width='100%' height={40} />
       )}
     </Paper>
   );

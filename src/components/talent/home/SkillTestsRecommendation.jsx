@@ -1,6 +1,6 @@
 'use client';
 
-import { useTalentCommon } from '@/providers/talent/TalentCommonProvider';
+import { useTalentProvider } from '@/providers/talent/TalentProvider';
 import {
   Typography,
   Grid,
@@ -26,7 +26,9 @@ const renderLevel = (level) => {
 };
 
 const SkillTestsRecommendation = () => {
-  const { entity } = useTalentCommon();
+  const {
+    entity: { data: entity },
+  } = useTalentProvider();
 
   const skills = useMemo(() => entity?.skills || [], [entity]);
 

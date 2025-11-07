@@ -1,6 +1,6 @@
 'use client';
 
-import { useTalentCommon } from '@/providers/talent/TalentCommonProvider';
+import { useTalentProvider } from '@/providers/talent/TalentProvider';
 import {
   Typography,
   Grid,
@@ -35,7 +35,9 @@ const getStatus = (status) => {
 };
 
 const ActiveApplications = () => {
-  const { entity } = useTalentCommon();
+  const {
+    entity: { data: entity },
+  } = useTalentProvider();
 
   const applications = [
     {

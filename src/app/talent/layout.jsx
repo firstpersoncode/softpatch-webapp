@@ -1,5 +1,5 @@
-import TalentCommonProvider from '@/providers/talent/TalentCommonProvider';
+import TalentProvider from '@/providers/talent/TalentProvider';
 
 export default function PageLayout({ children }) {
-  return <TalentCommonProvider>{children}</TalentCommonProvider>;
+  return <TalentProvider>{children}</TalentProvider>;
 }

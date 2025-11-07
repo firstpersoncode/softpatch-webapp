@@ -41,7 +41,7 @@ import {
 } from '@mui/icons-material';
 import { useEffect, useMemo, useState } from 'react';
 import Logo from '@/components/Logo';
-import { useSession } from '@/providers/SessionProvider';
+import { useGlobalProvider } from '@/providers/GlobalProvider';
 import Link from 'next/link';
 
 // Mock data - Extended for pagination demo
@@ -196,14 +196,16 @@ export default function Openings() {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const {
-    user,
-    userQuery,
-    createCheckSession,
-    setLoginModal,
-    setForRole,
-    setLoginModalHeader,
-    setModalClosable,
-  } = useSession();
+    session: {
+      user,
+      userQuery,
+      createCheckSession,
+      setLoginModal,
+      setForRole,
+      setLoginModalHeader,
+      setModalClosable,
+    },
+  } = useGlobalProvider();
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -213,8 +215,8 @@ export default function Openings() {
   const [alert, setAlert] = useState(true);
 
   const displayAlert = useMemo(() => {
-    return userQuery.isFetched && alert && !user;
-  }, [userQuery.isFetched, alert, user]);
+    return userQuery.status !== 'pending' && alert && !user;
+  }, [userQuery.status, alert, user]);
 
   // Filters - Only Search and Frameworks now
   const [filters, setFilters] = useState({

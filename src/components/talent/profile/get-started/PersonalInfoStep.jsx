@@ -6,7 +6,7 @@ import StepWrapper from './StepWrapper';
 export default function PersonalInfoStep({ data, onComplete, onBack }) {
   const [form, setForm] = useState({
     name: data?.name || '',
-    job_title: data?.job_title || '',
+    title: data?.title || '',
     about: data?.about || '',
   });
 
@@ -20,10 +20,10 @@ export default function PersonalInfoStep({ data, onComplete, onBack }) {
       errs.name = 'Name must be at least 2 characters';
     }
 
-    if (!form.job_title) {
-      errs.job_title = 'Job title is required';
-    } else if (form.job_title.length < 2) {
-      errs.job_title = 'Job title must be at least 2 characters';
+    if (!form.title) {
+      errs.title = 'Job title is required';
+    } else if (form.title.length < 2) {
+      errs.title = 'Job title must be at least 2 characters';
     }
 
     if (form.about && form.about.split(' ').length > 150) {
@@ -40,7 +40,7 @@ export default function PersonalInfoStep({ data, onComplete, onBack }) {
 
     onComplete({
       name: form.name,
-      job_title: form.job_title,
+      title: form.title,
       about: form.about,
     });
   };
@@ -49,7 +49,7 @@ export default function PersonalInfoStep({ data, onComplete, onBack }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setForm({
       name: data?.name || '',
-      job_title: data?.job_title || '',
+      title: data?.title || '',
       about: data?.about || '',
     });
   }, [data]);
@@ -88,13 +88,13 @@ export default function PersonalInfoStep({ data, onComplete, onBack }) {
         <TextField
           label='Title'
           fullWidth
-          error={!!errors.job_title}
-          helperText={errors.job_title}
-          value={form.job_title}
+          error={!!errors.title}
+          helperText={errors.title}
+          value={form.title}
           placeholder='e.g., Frontend Developer, Fullstack Developer, Backend Developer'
           onChange={(e) => {
-            setForm((prev) => ({ ...prev, job_title: e.target.value }));
-            setErrors((prev) => ({ ...prev, job_title: undefined }));
+            setForm((prev) => ({ ...prev, title: e.target.value }));
+            setErrors((prev) => ({ ...prev, title: undefined }));
           }}
           sx={{
             '& .MuiOutlinedInput-root': {

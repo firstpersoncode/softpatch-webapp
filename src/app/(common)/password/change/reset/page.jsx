@@ -18,7 +18,7 @@ import {
   VisibilityOffOutlined,
   VisibilityOutlined,
 } from '@mui/icons-material';
-import { useChangePassword } from '@/providers/ChangePasswordProvider';
+import { useGlobalProvider } from '@/providers/GlobalProvider';
 import { useChangePassword as useChangePasswordService } from '@/services/user';
 import { useRouter } from 'next/navigation';
 
@@ -31,7 +31,9 @@ export default function ResetPassword() {
   const [error, setError] = useState(null);
   const [successMessage, setSuccessMessage] = useState(null);
 
-  const { form: _form, redirectUrl, setMode } = useChangePassword();
+  const {
+    otpVerification: { form: _form, redirectUrl, setMode },
+  } = useGlobalProvider();
   const changePassword = useChangePasswordService();
 
   const router = useRouter();
@@ -88,7 +90,7 @@ export default function ResetPassword() {
     } catch (err) {
       const errorMessage =
         err.response?.data?.message || err.data?.message || err.message || err;
-    //   setError(errorMessage);
+      //   setError(errorMessage);
       console.error(errorMessage);
     } finally {
       setSubmitting(false);

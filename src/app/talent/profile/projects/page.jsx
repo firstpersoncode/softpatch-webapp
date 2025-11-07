@@ -20,11 +20,11 @@ import { Add, Delete, EditNote, FolderCopy } from '@mui/icons-material';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSnackbar } from 'notistack';
-import { useSession } from '@/providers/SessionProvider';
+import { useGlobalProvider } from '@/providers/GlobalProvider';
 import { useRouter } from 'next/navigation';
 import { useSaveProjects } from '@/services/talent/profile';
 import FormSection from '@/components/talent/profile/FormSection';
-import { useTalentCommon } from '@/providers/talent/TalentCommonProvider';
+import { useTalentProvider } from '@/providers/talent/TalentProvider';
 import ProjectDialog from '@/components/talent/profile/ProjectDialog';
 import Header from '@/components/talent/Header';
 import { LOCAL_STORAGE_KEY_PREFIX } from '@/utils/constants';
@@ -34,8 +34,12 @@ export default function Projects() {
   const [submitting, setSubmitting] = useState(false);
 
   const saveProjects = useSaveProjects();
-  const { createCheckSession } = useSession();
-  const { entity, entityQuery } = useTalentCommon();
+  const {
+    session: { createCheckSession },
+  } = useGlobalProvider();
+  const {
+    entity: { data: entity, query: entityQuery },
+  } = useTalentProvider();
   const router = useRouter();
 
   const projects = useMemo(() => entity?.projects || [], [entity?.projects]);

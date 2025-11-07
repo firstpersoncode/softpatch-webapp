@@ -18,11 +18,11 @@ import {
 import { Add, Delete, EditNote, HotelClass } from '@mui/icons-material';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSnackbar } from 'notistack';
-import { useSession } from '@/providers/SessionProvider';
+import { useGlobalProvider } from '@/providers/GlobalProvider';
 import { useRouter } from 'next/navigation';
 import { useSaveSkills } from '@/services/talent/profile';
 import FormSection from '@/components/talent/profile/FormSection';
-import { useTalentCommon } from '@/providers/talent/TalentCommonProvider';
+import { useTalentProvider } from '@/providers/talent/TalentProvider';
 import SkillDialog from '@/components/talent/profile/SkillDialog';
 import Header from '@/components/talent/Header';
 
@@ -31,8 +31,12 @@ export default function Skills() {
   const [submitting, setSubmitting] = useState(false);
 
   const saveSkills = useSaveSkills();
-  const { createCheckSession } = useSession();
-  const { entity, entityQuery } = useTalentCommon();
+  const {
+    session: { createCheckSession },
+  } = useGlobalProvider();
+  const {
+    entity: { data: entity, query: entityQuery },
+  } = useTalentProvider();
   const router = useRouter();
 
   const skills = useMemo(() => entity?.skills || [], [entity?.skills]);

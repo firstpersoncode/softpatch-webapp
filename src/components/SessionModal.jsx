@@ -198,7 +198,7 @@ export default function SessionModal({
             <Logo />
           </Box>
           {header ? (
-            <Alert severity='info' sx={{ mb: 3 }}>
+            <Alert severity={header.severity || 'info'} sx={{ mb: 3 }}>
               <AlertTitle>{header.title}</AlertTitle>
               <Typography>{header.content}</Typography>
             </Alert>
@@ -708,26 +708,44 @@ export default function SessionModal({
   ]);
 
   return (
-    <Dialog
-      scroll='body'
-      open={open}
-      onClose={closable ? onClose : undefined}
-      maxWidth='sm'
-      fullWidth
-    >
-      {closable && (
-        <IconButton
-          onClick={onClose}
+    <>
+      {!!open && (
+        <Box
           sx={{
-            position: 'absolute',
-            top: 8,
-            right: 8,
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            width: '100vw',
+            height: '100vh',
+            zIndex: 1300,
+            filter: 'blur(2px)',
+            backdropFilter: 'blur(2px)',
+            pointerEvents: 'none',
           }}
-        >
-          <Close />
-        </IconButton>
+        />
       )}
-      {dialogForm}
-    </Dialog>
+
+      <Dialog
+        scroll='body'
+        open={open}
+        onClose={closable ? onClose : undefined}
+        maxWidth='sm'
+        fullWidth
+      >
+        {closable && (
+          <IconButton
+            onClick={onClose}
+            sx={{
+              position: 'absolute',
+              top: 8,
+              right: 8,
+            }}
+          >
+            <Close />
+          </IconButton>
+        )}
+        {dialogForm}
+      </Dialog>
+    </>
   );
 }

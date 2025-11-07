@@ -1,20 +1,12 @@
 'use client';
 
 import { LOCAL_STORAGE_KEY_PREFIX } from '@/utils/constants';
-import { usePathname, useSearchParams } from 'next/navigation';
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
-const commonContext = {
-  currentUrl: null,
-  lastUrl: null,
-};
-
-const CommonContext = createContext(commonContext);
-
-export default function CommonProvider({ children }) {
+export function useUrlHistoryProvider(defaultContext) {
   const [isReady, setIsReady] = useState(false);
-  const [currentUrl, setCurrentUrl] = useState(commonContext.currentUrl);
-  const [lastUrl, setLastUrl] = useState(commonContext.lastUrl);
+  const [currentUrl, setCurrentUrl] = useState(defaultContext.currentUrl);
+  const [lastUrl, setLastUrl] = useState(defaultContext.lastUrl);
 
   useEffect(() => {
     if (!isReady) {
@@ -40,12 +32,14 @@ export default function CommonProvider({ children }) {
     if (typeof window === 'undefined') return '';
     return window.location.pathname;
   }, []);
+
   const queryString = useMemo(() => {
     if (typeof window === 'undefined') return '';
 
     const params = new URLSearchParams(window.location.search).toString();
     return params ? params : '';
   }, []);
+
   const fullPath = useMemo(() => {
     if (queryString) {
       return `${pathname}?${queryString}`;
@@ -68,11 +62,5 @@ export default function CommonProvider({ children }) {
     handleRouteChange(fullPath);
   }, [isReady, fullPath]);
 
-  return (
-    <CommonContext.Provider value={{ currentUrl, lastUrl }}>
-      {children}
-    </CommonContext.Provider>
-  );
+  return { currentUrl, lastUrl };
 }
-
-export const useCommon = () => useContext(CommonContext);

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import {
+  signOut,
   useGetUser,
   validateGoogleToken,
   validateLinkedInToken,
@@ -59,17 +60,28 @@ export function useSessionProvider(defaultContext, otherContexts) {
             configs?.role &&
             data.entity_role !== configs.role
           ) {
+            const onSignOut = async () => {
+              await signOut();
+              setUser(null);
+              const keys = ['session', data.entity_role, 'entity'];
+              for (const key of keys) {
+                queryClient.invalidateQueries({ queryKey: [key] });
+                queryClient.removeQueries({ queryKey: [key] });
+              }
+            };
+
+            onSignOut();
             setLoginModal(true);
             setModalMode('sign-in');
             setLoginModalHeader({
               severity: 'warning',
               title: 'Access Denied',
               content: `You must sign in as a ${configs.role} to access this section.`,
-            })
+            });
           }
         }
       }, 500),
-    [data, isReady, tokenHashChecked, userQuery.status]
+    [data, isReady, tokenHashChecked, userQuery.status, queryClient]
   );
 
   const handleCloseModal = () => {
@@ -133,12 +145,17 @@ export function useSessionProvider(defaultContext, otherContexts) {
 
   useEffect(() => {
     if (!user?.entity_role) return;
+    if (!oauthCallbackParams) return;
+
     const otoken = oauthCallbackParams?.token;
     const isNewUser = oauthCallbackParams?.isNewUser || false;
 
     if (!!otoken && isNewUser && user.entity_role === 'talent') {
       router.push('/talent/profile/get-started');
     }
+
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setOauthCallbackParams(null);
   }, [oauthCallbackParams, user?.entity_role, router]);
 
   useEffect(() => {

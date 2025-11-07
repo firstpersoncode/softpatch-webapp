@@ -25,7 +25,7 @@ export default function ProfileCompleteness() {
   const profile = useMemo(() => entity?.profile || null, [entity]);
 
   const completeness = useMemo(() => {
-    if (entityQuery.isFetching) return 0;
+    if (entityQuery.status === 'pending') return 0;
 
     let score = 0;
     if (profile) {
@@ -41,10 +41,10 @@ export default function ProfileCompleteness() {
     if (skills.length > 0) score += 15;
 
     return Math.min(score, 100);
-  }, [entityQuery.isFetching, profile, experiences, projects, skills]);
+  }, [entityQuery.status, profile, experiences, projects, skills]);
 
   const recommendation = useMemo(() => {
-    if (entityQuery.isFetching) return { message: '', action: null };
+    if (entityQuery.status === 'pending') return { message: '', action: null };
 
     if (!profile?.name)
       return {
@@ -106,7 +106,7 @@ export default function ProfileCompleteness() {
       };
 
     return { message: '', action: null };
-  }, [profile, entityQuery.isFetching, experiences, projects, skills]);
+  }, [profile, entityQuery.status, experiences, projects, skills]);
 
   return (
     <Paper
@@ -181,7 +181,9 @@ export default function ProfileCompleteness() {
 
         <Box sx={{ flexGrow: 1 }}>
           <LinearProgress
-            variant={entityQuery.status === 'pending' ? 'indeterminate' : 'determinate'}
+            variant={
+              entityQuery.status === 'pending' ? 'indeterminate' : 'determinate'
+            }
             value={entityQuery.status === 'pending' ? undefined : completeness}
             sx={{
               height: 6,

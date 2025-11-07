@@ -696,7 +696,7 @@ export default function Openings() {
               </Typography>
             </Stack>
 
-            {userQuery.isFetching ? (
+            {userQuery.status === 'pending' ? (
               <CircularProgress size={24} />
             ) : user ? (
               <Link href={`/${user.entity_role}`}>
@@ -1054,7 +1054,7 @@ export default function Openings() {
                         </Typography>
 
                         <Button
-                          component="span"
+                          component='span'
                           variant='outlined'
                           size='large'
                           sx={{

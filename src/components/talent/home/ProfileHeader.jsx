@@ -12,7 +12,7 @@ export default function ProfileHeader() {
 
   return (
     <Box sx={{ my: 3 }}>
-      {!entity || entityQuery.isFetching ? (
+      {!entity || entityQuery.status === 'pending' ? (
         <Skeleton variant='text' height={50} width='300px' />
       ) : (
         <Typography

@@ -268,7 +268,7 @@ export default function Projects() {
             </Button>
           }
         >
-          {!entity || entityQuery.isFetching ? (
+          {!entity || entityQuery.status === 'pending' ? (
             <>
               <Skeleton variant='rectangular' sx={{ height: 100, mb: 1 }} />
               <Skeleton variant='rectangular' sx={{ height: 100 }} />
@@ -532,7 +532,7 @@ export default function Projects() {
             Back
           </Button>
           <Button
-            disabled={submitting || !entity || entityQuery.isFetching}
+            disabled={submitting || !entity || entityQuery.status === 'pending'}
             onClick={onSubmit}
             sx={{ px: 3, py: 1 }}
             variant='contained'

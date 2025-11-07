@@ -16,9 +16,11 @@ export default forwardRef(function FrameworkSelect(
   const [open, setOpen] = useState(false);
   const {
     data: frameworks = [],
-    isFetching: loading,
+    status,
     error: _error,
   } = useGetFrameworks({ enabled: open });
+
+  const loading = status === 'loading' || status === 'idle';
 
   return (
     <Autocomplete

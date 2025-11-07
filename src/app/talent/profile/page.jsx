@@ -125,9 +125,7 @@ export default function Profile() {
         dob: form.dob ? new Date(form.dob) : null,
         country: form.country.trim(),
         title:
-          form.title && form.title.trim() !== ''
-            ? form.title.trim()
-            : null,
+          form.title && form.title.trim() !== '' ? form.title.trim() : null,
         nationality: form.nationality.trim(),
         about:
           form.about && form.about.trim() !== '' ? form.about.trim() : null,
@@ -238,7 +236,7 @@ export default function Profile() {
           <Grid container spacing={3}>
             <Grid size={{ xs: 12, md: 6 }}>
               <LabeledInput label='Name' required>
-                {!entity || entityQuery.isFetching ? (
+                {!entity || entityQuery.status === 'pending' ? (
                   <Skeleton variant='rectangular' sx={{ height: 40 }} />
                 ) : (
                   <TextField
@@ -261,7 +259,7 @@ export default function Profile() {
 
             <Grid size={{ xs: 12, md: 6 }}>
               <LabeledInput label='Date of Birth' required>
-                {!entity || entityQuery.isFetching ? (
+                {!entity || entityQuery.status === 'pending' ? (
                   <Skeleton variant='rectangular' sx={{ height: 40 }} />
                 ) : (
                   <DatePicker
@@ -296,7 +294,7 @@ export default function Profile() {
                 tooltip='Where you currently live, despite your nationality'
                 required
               >
-                {!entity || entityQuery.isFetching ? (
+                {!entity || entityQuery.status === 'pending' ? (
                   <Skeleton variant='rectangular' sx={{ height: 40 }} />
                 ) : (
                   <CountrySelect
@@ -323,7 +321,7 @@ export default function Profile() {
 
             <Grid size={{ xs: 12, md: 6 }}>
               <LabeledInput label='Nationality' required>
-                {!entity || entityQuery.isFetching ? (
+                {!entity || entityQuery.status === 'pending' ? (
                   <Skeleton variant='rectangular' sx={{ height: 40 }} />
                 ) : (
                   <CountrySelect
@@ -353,7 +351,7 @@ export default function Profile() {
 
             <Grid size={{ xs: 12, md: 6 }}>
               <LabeledInput label='Job Title'>
-                {!entity || entityQuery.isFetching ? (
+                {!entity || entityQuery.status === 'pending' ? (
                   <Skeleton variant='rectangular' sx={{ height: 40 }} />
                 ) : (
                   <TextField
@@ -382,7 +380,7 @@ export default function Profile() {
                 label='About Me'
                 tooltip='Tell us about yourself, your background, and your professional interests (150 words max)'
               >
-                {!entity || entityQuery.isFetching ? (
+                {!entity || entityQuery.status === 'pending' ? (
                   <Skeleton variant='rectangular' sx={{ height: 120 }} />
                 ) : (
                   <TextField
@@ -414,7 +412,7 @@ export default function Profile() {
                 tooltip='Upload your resume (PDF format only, max size 5MB)'
                 required
               >
-                {!entity || entityQuery.isFetching ? (
+                {!entity || entityQuery.status === 'pending' ? (
                   <Skeleton variant='rectangular' sx={{ height: 120 }} />
                 ) : (
                   <Box
@@ -543,7 +541,7 @@ export default function Profile() {
             Back
           </Button>
           <Button
-            disabled={submitting || !entity || entityQuery.isFetching}
+            disabled={submitting || !entity || entityQuery.status === 'pending'}
             onClick={onSubmit}
             sx={{ px: 3, py: 1 }}
             variant='contained'

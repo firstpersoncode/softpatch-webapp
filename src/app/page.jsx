@@ -2,50 +2,8 @@
 
 import {
   Box,
-  Container,
-  Typography,
-  Button,
-  Grid,
-  Card,
-  CardContent,
-  Avatar,
-  Chip,
-  Rating,
-  IconButton,
-  useTheme,
-  useMediaQuery,
-  Stack,
 } from '@mui/material';
-import {
-  WorkOutline,
-  BusinessOutlined,
-  StarRate,
-  Security,
-  TrendingUp,
-  Groups,
-  Business,
-  CheckCircle,
-  Speed,
-  Assessment,
-  VerifiedUser,
-  AutoAwesome,
-  Timeline,
-  AccountTree,
-  Schedule,
-  SmartToy,
-  Code,
-  BugReport,
-  Psychology,
-  Engineering,
-  Business as BusinessIcon,
-  MailOutline,
-  Twitter,
-  Instagram,
-  Facebook,
-} from '@mui/icons-material';
-import { useState, useEffect } from 'react';
-import Logo from '@/components/Logo';
-import Link from 'next/link';
+import { useEffect } from 'react';
 import HeroSection from '@/components/home/HeroSection';
 import RatingSection from '@/components/home/RatingSection';
 import AntiCheatingSection from '@/components/home/AntiCheatingSection';
@@ -59,10 +17,25 @@ import AssessmentSection from '@/components/home/AssessmentSection';
 import ReviewsSection from '@/components/home/ReviewsSection';
 import WhyChooseUsSection from '@/components/home/WhyChooseUsSection';
 import Footer from '@/components/home/Footer';
+import { useGlobalProvider } from '@/providers/GlobalProvider';
 
 export default function Home() {
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+  const {
+    session: { createCheckSession },
+  } = useGlobalProvider();
+
+  useEffect(() => {
+    const checkSession = createCheckSession({
+      isPublic: true,
+      closable: true,
+    });
+
+    checkSession();
+
+    return () => {
+      checkSession.cancel();
+    };
+  }, [createCheckSession]);
 
   return (
     <Box sx={{ minHeight: '100vh', bgcolor: '#f8fafc' }}>

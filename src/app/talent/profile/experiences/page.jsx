@@ -239,286 +239,277 @@ export default function Experiences() {
   }, [saveExperiences.error, submitting, enqueueSnackbar]);
 
   return (
-    <Box
-      sx={{
-        minHeight: '100vh',
-        bgcolor: 'background.default',
-        pb: 4,
-      }}
-    >
-      <Container maxWidth='md'>
-        <Header
-          onBack={handleBack}
-          // actions={<ProfileMenu disabled={submitting} />}
-        />
-        <Typography
-          variant='h5'
-          fontWeight='600'
-          sx={{
-            fontSize: '1.25rem',
-            textAlign: 'center',
-            my: 4,
-            width: '100%',
-          }}
-        >
-          {experiences?.length > 0
-            ? 'Update Your Experiences'
-            : 'Create Your Experiences'}
-        </Typography>
+    <Container maxWidth='md' sx={{ pb: 4 }}>
+      <Header
+        onBack={handleBack}
+        // actions={<ProfileMenu disabled={submitting} />}
+      />
+      <Typography
+        variant='h5'
+        fontWeight='600'
+        sx={{
+          fontSize: '1.25rem',
+          textAlign: 'center',
+          my: 4,
+          width: '100%',
+        }}
+      >
+        {experiences?.length > 0
+          ? 'Update Your Experiences'
+          : 'Create Your Experiences'}
+      </Typography>
 
-        <FormSection
-          id='experiences'
-          title='Experiences'
-          icon={<BadgeOutlined color='primary' fontSize='medium' />}
-          action={
-            <Button
-              size='small'
-              startIcon={<Add />}
-              color='primary'
-              onClick={() => {
-                setIsEdit(false);
-                setIndexToBeEdited(form.experiences.length + 1);
-              }}
-            >
-              Add
-            </Button>
-          }
-        >
-          {!entity || entityQuery.status === 'pending' ? (
-            <>
-              <Skeleton variant='rectangular' sx={{ height: 100, mb: 1 }} />
-              <Skeleton variant='rectangular' sx={{ height: 100 }} />
-            </>
-          ) : form.experiences.length === 0 ? (
-            <Paper
-              elevation={0}
+      <FormSection
+        id='experiences'
+        title='Experiences'
+        icon={<BadgeOutlined color='primary' fontSize='medium' />}
+        action={
+          <Button
+            size='small'
+            startIcon={<Add />}
+            color='primary'
+            onClick={() => {
+              setIsEdit(false);
+              setIndexToBeEdited(form.experiences.length + 1);
+            }}
+          >
+            Add
+          </Button>
+        }
+      >
+        {!entity || entityQuery.status === 'pending' ? (
+          <>
+            <Skeleton variant='rectangular' sx={{ height: 100, mb: 1 }} />
+            <Skeleton variant='rectangular' sx={{ height: 100 }} />
+          </>
+        ) : form.experiences.length === 0 ? (
+          <Paper
+            elevation={0}
+            sx={{
+              p: 4,
+              textAlign: 'center',
+              bgcolor: 'background.paper',
+              border: '2px dashed',
+              borderColor: 'divider',
+              borderRadius: 2,
+            }}
+          >
+            <Typography variant='body1' color='text.secondary' sx={{ mb: 1 }}>
+              No work experience yet
+            </Typography>
+            <Typography variant='body2' color='text.secondary'>
+              Click &quot;Add&quot; to start building your professional timeline
+            </Typography>
+          </Paper>
+        ) : (
+          <Box sx={{ mt: 2 }}>
+            <Timeline
+              position={isMobile ? undefined : 'alternate'}
               sx={{
-                p: 4,
-                textAlign: 'center',
-                bgcolor: 'background.paper',
-                border: '2px dashed',
-                borderColor: 'divider',
-                borderRadius: 2,
+                padding: 0,
+                [`& .${timelineItemClasses.root}:before`]: {
+                  flex: 0,
+                  padding: 0,
+                },
               }}
             >
-              <Typography variant='body1' color='text.secondary' sx={{ mb: 1 }}>
-                No work experience yet
-              </Typography>
-              <Typography variant='body2' color='text.secondary'>
-                Click &quot;Add&quot; to start building your professional
-                timeline
-              </Typography>
-            </Paper>
-          ) : (
-            <Box sx={{ mt: 2 }}>
-              <Timeline
-                position={isMobile ? undefined : 'alternate'}
-                sx={{
-                  padding: 0,
-                  [`& .${timelineItemClasses.root}:before`]: {
-                    flex: 0,
-                    padding: 0,
-                  },
-                }}
-              >
-                {form.experiences
-                  .sort((a, b) => Number(b.start_year) - Number(a.start_year))
-                  .map((experience, index) => {
-                    const isEven = (index + 1) % 2 === 0;
-                    return (
-                      <TimelineItem key={index}>
-                        {!isMobile && (
-                          <TimelineOppositeContent>
-                            <ExperienceCard
-                              isEven={isEven}
-                              experience={experience}
-                              onEdit={() => {
-                                setIsEdit(true);
-                                setIndexToBeEdited(index);
-                              }}
-                              onDelete={() => {
-                                setIndexToBeDeleted(index);
-                              }}
-                            />
-                          </TimelineOppositeContent>
-                        )}
-                        <TimelineSeparator>
-                          <TimelineDot
-                            color={
-                              experience.is_current ? 'primary' : 'secondary'
-                            }
-                            variant={
-                              experience.is_current ? 'filled' : 'outlined'
-                            }
-                            sx={{
-                              width: 16,
-                              height: 16,
-                              border: experience.is_current
-                                ? 'none'
-                                : '2px solid',
-                              borderColor: 'primary.main',
+              {form.experiences
+                .sort((a, b) => Number(b.start_year) - Number(a.start_year))
+                .map((experience, index) => {
+                  const isEven = (index + 1) % 2 === 0;
+                  return (
+                    <TimelineItem key={index}>
+                      {!isMobile && (
+                        <TimelineOppositeContent>
+                          <ExperienceCard
+                            isEven={isEven}
+                            experience={experience}
+                            onEdit={() => {
+                              setIsEdit(true);
+                              setIndexToBeEdited(index);
+                            }}
+                            onDelete={() => {
+                              setIndexToBeDeleted(index);
                             }}
                           />
-                          {index < form.experiences.length - 1 && (
-                            <TimelineConnector
-                              sx={{
-                                bgcolor: 'divider',
-                                width: 2,
-                                minHeight: 60,
-                              }}
-                            />
-                          )}
-                        </TimelineSeparator>
-                        <TimelineContent>
-                          {isMobile ? (
-                            <ExperienceCard
-                              isEven={isEven}
-                              experience={experience}
-                              onEdit={() => {
-                                setIsEdit(true);
-                                setIndexToBeEdited(index);
-                              }}
-                              onDelete={() => {
-                                setIndexToBeDeleted(index);
-                              }}
-                            />
-                          ) : (
-                            <ExperienceYearBadge
-                              isEven={isEven}
-                              experience={experience}
-                            />
-                          )}
-                        </TimelineContent>
-                      </TimelineItem>
-                    );
-                  })}
-              </Timeline>
-            </Box>
-          )}
-
-          {errors.experiences && (
-            <Typography
-              variant='body2'
-              color='error'
-              sx={{ mt: 1, textAlign: 'center' }}
-            >
-              {errors.experiences}
-            </Typography>
-          )}
-        </FormSection>
-
-        <ExperienceDialog
-          open={indexToBeEdited !== null}
-          onClose={() => setIndexToBeEdited(null)}
-          onSubmit={(formDialog) => {
-            setForm((prev) => {
-              const updatedExperiences = [...prev.experiences];
-              if (isEdit) {
-                updatedExperiences[indexToBeEdited] = {
-                  ...updatedExperiences[indexToBeEdited],
-                  ...formDialog,
-                };
-              } else {
-                updatedExperiences.push(formDialog);
-              }
-
-              const currForm = {
-                ...prev,
-                experiences: updatedExperiences.sort(
-                  (a, b) => Number(b.start_year) - Number(a.start_year)
-                ),
-              };
-
-              setIndexToBeEdited(null);
-              localStorage.setItem(
-                `${LOCAL_STORAGE_KEY_PREFIX}_form_exp`,
-                JSON.stringify(currForm)
-              );
-              return currForm;
-            });
-          }}
-          experience={form.experiences[indexToBeEdited]}
-          isEdit={isEdit}
-        />
-
-        <Dialog
-          open={indexToBeDeleted !== null}
-          onClose={() => {
-            setIndexToBeDeleted(null);
-          }}
-          maxWidth='xs'
-          fullWidth
-          PaperProps={{
-            elevation: 2,
-            sx: { borderRadius: 2 },
-          }}
-        >
-          <DialogContent sx={{ pt: 3 }}>
-            <Typography variant='h6' align='center' gutterBottom>
-              Are you sure you want to remove this experience?
-            </Typography>
-          </DialogContent>
-          <DialogActions sx={{ px: 3, pb: 3 }}>
-            <Button
-              variant='contained'
-              color='error'
-              onClick={() => {
-                setForm((prev) => {
-                  const updatedExperiences = [...prev.experiences];
-                  updatedExperiences.splice(indexToBeDeleted, 1);
-                  const currForm = {
-                    ...prev,
-                    experiences: updatedExperiences.sort(
-                      (a, b) => Number(b.start_year) - Number(a.start_year)
-                    ),
-                  };
-                  setIndexToBeDeleted(null);
-                  localStorage.setItem(
-                    `${LOCAL_STORAGE_KEY_PREFIX}_form_exp`,
-                    JSON.stringify(currForm)
+                        </TimelineOppositeContent>
+                      )}
+                      <TimelineSeparator>
+                        <TimelineDot
+                          color={
+                            experience.is_current ? 'primary' : 'secondary'
+                          }
+                          variant={
+                            experience.is_current ? 'filled' : 'outlined'
+                          }
+                          sx={{
+                            width: 16,
+                            height: 16,
+                            border: experience.is_current
+                              ? 'none'
+                              : '2px solid',
+                            borderColor: 'primary.main',
+                          }}
+                        />
+                        {index < form.experiences.length - 1 && (
+                          <TimelineConnector
+                            sx={{
+                              bgcolor: 'divider',
+                              width: 2,
+                              minHeight: 60,
+                            }}
+                          />
+                        )}
+                      </TimelineSeparator>
+                      <TimelineContent>
+                        {isMobile ? (
+                          <ExperienceCard
+                            isEven={isEven}
+                            experience={experience}
+                            onEdit={() => {
+                              setIsEdit(true);
+                              setIndexToBeEdited(index);
+                            }}
+                            onDelete={() => {
+                              setIndexToBeDeleted(index);
+                            }}
+                          />
+                        ) : (
+                          <ExperienceYearBadge
+                            isEven={isEven}
+                            experience={experience}
+                          />
+                        )}
+                      </TimelineContent>
+                    </TimelineItem>
                   );
-                  return currForm;
-                });
-              }}
-            >
-              Remove
-            </Button>
-            <Button
-              variant='outlined'
-              onClick={() => {
-                setIndexToBeDeleted(null);
-              }}
-            >
-              Cancel
-            </Button>
-          </DialogActions>
-        </Dialog>
+                })}
+            </Timeline>
+          </Box>
+        )}
 
-        {/* Action Buttons */}
-        <Stack
-          direction='row'
-          justifyContent='flex-end'
-          spacing={2}
-          sx={{ mt: 4 }}
-        >
-          <Button
-            disabled={submitting}
-            onClick={handleBack}
-            sx={{ px: 3, py: 1 }}
-            variant='outlined'
+        {errors.experiences && (
+          <Typography
+            variant='body2'
+            color='error'
+            sx={{ mt: 1, textAlign: 'center' }}
           >
-            Back
-          </Button>
+            {errors.experiences}
+          </Typography>
+        )}
+      </FormSection>
+
+      <ExperienceDialog
+        open={indexToBeEdited !== null}
+        onClose={() => setIndexToBeEdited(null)}
+        onSubmit={(formDialog) => {
+          setForm((prev) => {
+            const updatedExperiences = [...prev.experiences];
+            if (isEdit) {
+              updatedExperiences[indexToBeEdited] = {
+                ...updatedExperiences[indexToBeEdited],
+                ...formDialog,
+              };
+            } else {
+              updatedExperiences.push(formDialog);
+            }
+
+            const currForm = {
+              ...prev,
+              experiences: updatedExperiences.sort(
+                (a, b) => Number(b.start_year) - Number(a.start_year)
+              ),
+            };
+
+            setIndexToBeEdited(null);
+            localStorage.setItem(
+              `${LOCAL_STORAGE_KEY_PREFIX}_form_exp`,
+              JSON.stringify(currForm)
+            );
+            return currForm;
+          });
+        }}
+        experience={form.experiences[indexToBeEdited]}
+        isEdit={isEdit}
+      />
+
+      <Dialog
+        open={indexToBeDeleted !== null}
+        onClose={() => {
+          setIndexToBeDeleted(null);
+        }}
+        maxWidth='xs'
+        fullWidth
+        PaperProps={{
+          elevation: 2,
+          sx: { borderRadius: 2 },
+        }}
+      >
+        <DialogContent sx={{ pt: 3 }}>
+          <Typography variant='h6' align='center' gutterBottom>
+            Are you sure you want to remove this experience?
+          </Typography>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 3 }}>
           <Button
-            disabled={submitting || !entity || entityQuery.status === 'pending'}
-            onClick={onSubmit}
-            sx={{ px: 3, py: 1 }}
             variant='contained'
+            color='error'
+            onClick={() => {
+              setForm((prev) => {
+                const updatedExperiences = [...prev.experiences];
+                updatedExperiences.splice(indexToBeDeleted, 1);
+                const currForm = {
+                  ...prev,
+                  experiences: updatedExperiences.sort(
+                    (a, b) => Number(b.start_year) - Number(a.start_year)
+                  ),
+                };
+                setIndexToBeDeleted(null);
+                localStorage.setItem(
+                  `${LOCAL_STORAGE_KEY_PREFIX}_form_exp`,
+                  JSON.stringify(currForm)
+                );
+                return currForm;
+              });
+            }}
           >
-            Save
+            Remove
           </Button>
-        </Stack>
-      </Container>
-    </Box>
+          <Button
+            variant='outlined'
+            onClick={() => {
+              setIndexToBeDeleted(null);
+            }}
+          >
+            Cancel
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Action Buttons */}
+      <Stack
+        direction='row'
+        justifyContent='flex-end'
+        spacing={2}
+        sx={{ mt: 4 }}
+      >
+        <Button
+          disabled={submitting}
+          onClick={handleBack}
+          sx={{ px: 3, py: 1 }}
+          variant='outlined'
+        >
+          Back
+        </Button>
+        <Button
+          disabled={submitting || !entity || entityQuery.status === 'pending'}
+          onClick={onSubmit}
+          sx={{ px: 3, py: 1 }}
+          variant='contained'
+        >
+          Save
+        </Button>
+      </Stack>
+    </Container>
   );
 }

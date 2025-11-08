@@ -32,7 +32,7 @@ export default function TalentHome() {
   }, [createCheckSession]);
 
   return (
-    <Container maxWidth='md'>
+    <Container maxWidth='md' sx={{ pb: 4 }}>
       <Header logoHref='/openings' actions={<HomeMenu />} />
       <ProfileHeader />
       <ProfileCompleteness />

@@ -229,172 +229,157 @@ export default function Projects() {
   }, [saveProjects.error, submitting, enqueueSnackbar]);
 
   return (
-    <Box sx={{ maxHeight: '100vh', overflowY: 'auto', pb: 4 }}>
-      <Container maxWidth='md'>
-        <Header
-          onBack={handleBack}
-          // actions={<ProfileMenu disabled={submitting} />}
-        />
-        <Typography
-          variant='h5'
-          fontWeight='600'
-          sx={{
-            fontSize: '1.25rem',
-            textAlign: 'center',
-            my: 4,
-            width: '100%',
-          }}
-        >
-          {projects?.length > 0
-            ? 'Update Your Portfolio'
-            : 'Create Your Portfolio'}
-        </Typography>
-        {/* Personal Information Section */}
-        <FormSection
-          id='projects'
-          title='Projects / Portfolio'
-          icon={<FolderCopy color='primary' fontSize='small' />}
-          action={
-            <Button
-              size='small'
-              startIcon={<Add />}
-              color='primary'
-              onClick={() => {
-                setIsEdit(false);
-                setIndexToBeEdited(form.projects.length + 1);
-              }}
-            >
-              Add
-            </Button>
-          }
-        >
-          {!entity || entityQuery.status === 'pending' ? (
-            <>
-              <Skeleton variant='rectangular' sx={{ height: 100, mb: 1 }} />
-              <Skeleton variant='rectangular' sx={{ height: 100 }} />
-            </>
-          ) : form.projects.length === 0 ? (
-            <Typography
-              variant='body2'
-              color='text.secondary'
-              sx={{ textAlign: 'center', py: 2 }}
-            >
-              No portfolio yet. Click &quot;Add&quot; to add your portfolio
-              item.
-            </Typography>
-          ) : (
-            <List sx={{ px: 0 }}>
-              {form.projects.map((project, index) => (
-                <ListItem
-                  key={index}
-                  sx={{
-                    px: 2,
-                    py: 1,
-                    border: '1px dashed',
-                    borderColor: 'divider',
-                    borderRadius: 1,
-                    mb: 1,
-                    // bgcolor: 'background.subtle',
-                    // '&:hover': {
-                    //   bgcolor: 'action.hover',
-                    // },
-                  }}
-                  secondaryAction={
-                    <Stack direction='row'>
-                      <IconButton
-                        edge='end'
-                        size='small'
-                        color='warning'
-                        onClick={() => {
-                          setIsEdit(true);
-                          setIndexToBeEdited(index);
-                        }}
-                      >
-                        <EditNote fontSize='small' />
-                      </IconButton>
-                      <IconButton
-                        edge='end'
-                        size='small'
-                        color='error'
-                        onClick={() => {
-                          setIndexToBeDeleted(index);
-                        }}
-                      >
-                        <Delete fontSize='small' />
-                      </IconButton>
-                    </Stack>
+    <Container maxWidth='md' sx={{ pb: 4 }}>
+      <Header
+        onBack={handleBack}
+        // actions={<ProfileMenu disabled={submitting} />}
+      />
+      <Typography
+        variant='h5'
+        fontWeight='600'
+        sx={{
+          fontSize: '1.25rem',
+          textAlign: 'center',
+          my: 4,
+          width: '100%',
+        }}
+      >
+        {projects?.length > 0
+          ? 'Update Your Portfolio'
+          : 'Create Your Portfolio'}
+      </Typography>
+      {/* Personal Information Section */}
+      <FormSection
+        id='projects'
+        title='Projects / Portfolio'
+        icon={<FolderCopy color='primary' fontSize='small' />}
+        action={
+          <Button
+            size='small'
+            startIcon={<Add />}
+            color='primary'
+            onClick={() => {
+              setIsEdit(false);
+              setIndexToBeEdited(form.projects.length + 1);
+            }}
+          >
+            Add
+          </Button>
+        }
+      >
+        {!entity || entityQuery.status === 'pending' ? (
+          <>
+            <Skeleton variant='rectangular' sx={{ height: 100, mb: 1 }} />
+            <Skeleton variant='rectangular' sx={{ height: 100 }} />
+          </>
+        ) : form.projects.length === 0 ? (
+          <Typography
+            variant='body2'
+            color='text.secondary'
+            sx={{ textAlign: 'center', py: 2 }}
+          >
+            No portfolio yet. Click &quot;Add&quot; to add your portfolio item.
+          </Typography>
+        ) : (
+          <List sx={{ px: 0 }}>
+            {form.projects.map((project, index) => (
+              <ListItem
+                key={index}
+                sx={{
+                  px: 2,
+                  py: 1,
+                  border: '1px dashed',
+                  borderColor: 'divider',
+                  borderRadius: 1,
+                  mb: 1,
+                  // bgcolor: 'background.subtle',
+                  // '&:hover': {
+                  //   bgcolor: 'action.hover',
+                  // },
+                }}
+                secondaryAction={
+                  <Stack direction='row'>
+                    <IconButton
+                      edge='end'
+                      size='small'
+                      color='warning'
+                      onClick={() => {
+                        setIsEdit(true);
+                        setIndexToBeEdited(index);
+                      }}
+                    >
+                      <EditNote fontSize='small' />
+                    </IconButton>
+                    <IconButton
+                      edge='end'
+                      size='small'
+                      color='error'
+                      onClick={() => {
+                        setIndexToBeDeleted(index);
+                      }}
+                    >
+                      <Delete fontSize='small' />
+                    </IconButton>
+                  </Stack>
+                }
+              >
+                <ListItemText
+                  primary={
+                    <Typography variant='subtitle2'>{project.name}</Typography>
                   }
-                >
-                  <ListItemText
-                    primary={
-                      <Typography variant='subtitle2'>
-                        {project.name}
-                      </Typography>
-                    }
-                    secondary={
-                      <Stack
-                        direction='column'
-                        alignItems='flex-start'
-                        spacing={1}
-                      >
-                        {project.link && (
-                          <Link href={project.link} target='_blank'>
-                            <Typography
-                              variant='caption'
-                              color='primary'
-                              sx={{
-                                textDecoration: 'underline',
-                                cursor: 'pointer',
-                                display: 'inline',
-                              }}
-                            >
-                              {project.link}
-                            </Typography>
-                          </Link>
-                        )}
-                        <Typography variant='caption' color='text.secondary'>
-                          {project.start_year} -{' '}
-                          {project.is_current ? 'Present' : project.end_year}
-                        </Typography>
-                        {project.description && (
+                  secondary={
+                    <Stack
+                      direction='column'
+                      alignItems='flex-start'
+                      spacing={1}
+                    >
+                      {project.link && (
+                        <Link href={project.link} target='_blank'>
                           <Typography
                             variant='caption'
-                            color='text.secondary'
+                            color='primary'
                             sx={{
-                              whiteSpace: 'pre-line',
+                              textDecoration: 'underline',
+                              cursor: 'pointer',
+                              display: 'inline',
                             }}
                           >
-                            {project.description.slice(0, 50)}
-                            {project.description.slice(0, 50).length > 0
-                              ? '...'
-                              : ''}
+                            {project.link}
                           </Typography>
-                        )}
-                        {project.frameworks?.length > 0 && (
-                          <Box sx={{ mt: 0.5 }}>
-                            <Stack
-                              direction='row'
-                              spacing={0.5}
-                              flexWrap='wrap'
-                              useFlexGap
-                            >
-                              {project.frameworks
-                                .slice(0, 3)
-                                .map((framework, idx) => (
-                                  <Chip
-                                    key={idx}
-                                    label={framework.name}
-                                    size='small'
-                                    variant='outlined'
-                                    sx={{
-                                      height: 20,
-                                      '& .MuiChip-label': { px: 1 },
-                                    }}
-                                  />
-                                ))}
-                              {project.frameworks.length > 3 && (
+                        </Link>
+                      )}
+                      <Typography variant='caption' color='text.secondary'>
+                        {project.start_year} -{' '}
+                        {project.is_current ? 'Present' : project.end_year}
+                      </Typography>
+                      {project.description && (
+                        <Typography
+                          variant='caption'
+                          color='text.secondary'
+                          sx={{
+                            whiteSpace: 'pre-line',
+                          }}
+                        >
+                          {project.description.slice(0, 50)}
+                          {project.description.slice(0, 50).length > 0
+                            ? '...'
+                            : ''}
+                        </Typography>
+                      )}
+                      {project.frameworks?.length > 0 && (
+                        <Box sx={{ mt: 0.5 }}>
+                          <Stack
+                            direction='row'
+                            spacing={0.5}
+                            flexWrap='wrap'
+                            useFlexGap
+                          >
+                            {project.frameworks
+                              .slice(0, 3)
+                              .map((framework, idx) => (
                                 <Chip
-                                  label={`+${project.frameworks.length - 3}`}
+                                  key={idx}
+                                  label={framework.name}
                                   size='small'
                                   variant='outlined'
                                   sx={{
@@ -402,145 +387,155 @@ export default function Projects() {
                                     '& .MuiChip-label': { px: 1 },
                                   }}
                                 />
-                              )}
-                            </Stack>
-                          </Box>
-                        )}
-                      </Stack>
-                    }
-                  />
-                </ListItem>
-              ))}
-            </List>
-          )}
+                              ))}
+                            {project.frameworks.length > 3 && (
+                              <Chip
+                                label={`+${project.frameworks.length - 3}`}
+                                size='small'
+                                variant='outlined'
+                                sx={{
+                                  height: 20,
+                                  '& .MuiChip-label': { px: 1 },
+                                }}
+                              />
+                            )}
+                          </Stack>
+                        </Box>
+                      )}
+                    </Stack>
+                  }
+                />
+              </ListItem>
+            ))}
+          </List>
+        )}
 
-          {errors.projects && (
-            <Typography
-              variant='body2'
-              color='error'
-              sx={{ mt: 1, textAlign: 'center' }}
-            >
-              {errors.projects}
-            </Typography>
-          )}
-        </FormSection>
+        {errors.projects && (
+          <Typography
+            variant='body2'
+            color='error'
+            sx={{ mt: 1, textAlign: 'center' }}
+          >
+            {errors.projects}
+          </Typography>
+        )}
+      </FormSection>
 
-        <ProjectDialog
-          open={indexToBeEdited !== null}
-          onClose={() => setIndexToBeEdited(null)}
-          onSubmit={(formDialog) => {
-            setForm((prev) => {
-              const updatedProjects = [...prev.projects];
-              if (isEdit) {
-                updatedProjects[indexToBeEdited] = {
-                  ...updatedProjects[indexToBeEdited],
-                  ...formDialog,
-                };
-              } else {
-                updatedProjects.push(formDialog);
-              }
-
-              const currForm = {
-                ...prev,
-                projects: updatedProjects.sort(
-                  (a, b) => Number(b.start_year) - Number(a.start_year)
-                ),
+      <ProjectDialog
+        open={indexToBeEdited !== null}
+        onClose={() => setIndexToBeEdited(null)}
+        onSubmit={(formDialog) => {
+          setForm((prev) => {
+            const updatedProjects = [...prev.projects];
+            if (isEdit) {
+              updatedProjects[indexToBeEdited] = {
+                ...updatedProjects[indexToBeEdited],
+                ...formDialog,
               };
+            } else {
+              updatedProjects.push(formDialog);
+            }
 
-              setIndexToBeEdited(null);
-              localStorage.setItem(
-                `${LOCAL_STORAGE_KEY_PREFIX}_form_proj`,
-                JSON.stringify(currForm)
-              );
+            const currForm = {
+              ...prev,
+              projects: updatedProjects.sort(
+                (a, b) => Number(b.start_year) - Number(a.start_year)
+              ),
+            };
 
-              return currForm;
-            });
-          }}
-          project={form.projects[indexToBeEdited]}
-          isEdit={isEdit}
-        />
+            setIndexToBeEdited(null);
+            localStorage.setItem(
+              `${LOCAL_STORAGE_KEY_PREFIX}_form_proj`,
+              JSON.stringify(currForm)
+            );
 
-        <Dialog
-          open={indexToBeDeleted !== null}
-          onClose={() => {
-            setIndexToBeDeleted(null);
-          }}
-          maxWidth='xs'
-          fullWidth
-          PaperProps={{
-            elevation: 2,
-            sx: { borderRadius: 2 },
-          }}
-        >
-          <DialogContent sx={{ pt: 3 }}>
-            <Typography variant='h6' align='center' gutterBottom>
-              Are you sure you want to remove this project?
-            </Typography>
-          </DialogContent>
-          <DialogActions sx={{ px: 3, pb: 3 }}>
-            <Button
-              variant='contained'
-              color='error'
-              onClick={() => {
-                setForm((prev) => {
-                  const updatedProjects = [...prev.projects];
-                  updatedProjects.splice(indexToBeDeleted, 1);
+            return currForm;
+          });
+        }}
+        project={form.projects[indexToBeEdited]}
+        isEdit={isEdit}
+      />
 
-                  const currForm = {
-                    ...prev,
-                    projects: updatedProjects.sort(
-                      (a, b) => Number(b.start_year) - Number(a.start_year)
-                    ),
-                  };
-
-                  setIndexToBeDeleted(null);
-                  localStorage.setItem(
-                    `${LOCAL_STORAGE_KEY_PREFIX}_form_proj`,
-                    JSON.stringify(currForm)
-                  );
-
-                  return currForm;
-                });
-              }}
-            >
-              Remove
-            </Button>
-            <Button
-              variant='outlined'
-              onClick={() => {
-                setIndexToBeDeleted(null);
-              }}
-            >
-              Cancel
-            </Button>
-          </DialogActions>
-        </Dialog>
-
-        {/* Action Buttons */}
-        <Stack
-          direction='row'
-          justifyContent='flex-end'
-          spacing={2}
-          sx={{ mt: 4 }}
-        >
+      <Dialog
+        open={indexToBeDeleted !== null}
+        onClose={() => {
+          setIndexToBeDeleted(null);
+        }}
+        maxWidth='xs'
+        fullWidth
+        PaperProps={{
+          elevation: 2,
+          sx: { borderRadius: 2 },
+        }}
+      >
+        <DialogContent sx={{ pt: 3 }}>
+          <Typography variant='h6' align='center' gutterBottom>
+            Are you sure you want to remove this project?
+          </Typography>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 3 }}>
           <Button
-            disabled={submitting}
-            onClick={handleBack}
-            sx={{ px: 3, py: 1 }}
-            variant='outlined'
-          >
-            Back
-          </Button>
-          <Button
-            disabled={submitting || !entity || entityQuery.status === 'pending'}
-            onClick={onSubmit}
-            sx={{ px: 3, py: 1 }}
             variant='contained'
+            color='error'
+            onClick={() => {
+              setForm((prev) => {
+                const updatedProjects = [...prev.projects];
+                updatedProjects.splice(indexToBeDeleted, 1);
+
+                const currForm = {
+                  ...prev,
+                  projects: updatedProjects.sort(
+                    (a, b) => Number(b.start_year) - Number(a.start_year)
+                  ),
+                };
+
+                setIndexToBeDeleted(null);
+                localStorage.setItem(
+                  `${LOCAL_STORAGE_KEY_PREFIX}_form_proj`,
+                  JSON.stringify(currForm)
+                );
+
+                return currForm;
+              });
+            }}
           >
-            Save
+            Remove
           </Button>
-        </Stack>
-      </Container>
-    </Box>
+          <Button
+            variant='outlined'
+            onClick={() => {
+              setIndexToBeDeleted(null);
+            }}
+          >
+            Cancel
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Action Buttons */}
+      <Stack
+        direction='row'
+        justifyContent='flex-end'
+        spacing={2}
+        sx={{ mt: 4 }}
+      >
+        <Button
+          disabled={submitting}
+          onClick={handleBack}
+          sx={{ px: 3, py: 1 }}
+          variant='outlined'
+        >
+          Back
+        </Button>
+        <Button
+          disabled={submitting || !entity || entityQuery.status === 'pending'}
+          onClick={onSubmit}
+          sx={{ px: 3, py: 1 }}
+          variant='contained'
+        >
+          Save
+        </Button>
+      </Stack>
+    </Container>
   );
 }

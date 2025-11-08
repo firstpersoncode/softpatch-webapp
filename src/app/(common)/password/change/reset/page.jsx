@@ -124,6 +124,7 @@ export default function ResetPassword() {
         sx={{
           position: 'relative',
           px: 2,
+          pb: 4,
         }}
         maxWidth='sm'
       >

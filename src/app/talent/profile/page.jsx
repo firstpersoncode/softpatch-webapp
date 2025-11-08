@@ -203,353 +203,351 @@ export default function Profile() {
   }, [saveProfile.error, submitting, enqueueSnackbar]);
 
   return (
-    <Box sx={{ maxHeight: '100vh', overflowY: 'auto', pb: 4 }}>
-      <Container maxWidth='md'>
-        <Header
-          onBack={handleBack}
-          // actions={<ProfileMenu disabled={submitting} />}
-        />
-        <Stack
-          direction='row'
-          alignItems='center'
-          justifyContent='space-between'
-          sx={{ mb: 4 }}
+    <Container maxWidth='md' sx={{ pb: 4 }}>
+      <Header
+        onBack={handleBack}
+        // actions={<ProfileMenu disabled={submitting} />}
+      />
+      <Stack
+        direction='row'
+        alignItems='center'
+        justifyContent='space-between'
+        sx={{ mb: 4 }}
+      >
+        <Typography
+          variant='h5'
+          fontWeight='600'
+          sx={{
+            fontSize: '1.25rem',
+            textAlign: 'center',
+            my: 4,
+            width: '100%',
+          }}
         >
-          <Typography
-            variant='h5'
-            fontWeight='600'
-            sx={{
-              fontSize: '1.25rem',
-              textAlign: 'center',
-              my: 4,
-              width: '100%',
-            }}
-          >
-            {profile ? 'Update Your Profile' : 'Create Your Profile'}
-          </Typography>
-        </Stack>
-        {/* Personal Information Section */}
-        <FormSection
-          title='Basic Information'
-          icon={<Info color='primary' fontSize='small' />}
-        >
-          <Grid container spacing={3}>
-            <Grid size={{ xs: 12, md: 6 }}>
-              <LabeledInput label='Name' required>
-                {!entity || entityQuery.status === 'pending' ? (
-                  <Skeleton variant='rectangular' sx={{ height: 40 }} />
-                ) : (
-                  <TextField
-                    id='name'
-                    name='name'
-                    fullWidth
-                    size='small'
-                    placeholder='Enter your full name'
-                    value={form.name}
-                    onChange={(e) => {
-                      setForm((prev) => ({ ...prev, name: e.target.value }));
-                      setErrors((prev) => ({ ...prev, name: undefined }));
-                    }}
-                    error={Boolean(errors.name)}
-                    helperText={errors.name}
-                  />
-                )}
-              </LabeledInput>
-            </Grid>
+          {profile ? 'Update Your Profile' : 'Create Your Profile'}
+        </Typography>
+      </Stack>
+      {/* Personal Information Section */}
+      <FormSection
+        title='Basic Information'
+        icon={<Info color='primary' fontSize='small' />}
+      >
+        <Grid container spacing={3}>
+          <Grid size={{ xs: 12, md: 6 }}>
+            <LabeledInput label='Name' required>
+              {!entity || entityQuery.status === 'pending' ? (
+                <Skeleton variant='rectangular' sx={{ height: 40 }} />
+              ) : (
+                <TextField
+                  id='name'
+                  name='name'
+                  fullWidth
+                  size='small'
+                  placeholder='Enter your full name'
+                  value={form.name}
+                  onChange={(e) => {
+                    setForm((prev) => ({ ...prev, name: e.target.value }));
+                    setErrors((prev) => ({ ...prev, name: undefined }));
+                  }}
+                  error={Boolean(errors.name)}
+                  helperText={errors.name}
+                />
+              )}
+            </LabeledInput>
+          </Grid>
 
-            <Grid size={{ xs: 12, md: 6 }}>
-              <LabeledInput label='Date of Birth' required>
-                {!entity || entityQuery.status === 'pending' ? (
-                  <Skeleton variant='rectangular' sx={{ height: 40 }} />
-                ) : (
-                  <DatePicker
-                    id='dob'
-                    name='dob'
-                    value={form.dob}
-                    onChange={(v) => {
-                      setForm({ ...form, dob: v });
-                      setErrors((prev) => ({ ...prev, dob: undefined }));
-                    }}
-                    maxDate={new Date('2006-12-31')}
-                    referenceDate={new Date('1990-01-01')}
-                    placeholder='Select your date of birth'
-                    slotProps={{
-                      textField: {
-                        id: 'dob',
-                        name: 'dob',
-                        fullWidth: true,
-                        error: Boolean(errors.dob),
-                        helperText: errors.dob,
-                        size: 'small',
-                      },
-                    }}
-                  />
-                )}
-              </LabeledInput>
-            </Grid>
+          <Grid size={{ xs: 12, md: 6 }}>
+            <LabeledInput label='Date of Birth' required>
+              {!entity || entityQuery.status === 'pending' ? (
+                <Skeleton variant='rectangular' sx={{ height: 40 }} />
+              ) : (
+                <DatePicker
+                  id='dob'
+                  name='dob'
+                  value={form.dob}
+                  onChange={(v) => {
+                    setForm({ ...form, dob: v });
+                    setErrors((prev) => ({ ...prev, dob: undefined }));
+                  }}
+                  maxDate={new Date('2006-12-31')}
+                  referenceDate={new Date('1990-01-01')}
+                  placeholder='Select your date of birth'
+                  slotProps={{
+                    textField: {
+                      id: 'dob',
+                      name: 'dob',
+                      fullWidth: true,
+                      error: Boolean(errors.dob),
+                      helperText: errors.dob,
+                      size: 'small',
+                    },
+                  }}
+                />
+              )}
+            </LabeledInput>
+          </Grid>
 
-            <Grid size={{ xs: 12, md: 6 }}>
-              <LabeledInput
-                label='Country of Residence'
-                tooltip='Where you currently live, despite your nationality'
-                required
-              >
-                {!entity || entityQuery.status === 'pending' ? (
-                  <Skeleton variant='rectangular' sx={{ height: 40 }} />
-                ) : (
-                  <CountrySelect
-                    id='country'
-                    name='country'
-                    textFieldProps={{
-                      id: 'country',
-                      name: 'country',
-                    }}
-                    fullWidth
-                    size='small'
-                    placeholder='Select your country of residence'
-                    value={form.country}
-                    onChange={(_, v) => {
-                      setForm((prev) => ({ ...prev, country: v.label }));
-                      setErrors((prev) => ({ ...prev, country: undefined }));
-                    }}
-                    error={Boolean(errors.country)}
-                    helperText={errors.country}
-                  />
-                )}
-              </LabeledInput>
-            </Grid>
+          <Grid size={{ xs: 12, md: 6 }}>
+            <LabeledInput
+              label='Country of Residence'
+              tooltip='Where you currently live, despite your nationality'
+              required
+            >
+              {!entity || entityQuery.status === 'pending' ? (
+                <Skeleton variant='rectangular' sx={{ height: 40 }} />
+              ) : (
+                <CountrySelect
+                  id='country'
+                  name='country'
+                  textFieldProps={{
+                    id: 'country',
+                    name: 'country',
+                  }}
+                  fullWidth
+                  size='small'
+                  placeholder='Select your country of residence'
+                  value={form.country}
+                  onChange={(_, v) => {
+                    setForm((prev) => ({ ...prev, country: v.label }));
+                    setErrors((prev) => ({ ...prev, country: undefined }));
+                  }}
+                  error={Boolean(errors.country)}
+                  helperText={errors.country}
+                />
+              )}
+            </LabeledInput>
+          </Grid>
 
-            <Grid size={{ xs: 12, md: 6 }}>
-              <LabeledInput label='Nationality' required>
-                {!entity || entityQuery.status === 'pending' ? (
-                  <Skeleton variant='rectangular' sx={{ height: 40 }} />
-                ) : (
-                  <CountrySelect
-                    id='nationality'
-                    name='nationality'
-                    textFieldProps={{
-                      id: 'nationality',
-                      name: 'nationality',
-                    }}
-                    fullWidth
-                    size='small'
-                    placeholder='Select your nationality'
-                    value={form.nationality}
-                    onChange={(_, v) => {
-                      setForm((prev) => ({ ...prev, nationality: v.label }));
-                      setErrors((prev) => ({
-                        ...prev,
-                        nationality: undefined,
-                      }));
-                    }}
-                    error={Boolean(errors.nationality)}
-                    helperText={errors.nationality}
-                  />
-                )}
-              </LabeledInput>
-            </Grid>
+          <Grid size={{ xs: 12, md: 6 }}>
+            <LabeledInput label='Nationality' required>
+              {!entity || entityQuery.status === 'pending' ? (
+                <Skeleton variant='rectangular' sx={{ height: 40 }} />
+              ) : (
+                <CountrySelect
+                  id='nationality'
+                  name='nationality'
+                  textFieldProps={{
+                    id: 'nationality',
+                    name: 'nationality',
+                  }}
+                  fullWidth
+                  size='small'
+                  placeholder='Select your nationality'
+                  value={form.nationality}
+                  onChange={(_, v) => {
+                    setForm((prev) => ({ ...prev, nationality: v.label }));
+                    setErrors((prev) => ({
+                      ...prev,
+                      nationality: undefined,
+                    }));
+                  }}
+                  error={Boolean(errors.nationality)}
+                  helperText={errors.nationality}
+                />
+              )}
+            </LabeledInput>
+          </Grid>
 
-            <Grid size={{ xs: 12, md: 6 }}>
-              <LabeledInput label='Job Title'>
-                {!entity || entityQuery.status === 'pending' ? (
-                  <Skeleton variant='rectangular' sx={{ height: 40 }} />
-                ) : (
-                  <TextField
-                    id='title'
-                    name='title'
-                    fullWidth
-                    size='small'
-                    placeholder='Enter your current job title'
-                    value={form.title}
+          <Grid size={{ xs: 12, md: 6 }}>
+            <LabeledInput label='Job Title'>
+              {!entity || entityQuery.status === 'pending' ? (
+                <Skeleton variant='rectangular' sx={{ height: 40 }} />
+              ) : (
+                <TextField
+                  id='title'
+                  name='title'
+                  fullWidth
+                  size='small'
+                  placeholder='Enter your current job title'
+                  value={form.title}
+                  onChange={(e) => {
+                    setForm((prev) => ({
+                      ...prev,
+                      title: e.target.value,
+                    }));
+                    setErrors((prev) => ({ ...prev, title: undefined }));
+                  }}
+                  error={Boolean(errors.title)}
+                  helperText={errors.title}
+                />
+              )}
+            </LabeledInput>
+          </Grid>
+
+          <Grid size={{ xs: 12 }}>
+            <LabeledInput
+              label='About Me'
+              tooltip='Tell us about yourself, your background, and your professional interests (150 words max)'
+            >
+              {!entity || entityQuery.status === 'pending' ? (
+                <Skeleton variant='rectangular' sx={{ height: 120 }} />
+              ) : (
+                <TextField
+                  id='about'
+                  name='about'
+                  fullWidth
+                  multiline
+                  minRows={3}
+                  maxRows={12}
+                  size='small'
+                  placeholder='Write a brief description about yourself'
+                  value={form.about}
+                  onChange={(e) => {
+                    setForm((prev) => ({ ...prev, about: e.target.value }));
+                    setErrors((prev) => ({ ...prev, about: undefined }));
+                  }}
+                  error={Boolean(errors.about)}
+                  helperText={
+                    errors.about ? errors.about : `(150 words maximum)`
+                  }
+                />
+              )}
+            </LabeledInput>
+          </Grid>
+
+          <Grid size={{ xs: 12 }}>
+            <LabeledInput
+              label='Resume'
+              tooltip='Upload your resume (PDF format only, max size 5MB)'
+              required
+            >
+              {!entity || entityQuery.status === 'pending' ? (
+                <Skeleton variant='rectangular' sx={{ height: 120 }} />
+              ) : (
+                <Box
+                  sx={{
+                    border: form.resume ? '1px solid' : '2px dashed',
+                    borderColor: errors.resume ? 'error.main' : 'grey.300',
+                    borderRadius: 1,
+                    py: 4,
+                    px: 2,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    textAlign: 'center',
+                    bgcolor: form.resume ? 'grey.100' : 'transparent',
+                  }}
+                >
+                  <input
+                    accept='.pdf'
+                    style={{ display: 'none' }}
+                    type='file'
+                    id='resume-input'
+                    name='resume'
                     onChange={(e) => {
                       setForm((prev) => ({
                         ...prev,
-                        title: e.target.value,
+                        resume: e.target.files?.[0] || null,
                       }));
-                      setErrors((prev) => ({ ...prev, title: undefined }));
+                      setErrors((prev) => ({ ...prev, resume: undefined }));
                     }}
-                    error={Boolean(errors.title)}
-                    helperText={errors.title}
                   />
-                )}
-              </LabeledInput>
-            </Grid>
+                  <label htmlFor='resume-input' id='resume'>
+                    <Button
+                      variant={form.resume ? 'outlined' : 'contained'}
+                      component='span'
+                      startIcon={<AttachFile />}
+                      sx={{ textTransform: 'none' }}
+                    >
+                      {form.resume ? 'Change Resume' : 'Upload Resume'}
+                    </Button>
+                  </label>
 
-            <Grid size={{ xs: 12 }}>
-              <LabeledInput
-                label='About Me'
-                tooltip='Tell us about yourself, your background, and your professional interests (150 words max)'
-              >
-                {!entity || entityQuery.status === 'pending' ? (
-                  <Skeleton variant='rectangular' sx={{ height: 120 }} />
-                ) : (
-                  <TextField
-                    id='about'
-                    name='about'
-                    fullWidth
-                    multiline
-                    minRows={3}
-                    maxRows={12}
-                    size='small'
-                    placeholder='Write a brief description about yourself'
-                    value={form.about}
-                    onChange={(e) => {
-                      setForm((prev) => ({ ...prev, about: e.target.value }));
-                      setErrors((prev) => ({ ...prev, about: undefined }));
-                    }}
-                    error={Boolean(errors.about)}
-                    helperText={
-                      errors.about ? errors.about : `(150 words maximum)`
-                    }
-                  />
-                )}
-              </LabeledInput>
-            </Grid>
-
-            <Grid size={{ xs: 12 }}>
-              <LabeledInput
-                label='Resume'
-                tooltip='Upload your resume (PDF format only, max size 5MB)'
-                required
-              >
-                {!entity || entityQuery.status === 'pending' ? (
-                  <Skeleton variant='rectangular' sx={{ height: 120 }} />
-                ) : (
-                  <Box
-                    sx={{
-                      border: form.resume ? '1px solid' : '2px dashed',
-                      borderColor: errors.resume ? 'error.main' : 'grey.300',
-                      borderRadius: 1,
-                      py: 4,
-                      px: 2,
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      textAlign: 'center',
-                      bgcolor: form.resume ? 'grey.100' : 'transparent',
-                    }}
-                  >
-                    <input
-                      accept='.pdf'
-                      style={{ display: 'none' }}
-                      type='file'
-                      id='resume-input'
-                      name='resume'
-                      onChange={(e) => {
-                        setForm((prev) => ({
-                          ...prev,
-                          resume: e.target.files?.[0] || null,
-                        }));
-                        setErrors((prev) => ({ ...prev, resume: undefined }));
-                      }}
-                    />
-                    <label htmlFor='resume-input' id='resume'>
-                      <Button
-                        variant={form.resume ? 'outlined' : 'contained'}
-                        component='span'
-                        startIcon={<AttachFile />}
-                        sx={{ textTransform: 'none' }}
+                  {form.resume ? (
+                    <Stack
+                      direction='row'
+                      alignItems='center'
+                      spacing={1}
+                      sx={{ mt: 2 }}
+                    >
+                      <InsertDriveFileOutlined
+                        color='action'
+                        fontSize='small'
+                      />
+                      <Link
+                        href={resumeLink}
+                        target='_blank'
+                        rel='noopener noreferrer'
                       >
-                        {form.resume ? 'Change Resume' : 'Upload Resume'}
-                      </Button>
-                    </label>
-
-                    {form.resume ? (
-                      <Stack
-                        direction='row'
-                        alignItems='center'
-                        spacing={1}
-                        sx={{ mt: 2 }}
-                      >
-                        <InsertDriveFileOutlined
-                          color='action'
-                          fontSize='small'
-                        />
-                        <Link
-                          href={resumeLink}
-                          target='_blank'
-                          rel='noopener noreferrer'
-                        >
-                          <Typography
-                            variant='caption'
-                            sx={{
-                              textDecoration: 'underline',
-                              cursor: 'pointer',
-                            }}
-                          >
-                            {form.resume.name}
-                            {form.resume.size
-                              ? ` ${(form.resume.size / 1024 / 1024).toFixed(
-                                  2
-                                )} MB`
-                              : null}
-                          </Typography>
-                        </Link>
-                        <IconButton
-                          size='small'
-                          onClick={() => {
-                            setForm((prev) => ({ ...prev, resume: null }));
-                            setErrors((prev) => ({
-                              ...prev,
-                              resume: undefined,
-                            }));
+                        <Typography
+                          variant='caption'
+                          sx={{
+                            textDecoration: 'underline',
+                            cursor: 'pointer',
                           }}
                         >
-                          <Close fontSize='small' />
-                        </IconButton>
-                      </Stack>
-                    ) : (
-                      <Typography
-                        variant='caption'
-                        color='text.secondary'
-                        sx={{ mt: 2 }}
+                          {form.resume.name}
+                          {form.resume.size
+                            ? ` ${(form.resume.size / 1024 / 1024).toFixed(
+                                2
+                              )} MB`
+                            : null}
+                        </Typography>
+                      </Link>
+                      <IconButton
+                        size='small'
+                        onClick={() => {
+                          setForm((prev) => ({ ...prev, resume: null }));
+                          setErrors((prev) => ({
+                            ...prev,
+                            resume: undefined,
+                          }));
+                        }}
                       >
-                        PDF Format Only / Max Size 5MB
-                      </Typography>
-                    )}
+                        <Close fontSize='small' />
+                      </IconButton>
+                    </Stack>
+                  ) : (
+                    <Typography
+                      variant='caption'
+                      color='text.secondary'
+                      sx={{ mt: 2 }}
+                    >
+                      PDF Format Only / Max Size 5MB
+                    </Typography>
+                  )}
 
-                    {errors.resume && (
-                      <Typography
-                        variant='caption'
-                        color='error'
-                        sx={{ mt: 1, display: 'block' }}
-                      >
-                        {errors.resume}
-                      </Typography>
-                    )}
-                  </Box>
-                )}
-              </LabeledInput>
-            </Grid>
+                  {errors.resume && (
+                    <Typography
+                      variant='caption'
+                      color='error'
+                      sx={{ mt: 1, display: 'block' }}
+                    >
+                      {errors.resume}
+                    </Typography>
+                  )}
+                </Box>
+              )}
+            </LabeledInput>
           </Grid>
-        </FormSection>
+        </Grid>
+      </FormSection>
 
-        {/* Action Buttons */}
-        <Stack
-          direction='row'
-          justifyContent='flex-end'
-          spacing={2}
-          sx={{ mt: 4 }}
+      {/* Action Buttons */}
+      <Stack
+        direction='row'
+        justifyContent='flex-end'
+        spacing={2}
+        sx={{ mt: 4 }}
+      >
+        <Button
+          disabled={submitting}
+          onClick={handleBack}
+          sx={{ px: 3, py: 1 }}
+          variant='outlined'
         >
-          <Button
-            disabled={submitting}
-            onClick={handleBack}
-            sx={{ px: 3, py: 1 }}
-            variant='outlined'
-          >
-            Back
-          </Button>
-          <Button
-            disabled={submitting || !entity || entityQuery.status === 'pending'}
-            onClick={onSubmit}
-            sx={{ px: 3, py: 1 }}
-            variant='contained'
-          >
-            Save
-          </Button>
-        </Stack>
-      </Container>
-    </Box>
+          Back
+        </Button>
+        <Button
+          disabled={submitting || !entity || entityQuery.status === 'pending'}
+          onClick={onSubmit}
+          sx={{ px: 3, py: 1 }}
+          variant='contained'
+        >
+          Save
+        </Button>
+      </Stack>
+    </Container>
   );
 }

@@ -26,7 +26,7 @@ export default function RecruiterHome() {
   }, [createCheckSession]);
 
   return (
-    <Container maxWidth='md'>
+    <Container maxWidth='md' sx={{ pb: 4 }}>
       {userQuery.status === 'pending' || !user ? (
         <Skeleton width='100%' height='50px' />
       ) : (

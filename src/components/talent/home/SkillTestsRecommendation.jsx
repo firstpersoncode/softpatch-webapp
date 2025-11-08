@@ -4,9 +4,6 @@ import { useTalentProvider } from '@/providers/talent/TalentProvider';
 import {
   Typography,
   Grid,
-  Card,
-  CardContent,
-  Chip,
   Box,
   Skeleton,
   Stack,
@@ -14,16 +11,7 @@ import {
 } from '@mui/material';
 import Link from 'next/link';
 import { useMemo } from 'react';
-
-const renderLevel = (level) => {
-  // 0 - 3 Beginner
-  // 4 - 6 Intermediate
-  // 7 - 10 Advanced
-  if (level >= 0 && level <= 3) return 'Beginner';
-  if (level >= 4 && level <= 6) return 'Intermediate';
-  if (level >= 7 && level <= 10) return 'Advanced';
-  return 'Unknown';
-};
+import SkillCard from '../SkillCard';
 
 const SkillTestsRecommendation = () => {
   const {
@@ -99,45 +87,9 @@ const SkillTestsRecommendation = () => {
       <Box sx={{ width: '100%' }}>
         {skills.length > 0 ? (
           <Grid container spacing={3} justifyContent='center'>
-            {[...unverifiedSkills, ...verifiedSkills].map((test, index) => (
+            {[...unverifiedSkills, ...verifiedSkills].map((skill, index) => (
               <Grid size={{ xs: 12, sm: 6, md: 4 }} key={index}>
-                <Card
-                  sx={{
-                    height: '100%',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    position: 'relative',
-                    backgroundColor: 'background.paper',
-                    border: '1px solid',
-                    borderColor: 'divider',
-                  }}
-                >
-                  {!!test.verified && (
-                    <Chip
-                      label='Verified'
-                      color='success'
-                      size='small'
-                      sx={{
-                        position: 'absolute',
-                        top: 8,
-                        right: 8,
-                        zIndex: 1,
-                      }}
-                    />
-                  )}
-                  <CardContent sx={{ flexGrow: 1, textAlign: 'center', pt: 4 }}>
-                    <Typography variant='h6' component='h3' gutterBottom>
-                      {test.frameworks?.[0]?.name}
-                    </Typography>
-                    <Typography
-                      variant='body2'
-                      color='text.secondary'
-                      sx={{ mb: 2 }}
-                    >
-                      {renderLevel(Number(test.self_score))}
-                    </Typography>
-                  </CardContent>
-                </Card>
+                <SkillCard skill={skill} />
               </Grid>
             ))}
           </Grid>

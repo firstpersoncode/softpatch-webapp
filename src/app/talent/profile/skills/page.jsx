@@ -14,6 +14,7 @@ import {
   Dialog,
   Skeleton,
   Box,
+  Grid,
 } from '@mui/material';
 import { Add, Delete, EditNote, HotelClass } from '@mui/icons-material';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -25,6 +26,7 @@ import FormSection from '@/components/talent/profile/FormSection';
 import { useTalentProvider } from '@/providers/talent/TalentProvider';
 import SkillDialog from '@/components/talent/profile/SkillDialog';
 import Header from '@/components/talent/Header';
+import SkillCard from '@/components/talent/SkillCard';
 
 export default function Skills() {
   const { enqueueSnackbar } = useSnackbar();
@@ -203,63 +205,30 @@ export default function Skills() {
             No skills yet. Click &quot;Add&quot; to add your skill.
           </Typography>
         ) : (
-          <List sx={{ px: 0 }}>
+          <Grid container spacing={2}>
             {form.skills.map((skill, index) => (
-              <ListItem
-                key={index}
-                sx={{
-                  px: 2,
-                  py: 1,
-                  borderRadius: 1,
-                  mb: 1,
-                  bgcolor: 'background.subtle',
-                  '&:hover': {
-                    bgcolor: 'action.hover',
-                  },
-                }}
-                secondaryAction={
-                  <Stack direction='row'>
-                    <IconButton
-                      edge='end'
-                      size='small'
-                      color='warning'
-                      onClick={() => {
-                        setIsEdit(true);
-                        setIndexToBeEdited(index);
-                      }}
-                    >
-                      <EditNote fontSize='small' />
-                    </IconButton>
-                    <IconButton
-                      edge='end'
-                      size='small'
-                      color='error'
-                      onClick={() => {
-                        setIndexToBeDeleted(index);
-                      }}
-                    >
-                      <Delete fontSize='small' />
-                    </IconButton>
-                  </Stack>
-                }
-              >
-                <ListItemText
-                  primary={
-                    <Typography variant='subtitle2'>
-                      {skill.frameworks?.[0]?.name}
-                    </Typography>
-                  }
-                  secondary={
-                    <Stack direction='column' spacing={0.5}>
-                      <Typography variant='caption' color='text.secondary'>
-                        Level: {skill.self_score}
-                      </Typography>
-                    </Stack>
-                  }
+              <Grid size={{ xs: 12, sm: 4 }} key={index}>
+                <SkillCard
+                  editable
+                  key={index}
+                  skill={skill}
+                  onClick={() => {
+                    setIsEdit(true);
+                    setIndexToBeEdited(index);
+                  }}
+                  actions={{
+                    onDelete: () => {
+                      setIndexToBeDeleted(index);
+                    },
+                    onEdit: () => {
+                      setIsEdit(true);
+                      setIndexToBeEdited(index);
+                    },
+                  }}
                 />
-              </ListItem>
+              </Grid>
             ))}
-          </List>
+          </Grid>
         )}
 
         {errors.skills && (

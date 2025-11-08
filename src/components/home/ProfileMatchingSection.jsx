@@ -149,6 +149,7 @@ export default function ProfileMatchingSection() {
                   '&:hover': {
                     bgcolor: '#5a67d8',
                   },
+                  mb: 2
                 }}
               >
                 Try Smart Matching
@@ -169,6 +170,7 @@ export default function ProfileMatchingSection() {
                     borderColor: 'primary.main',
                     bgcolor: 'rgba(102, 126, 234, 0.1)',
                   },
+                  mb: 2
                 }}
               >
                 Learn More

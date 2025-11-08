@@ -74,13 +74,14 @@ export default function RatingSection() {
             verification and maintains ongoing performance metrics.
           </Typography>
 
-          <Stack
-            direction='row'
+          <Box
             spacing={4}
             sx={{
               mt: 4,
+              display: 'flex',
+              flexDirection: { xs: 'column', sm: 'row' },
               justifyContent: 'center',
-              flexWrap: 'wrap',
+              alignItems: 'center',
               gap: 2,
             }}
           >
@@ -117,7 +118,7 @@ export default function RatingSection() {
                 px: 1,
               }}
             />
-          </Stack>
+          </Box>
         </Box>
       </Container>
 

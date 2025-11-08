@@ -210,16 +210,17 @@ export default function ReviewsSection() {
             4.9/5 Average Rating
           </Typography>
 
-          <Stack
-            direction='row'
-            spacing={4}
+          <Box
             sx={{
+              display: 'flex',
+              alignItems: 'center',
+              flexDirection: { xs: 'column', sm: 'row' },
               justifyContent: 'center',
-              flexWrap: 'wrap',
               gap: 2,
+              my: 4,
             }}
           >
-            <Box sx={{ textAlign: 'center' }}>
+            <Box sx={{ textAlign: 'center', flex: 1 }}>
               <Typography
                 variant='h5'
                 sx={{ fontWeight: 700, color: '#ff6b6b' }}
@@ -231,7 +232,7 @@ export default function ReviewsSection() {
               </Typography>
             </Box>
 
-            <Box sx={{ textAlign: 'center' }}>
+            <Box sx={{ textAlign: 'center', flex: 1 }}>
               <Typography
                 variant='h5'
                 sx={{ fontWeight: 700, color: '#4ecdc4' }}
@@ -243,7 +244,7 @@ export default function ReviewsSection() {
               </Typography>
             </Box>
 
-            <Box sx={{ textAlign: 'center' }}>
+            <Box sx={{ textAlign: 'center', flex: 1 }}>
               <Typography
                 variant='h5'
                 sx={{ fontWeight: 700, color: 'primary.main' }}
@@ -254,7 +255,7 @@ export default function ReviewsSection() {
                 Successful Matches
               </Typography>
             </Box>
-          </Stack>
+          </Box>
         </Box>
       </Container>
     </Box>

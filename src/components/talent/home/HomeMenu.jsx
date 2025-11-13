@@ -317,8 +317,10 @@ export default function HomeMenu() {
   );
 
   const navigationContent = (
-    <Stack
+    <Box
       sx={{
+        display: 'flex',
+
         flexDirection: { xs: 'column', sm: 'row' },
       }}
     >
@@ -328,6 +330,7 @@ export default function HomeMenu() {
           mb: 1,
           borderRadius: '8px',
           overflow: 'hidden',
+          flexBasis: 'content',
         }}
       >
         <ListItemButton
@@ -336,33 +339,27 @@ export default function HomeMenu() {
           sx={{
             py: 1.2,
             borderRadius: '8px',
-            backgroundColor: isActive('openings')
-              ? 'primary.lighter'
-              : 'transparent',
+            backgroundColor: 'transparent',
             '&:hover': {
-              backgroundColor: isActive('openings')
-                ? 'primary.lighter'
-                : 'grey.100',
+              backgroundColor: 'grey.100',
             },
           }}
           onClick={smallScreen ? handleDrawerToggle : undefined}
         >
-          <ListItemIcon sx={{ minWidth: 25 }}>
+          <ListItemIcon sx={{ minWidth: { xs: 40, sm: 25 } }}>
             <WorkOutline
               fontSize='small'
               sx={{
-                color: isActive('applications')
-                  ? 'primary.main'
-                  : 'text.secondary',
+                color: 'text.secondary',
               }}
             />
           </ListItemIcon>
           <ListItemText
             primary='Openings'
             primaryTypographyProps={{
-              fontWeight: isActive('openings') ? 600 : 500,
+              fontWeight: 500,
               fontSize: '0.875rem',
-              color: isActive('openings') ? 'primary.main' : 'text.primary',
+              color: 'text.primary',
             }}
           />
         </ListItemButton>
@@ -375,6 +372,7 @@ export default function HomeMenu() {
           borderRadius: '8px',
           overflow: 'hidden',
           order: { xs: 1, sm: 0 },
+          flexBasis: 'content',
         }}
       >
         <ListItemButton
@@ -384,27 +382,21 @@ export default function HomeMenu() {
           sx={{
             py: 1.2,
             borderRadius: '8px',
-            backgroundColor: isActive('applications')
-              ? 'primary.lighter'
-              : 'transparent',
+            backgroundColor: 'transparent',
             '&:hover': {
-              backgroundColor: isActive('applications')
-                ? 'primary.lighter'
-                : 'grey.100',
+              backgroundColor: 'grey.100',
             },
           }}
           onClick={smallScreen ? handleDrawerToggle : undefined}
         >
-          <ListItemIcon sx={{ minWidth: 25 }}>
+          <ListItemIcon sx={{ minWidth: { xs: 40, sm: 25 } }}>
             {entityQuery.status === 'pending' ? (
               <CircularProgress size={20} />
             ) : (
               <Work
                 fontSize='small'
                 sx={{
-                  color: isActive('applications')
-                    ? 'primary.main'
-                    : 'text.secondary',
+                  color: 'text.secondary',
                 }}
               />
             )}
@@ -412,9 +404,9 @@ export default function HomeMenu() {
           <ListItemText
             primary='Applications'
             primaryTypographyProps={{
-              fontWeight: isActive('applications') ? 600 : 500,
+              fontWeight: 500,
               fontSize: '0.875rem',
-              color: isActive('applications') ? 'primary.main' : 'text.primary',
+              color: 'text.primary',
             }}
           />
         </ListItemButton>
@@ -428,6 +420,7 @@ export default function HomeMenu() {
           overflow: 'hidden',
           // order: { xs: 0, sm: 1 },
           display: { xs: 'none', sm: 'block' },
+          flexBasis: 'content',
         }}
       >
         <ListItemButton
@@ -438,29 +431,23 @@ export default function HomeMenu() {
           sx={{
             py: 1.2,
             borderRadius: '8px',
-            backgroundColor: isActive('profile')
-              ? 'primary.lighter'
-              : 'transparent',
+            backgroundColor: 'transparent',
             '&:hover': {
-              backgroundColor: isActive('profile')
-                ? 'primary.lighter'
-                : 'grey.100',
+              backgroundColor: 'grey.100',
             },
           }}
           onClick={(e) => {
             setProfileMenuRef((v) => (v ? null : e.currentTarget));
           }}
         >
-          <ListItemIcon sx={{ minWidth: 25 }}>
+          <ListItemIcon sx={{ minWidth: { xs: 40, sm: 25 } }}>
             {entityQuery.status === 'pending' ? (
               <CircularProgress size={20} />
             ) : (
               <AccountCircleOutlined
                 fontSize='small'
                 sx={{
-                  color: isActive('profile')
-                    ? 'primary.main'
-                    : 'text.secondary',
+                  color: 'text.secondary',
                 }}
               />
             )}
@@ -468,9 +455,9 @@ export default function HomeMenu() {
           <ListItemText
             primary='Account'
             primaryTypographyProps={{
-              fontWeight: isActive('profile') ? 600 : 500,
+              fontWeight: 500,
               fontSize: '0.875rem',
-              color: isActive('profile') ? 'primary.main' : 'text.primary',
+              color: 'text.primary',
             }}
           />
           <ArrowDropDown
@@ -482,7 +469,67 @@ export default function HomeMenu() {
           />
         </ListItemButton>
       </ListItem>
-    </Stack>
+    </Box>
+  );
+
+  const logOutButton = (
+    <ListItem
+      disablePadding
+      sx={{
+        borderRadius: '8px',
+        overflow: 'hidden',
+        position: { xs: 'absolute', sm: 'static' },
+        bottom: { xs: 20, sm: 'auto' },
+        // width: {xs: 'calc(100% - 32px)', sm: 'auto'},
+        right: { xs: 0, sm: 'auto' },
+      }}
+    >
+      <ListItemButton
+        disabled={!entity || entityQuery.status === 'pending'}
+        sx={{
+          borderRadius: '8px',
+          backgroundColor: 'transparent',
+        }}
+        onClick={() => {
+          if (smallScreen) handleDrawerToggle();
+          setProfileMenuRef(null);
+          signOut();
+          const keys = ['session', 'recruiter', 'entity'];
+          for (const key of keys) {
+            queryClient.invalidateQueries({ queryKey: [key] });
+            queryClient.removeQueries({ queryKey: [key] });
+          }
+
+          setUser(null);
+          setForRole(null);
+
+          router.replace('/');
+        }}
+      >
+        <ListItemIcon sx={{ minWidth: { xs: 40, sm: 25 } }}>
+          {entityQuery.status === 'pending' ? (
+            <CircularProgress size={15} />
+          ) : (
+            <Logout
+              fontSize='small'
+              sx={{
+                width: 16,
+                height: 16,
+                color: 'error.main',
+              }}
+            />
+          )}
+        </ListItemIcon>
+        <ListItemText
+          primary='Log Out'
+          primaryTypographyProps={{
+            fontWeight: 600,
+            fontSize: '0.8rem',
+            color: 'error.main',
+          }}
+        />
+      </ListItemButton>
+    </ListItem>
   );
 
   // For mobile view
@@ -522,63 +569,7 @@ export default function HomeMenu() {
             {accountNavigations}
             <Divider sx={{ my: 2 }} />
             {navigationContent}
-
-            <ListItem
-              disablePadding
-              sx={{
-                position: 'absolute',
-                bottom: 16,
-                width: 'calc(100% - 32px)',
-                borderRadius: '8px',
-                overflow: 'hidden',
-              }}
-            >
-              <ListItemButton
-                disabled={!entity || entityQuery.status === 'pending'}
-                sx={{
-                  borderRadius: '8px',
-                  backgroundColor: 'transparent',
-                }}
-                onClick={() => {
-                  if (smallScreen) handleDrawerToggle();
-                  setProfileMenuRef(null);
-                  signOut();
-                  const keys = ['session', 'talent', 'entity'];
-                  for (const key of keys) {
-                    queryClient.invalidateQueries({ queryKey: [key] });
-                    queryClient.removeQueries({ queryKey: [key] });
-                  }
-
-                  setUser(null);
-                  setForRole(null);
-
-                  router.replace('/');
-                }}
-              >
-                <ListItemIcon sx={{ minWidth: 40 }}>
-                  {entityQuery.status === 'pending' ? (
-                    <CircularProgress size={15} />
-                  ) : (
-                    <Logout
-                      fontSize='small'
-                      sx={{
-                        width: 16,
-                        height: 16,
-                        color: 'error.main',
-                      }}
-                    />
-                  )}
-                </ListItemIcon>
-                <ListItemText
-                  primary='Log Out'
-                  primaryTypographyProps={{
-                    fontWeight: 600,
-                    fontSize: '0.8rem',
-                    color: 'error.main',
-                  }}
-                />
-              </ListItemButton>
-            </ListItem>
+            {logOutButton}
           </Box>
         </Drawer>
       </>
@@ -602,60 +593,7 @@ export default function HomeMenu() {
         onClose={() => setProfileMenuRef(null)}
       >
         {accountNavigations}
-
-        <ListItem
-          disablePadding
-          sx={{
-            borderRadius: '8px',
-            overflow: 'hidden',
-          }}
-        >
-          <ListItemButton
-            disabled={!entity || entityQuery.status === 'pending'}
-            sx={{
-              borderRadius: '8px',
-              backgroundColor: 'transparent',
-            }}
-            onClick={() => {
-              if (smallScreen) handleDrawerToggle();
-              setProfileMenuRef(null);
-              signOut();
-              const keys = ['session', 'talent', 'entity'];
-              for (const key of keys) {
-                queryClient.invalidateQueries({ queryKey: [key] });
-                queryClient.removeQueries({ queryKey: [key] });
-              }
-
-              setUser(null);
-              setForRole(null);
-
-              router.replace('/');
-            }}
-          >
-            <ListItemIcon sx={{ minWidth: 40 }}>
-              {entityQuery.status === 'pending' ? (
-                <CircularProgress size={15} />
-              ) : (
-                <Logout
-                  fontSize='small'
-                  sx={{
-                    width: 16,
-                    height: 16,
-                    color: 'error.main',
-                  }}
-                />
-              )}
-            </ListItemIcon>
-            <ListItemText
-              primary='Log Out'
-              primaryTypographyProps={{
-                fontWeight: 600,
-                fontSize: '0.8rem',
-                color: 'error.main',
-              }}
-            />
-          </ListItemButton>
-        </ListItem>
+        {logOutButton}
       </Popover>
     </Box>
   );

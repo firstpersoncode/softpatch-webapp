@@ -316,153 +316,116 @@ export default function JobOpeningsTable() {
       <Box
         sx={{
           display: 'flex',
-          justifyContent: 'space-between',
+          justifyContent: {xs: 'flex-end', sm: 'space-between'},
           alignItems: 'center',
-          mb: 3,
+          flexWrap: 'wrap',
+          mt: { xs: 6, sm: 0 },
+          mb: 2,
+          gap: 2,
         }}
       >
-        <Typography variant='h5' fontWeight='600' color='grey.900'>
-          Job Openings
-        </Typography>
+        <TextField
+          placeholder='Search jobs...'
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          size='small'
+          sx={{
+            order: { xs: 1, sm: 0 },
+            minWidth: { xs: '100%', sm: 300 },
+            '& .MuiOutlinedInput-root': {
+              backgroundColor: 'grey.50',
+              borderRadius: 2,
+              '&:hover': {
+                backgroundColor: 'grey.100',
+              },
+              '&.Mui-focused': {
+                backgroundColor: 'background.paper',
+              },
+            },
+          }}
+          InputProps={{
+            startAdornment: <SearchIcon sx={{ color: 'grey.500', mr: 1 }} />,
+          }}
+        />
+
         <Button
           variant='contained'
           startIcon={<AddIcon />}
           onClick={handleCreateOpening}
-          sx={{ borderRadius: 2 }}
+          sx={{
+            borderRadius: 2,
+            textTransform: 'none',
+            order: { xs: 0, sm: 1 },
+          }}
         >
           Create Opening
         </Button>
       </Box>
 
-      {/* Search and Filters */}
-      <Box sx={{ mb: 3 }}>
-        {/* Search and Filter Row */}
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 2,
-            flexWrap: 'wrap',
-            mb: 2,
-          }}
-        >
-          {/* Search Box */}
-          <TextField
-            placeholder='Search jobs...'
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+      <Box
+        sx={{
+          display: 'flex',
+          gap: 1.5,
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          mb: 2,
+        }}
+      >
+        {renderMultiSelect(
+          'Frameworks',
+          selectedTags,
+          tagOptions,
+          handleFilterChange,
+          'frameworks'
+        )}
+        {renderMultiSelect(
+          'Work Setup',
+          selectedWorkSetup,
+          workSetupOptions,
+          handleFilterChange,
+          'workSetup'
+        )}
+        {renderMultiSelect(
+          'Arrangement',
+          selectedJobArrangement,
+          jobArrangementOptions,
+          handleFilterChange,
+          'jobArrangement'
+        )}
+        {renderMultiSelect(
+          'Location',
+          selectedLocation,
+          locationOptions,
+          handleFilterChange,
+          'location'
+        )}
+
+        {/* Clear Filters */}
+        {(selectedTags.length ||
+          selectedWorkSetup.length ||
+          selectedJobArrangement.length ||
+          selectedLocation.length) > 0 && (
+          <Button
+            variant='text'
             size='small'
+            onClick={() => {
+              setSelectedTags([]);
+              setSelectedWorkSetup([]);
+              setSelectedJobArrangement([]);
+              setSelectedLocation([]);
+              setPage(0);
+            }}
             sx={{
-              minWidth: 300,
-              flexGrow: 1,
-              '& .MuiOutlinedInput-root': {
-                backgroundColor: 'grey.50',
-                borderRadius: 2,
-                '&:hover': {
-                  backgroundColor: 'grey.100',
-                },
-                '&.Mui-focused': {
-                  backgroundColor: 'background.paper',
-                },
-              },
+              color: 'grey.600',
+              fontSize: '0.75rem',
+              textTransform: 'none',
+              minWidth: 'auto',
+              px: 1,
             }}
-            InputProps={{
-              startAdornment: <SearchIcon sx={{ color: 'grey.500', mr: 1 }} />,
-            }}
-          />
-
-          {/* Filter Icon with Active Indicator */}
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <FilterListIcon
-              sx={{
-                color:
-                  selectedTags.length ||
-                  selectedWorkSetup.length ||
-                  selectedJobArrangement.length ||
-                  selectedLocation.length
-                    ? 'primary.main'
-                    : 'grey.500',
-                fontSize: 20,
-              }}
-            />
-            <Typography
-              variant='body2'
-              sx={{
-                color: 'grey.600',
-                fontWeight: 500,
-                display: { xs: 'none', sm: 'block' },
-              }}
-            >
-              Filters
-            </Typography>
-          </Box>
-        </Box>
-
-        {/* Compact Filters Row */}
-        <Box
-          sx={{
-            display: 'flex',
-            gap: 1.5,
-            flexWrap: 'wrap',
-            alignItems: 'center',
-          }}
-        >
-          {renderMultiSelect(
-            'Frameworks',
-            selectedTags,
-            tagOptions,
-            handleFilterChange,
-            'frameworks'
-          )}
-          {renderMultiSelect(
-            'Work Setup',
-            selectedWorkSetup,
-            workSetupOptions,
-            handleFilterChange,
-            'workSetup'
-          )}
-          {renderMultiSelect(
-            'Arrangement',
-            selectedJobArrangement,
-            jobArrangementOptions,
-            handleFilterChange,
-            'jobArrangement'
-          )}
-          {renderMultiSelect(
-            'Location',
-            selectedLocation,
-            locationOptions,
-            handleFilterChange,
-            'location'
-          )}
-
-          {/* Clear Filters */}
-          {(selectedTags.length ||
-            selectedWorkSetup.length ||
-            selectedJobArrangement.length ||
-            selectedLocation.length) > 0 && (
-            <Button
-              variant='text'
-              size='small'
-              onClick={() => {
-                setSelectedTags([]);
-                setSelectedWorkSetup([]);
-                setSelectedJobArrangement([]);
-                setSelectedLocation([]);
-                setPage(0);
-              }}
-              sx={{
-                color: 'grey.600',
-                fontSize: '0.75rem',
-                textTransform: 'none',
-                minWidth: 'auto',
-                px: 1,
-              }}
-            >
-              Clear all
-            </Button>
-          )}
-        </Box>
+          >
+            Clear all
+          </Button>
+        )}
       </Box>
 
       {/* Table */}
@@ -503,7 +466,7 @@ export default function JobOpeningsTable() {
                       sx={{
                         display: 'flex',
                         flexDirection: 'row',
-                        gap: .5,
+                        gap: 0.5,
                         flexWrap: 'wrap',
                       }}
                     >

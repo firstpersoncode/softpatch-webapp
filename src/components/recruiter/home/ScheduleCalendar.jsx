@@ -1,41 +1,24 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import { useState } from 'react';
 import {
   Box,
-  Paper,
   Typography,
   Button,
   Dialog,
   DialogTitle,
   DialogContent,
-  DialogActions,
   IconButton,
-  Grid,
   Card,
   CardContent,
-  Chip,
-  Badge,
-  List,
-  ListItem,
-  ListItemText,
-  ListItemIcon,
-  Divider,
-  Avatar,
+  Stack,
 } from '@mui/material';
 import {
   Close as CloseIcon,
   Schedule as ScheduleIcon,
   Assignment as AssignmentIcon,
-  Person as PersonIcon,
-  Business as BusinessIcon,
-  AccessTime as AccessTimeIcon,
 } from '@mui/icons-material';
 import { DateCalendar, PickersDay } from '@mui/x-date-pickers';
-import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { styled } from '@mui/material/styles';
-
 // Mock schedule data
 const mockSchedules = [
   {
@@ -99,53 +82,6 @@ const mockSchedules = [
   },
 ];
 
-// Styled PickersDay for custom day rendering
-const StyledPickersDay = styled(PickersDay)(
-  ({ theme, hasInterview, hasDeadline }) => ({
-    position: 'relative',
-    // fontSize: '1.1rem',
-    fontWeight: 500,
-    // width: 80,
-    // height: 80,
-    // margin: 4,
-    borderRadius: 8,
-    cursor: (hasInterview || hasDeadline) ? 'pointer' : 'default',
-    '&:hover': (hasInterview || hasDeadline) ? {
-      transform: 'scale(1.05)',
-      boxShadow: theme.shadows[4],
-    } : {
-      backgroundColor: theme.palette.action.hover,
-    },
-    // Interview indicator (left dot)
-    '&::before': hasInterview ? {
-      content: '""',
-      position: 'absolute',
-      bottom: 8,
-      left: '25%',
-      transform: 'translateX(-50%)',
-      width: 8,
-      height: 8,
-      borderRadius: '50%',
-      backgroundColor: theme.palette.primary.main,
-      boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
-    } : {},
-    // Deadline indicator (right dot)
-    '&::after': hasDeadline ? {
-      content: '""',
-      position: 'absolute',
-      bottom: 8,
-      right: '25%',
-      transform: 'translateX(50%)',
-      width: 8,
-      height: 8,
-      borderRadius: '50%',
-      backgroundColor: theme.palette.error.main,
-      boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
-    } : {},
-    transition: 'all 0.2s ease-in-out',
-  })
-);
-
 export default function ScheduleCalendar() {
   const [selectedDate, setSelectedDate] = useState(null);
   const [dayDialogOpen, setDayDialogOpen] = useState(false);
@@ -170,158 +106,228 @@ export default function ScheduleCalendar() {
     }
   };
 
-//   const handleViewChange = (newDate) => {
-//     setCalendarDate(newDate);
-//   };
-
-
+  //   const handleViewChange = (newDate) => {
+  //     setCalendarDate(newDate);
+  //   };
 
   return (
     <>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center',
+          border: '1px solid',
+          borderColor: 'grey.300',
+          borderRadius: 2,
+          backgroundColor: 'background.paper',
+        }}
+      >
+        <DateCalendar
+          value={calendarDate}
+          onChange={handleDateChange}
+          // onViewChange={handleViewChange}
+          views={['year', 'month', 'day']}
+          openTo='day'
+          slots={{
+            day: (props) => {
+              const schedules = getSchedulesForDate(props.day);
+              const hasInterview = schedules.some(
+                (s) => s.type === 'Interview'
+              );
+              const hasDeadline = schedules.some(
+                (s) => s.type === 'Assessment Deadline'
+              );
 
-       <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-          <DateCalendar
-            value={calendarDate}
-            onChange={handleDateChange}
-            // onViewChange={handleViewChange}
-            views={['year', 'month', 'day']}
-            openTo="day"
-            slots={{
-              day: StyledPickersDay,
-            }}
-            slotProps={{
-              day: (ownerState) => {
-                const schedules = getSchedulesForDate(ownerState.day);
-                const hasInterview = schedules.some((s) => s.type === 'Interview');
-                const hasDeadline = schedules.some((s) => s.type === 'Assessment Deadline');
-
-                return {
-                  hasInterview,
-                  hasDeadline,
-                  onClick: () => {
+              return (
+                <Box
+                  sx={{
+                    position: 'relative',
+                    border: '0.5px solid',
+                    borderColor: 'divider',
+                  }}
+                  onClick={(e) => {
+                    e.stopPropagation();
                     if (schedules.length > 0) {
                       setSelectedDate({
-                        date: ownerState.day.toISOString().split('T')[0],
+                        date: props.day.toISOString().split('T')[0],
                         schedules,
                         hasInterview,
                         hasDeadline,
                       });
                       setDayDialogOpen(true);
                     }
-                  },
-                };
-              },
-            }}
-            sx={{
+                  }}
+                >
+                  <Stack
+                    flexDirection='row'
+                    justifyContent='flex-end'
+                    sx={{
+                      position: 'absolute',
+                      bottom: 4,
+                      width: '100%',
+                      px: 0.5,
+                    }}
+                  >
+                    {hasInterview && (
+                      <Box
+                        sx={{
+                          width: 8,
+                          height: 8,
+                          borderRadius: '50%',
+                          backgroundColor: 'primary.main',
+                          boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
+                        }}
+                      />
+                    )}
+                    {hasDeadline && (
+                      <Box
+                        sx={{
+                          width: 8,
+                          height: 8,
+                          borderRadius: '50%',
+                          backgroundColor: 'error.main',
+                          boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
+                        }}
+                      />
+                    )}
+                  </Stack>
+                  <PickersDay
+                    {...props}
+                    // hasInterview={hasInterview}
+                    // hasDeadline={hasDeadline}
+                  />
+                </Box>
+              );
+            },
+          }}
+          sx={{
             //   width: '100%',
-              height: 'auto',
+            height: 'auto',
             //   maxWidth: 'none',
-              maxHeight: 'none',
+            maxHeight: 'none',
             //   '& .MuiPickersSlideTransition-root': {
             //     height: '600px',
             //   },
-              '& .MuiPickersCalendarHeader-root': {
-                paddingLeft: 2,
-                paddingRight: 2,
-                marginBottom: 3,
-                '& .MuiPickersCalendarHeader-label': {
-                  fontSize: '1.5rem',
-                  fontWeight: 600,
-                },
-                '& .MuiIconButton-root': {
-                  fontSize: '1.5rem',
-                },
-              },
-              '& .MuiDayCalendar-header': {
-                marginBottom: 2,
-              },
-              '& .MuiDayCalendar-weekDayLabel': {
+            '& .MuiPickersCalendarHeader-root': {
+              '& .MuiPickersCalendarHeader-label': {
+                fontSize: '1rem',
                 fontWeight: 600,
-                color: 'grey.600',
-                // fontSize: '1rem',
-                // width: 80,
-                // height: 60,
-                // margin: '4px',
               },
-              '& .MuiDayCalendar-weekContainer': {
-                margin: 0,
-                // justifyContent: 'space-between',
+              '& .MuiIconButton-root': {
+                fontSize: '1.5rem',
               },
-              '& .MuiPickersDay-root': {
-                // fontSize: '1.1rem',
-                fontWeight: 500,
-                // width: 80,
-                // height: 80,
-                // margin: '4px',
-                borderRadius: 2,
+            },
+            '& .MuiDayCalendar-header': {
+              backgroundColor: 'grey.50',
+            },
+            '& .MuiDayCalendar-weekDayLabel': {
+              fontWeight: 600,
+              color: 'grey.600',
+              // fontSize: '1rem',
+              // width: 80,
+              // height: 60,
+              // margin: '4px',
+            },
+            '& .MuiDayCalendar-weekContainer': {
+              //   margin: 0,
+              // justifyContent: 'space-between',
+            },
+            '& .MuiPickersDay-root': {
+              // fontSize: '1.1rem',
+              fontWeight: 500,
+              // width: 80,
+              // height: 80,
+              // margin: '4px',
+              borderRadius: 2,
+              '&:hover': {
+                backgroundColor: 'primary.50',
+                transform: 'scale(1.05)',
+                transition: 'all 0.2s ease',
+              },
+              '&.Mui-selected': {
+                backgroundColor: 'primary.main',
                 '&:hover': {
-                  backgroundColor: 'primary.50',
-                  transform: 'scale(1.05)',
-                  transition: 'all 0.2s ease',
-                },
-                '&.Mui-selected': {
-                  backgroundColor: 'primary.main',
-                  '&:hover': {
-                    backgroundColor: 'primary.dark',
-                  },
+                  backgroundColor: 'primary.dark',
                 },
               },
+            },
             //   '& .MuiPickersYear-root': {
             //     flexBasis: '100%',
             //   },
-            }}
-          />
-        </Box>
+          }}
+        />
 
         {/* Legend */}
         <Box
           sx={{
-            mt: 4,
-            p: 3,
+            p: 2,
             backgroundColor: 'grey.50',
             borderRadius: 2,
             display: 'flex',
-            gap: 4,
+            gap: 2,
             justifyContent: 'center',
-            flexWrap: 'wrap',
+            //   flexWrap: 'wrap',
           }}
         >
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <Box
-              sx={{
-                width: 16,
-                height: 16,
-                borderRadius: '50%',
-                backgroundColor: 'primary.main',
-                boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
-              }}
-            />
-            <Typography variant='body2' fontWeight='500' color='grey.700'>
-              Interview Scheduled
+          <Button
+            startIcon={
+              <Box
+                sx={{
+                  width: 8,
+                  height: 8,
+                  borderRadius: '50%',
+                  backgroundColor: 'primary.main',
+                  boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
+                }}
+              />
+            }
+            sx={{ textTransform: 'none' }}
+            variant='outlined'
+          >
+            <Typography
+              variant='body2'
+              fontWeight='500'
+              color='grey.700'
+              sx={{ fontSize: '0.8rem' }}
+            >
+              Interview
             </Typography>
-          </Box>
+          </Button>
 
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <Box
-              sx={{
-                width: 16,
-                height: 16,
-                borderRadius: '50%',
-                backgroundColor: 'error.main',
-                boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
-              }}
-            />
-            <Typography variant='body2' fontWeight='500' color='grey.700'>
-              Assessment Deadline
+          <Button
+            startIcon={
+              <Box
+                sx={{
+                  width: 8,
+                  height: 8,
+                  borderRadius: '50%',
+                  backgroundColor: 'error.main',
+                  boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
+                }}
+              />
+            }
+            sx={{ textTransform: 'none' }}
+            variant='outlined'
+            color='error'
+          >
+            <Typography
+              variant='body2'
+              fontWeight='500'
+              color='grey.700'
+              sx={{ fontSize: '0.8rem' }}
+            >
+              Test Deadline
             </Typography>
-          </Box>
+          </Button>
         </Box>
+      </Box>
 
       {/* Day Schedule Dialog */}
       <Dialog
         open={dayDialogOpen}
         onClose={() => setDayDialogOpen(false)}
-        maxWidth='sm'
+        maxWidth='xs'
         fullWidth
       >
         <DialogTitle>
@@ -332,8 +338,7 @@ export default function ScheduleCalendar() {
               alignItems: 'center',
             }}
           >
-            <Typography variant='h6'>
-              Schedule for{' '}
+            <Typography variant='h6' sx={{ fontSize: '1rem' }}>
               {selectedDate?.date &&
                 new Date(selectedDate.date).toLocaleDateString('en-US', {
                   weekday: 'long',
@@ -354,34 +359,49 @@ export default function ScheduleCalendar() {
               <Card
                 key={index}
                 sx={{
-                  backgroundColor: schedule.type === 'Interview' ? 'primary.50' : 'error.50',
+                  backgroundColor:
+                    schedule.type === 'Interview' ? 'primary.50' : 'error.50',
                   border: '1px solid',
-                  borderColor: schedule.type === 'Interview' ? 'primary.main' : 'error.main',
+                  borderColor:
+                    schedule.type === 'Interview'
+                      ? 'primary.main'
+                      : 'error.main',
                   transition: 'all 0.2s ease',
                 }}
               >
                 <CardContent sx={{ p: 2 }}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 1,
+                      mb: 1,
+                    }}
+                  >
                     {schedule.type === 'Interview' ? (
-                      <ScheduleIcon color="primary" fontSize="small" />
+                      <ScheduleIcon color='primary' fontSize='small' />
                     ) : (
-                      <AssignmentIcon color="error" fontSize="small" />
+                      <AssignmentIcon color='error' fontSize='small' />
                     )}
-                    <Typography variant="body2" fontWeight="600" color="grey.700">
+                    <Typography
+                      variant='body2'
+                      fontWeight='600'
+                      color='grey.700'
+                    >
                       {schedule.time}
                     </Typography>
                   </Box>
-                  
-                  <Typography variant="body2" fontWeight="500" sx={{ mb: 0.5 }}>
+
+                  <Typography variant='body2' fontWeight='500' sx={{ mb: 0.5 }}>
                     {schedule.type}
                   </Typography>
-                  
-                  <Typography variant="body2" color="grey.600" sx={{ mb: 0.5 }}>
+
+                  <Typography variant='body2' color='grey.600' sx={{ mb: 0.5 }}>
                     {schedule.candidate}
                   </Typography>
-                  
+
                   {schedule.interviewer && (
-                    <Typography variant="caption" color="grey.500">
+                    <Typography variant='caption' color='grey.500'>
                       with {schedule.interviewer}
                     </Typography>
                   )}
@@ -391,8 +411,6 @@ export default function ScheduleCalendar() {
           </Box>
         </DialogContent>
       </Dialog>
-
-
     </>
   );
 }

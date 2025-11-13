@@ -35,11 +35,11 @@ export default function RecruiterHome() {
       <Header actions={<HomeMenu />} />
       <ProfileHeader />
       <Grid container spacing={3}>
-        <Grid size={{ xs: 12, md: 8 }}>
-          <JobOpeningsTable />
-        </Grid>
         <Grid size={{ xs: 12, md: 4 }}>
           <ScheduleCalendar />
+        </Grid>
+        <Grid size={{ xs: 12, md: 8 }}>
+          <JobOpeningsTable />
         </Grid>
       </Grid>
     </Container>

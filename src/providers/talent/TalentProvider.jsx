@@ -18,7 +18,7 @@ const defaultContext = {
 const TalentContext = createContext(defaultContext);
 
 export default function TalentProvider({ children }) {
-  const entityContext = useEntityProvider(defaultContext);
+  const entityContext = useEntityProvider(defaultContext.entity);
 
   return (
     <TalentContext.Provider value={{ entity: entityContext }}>

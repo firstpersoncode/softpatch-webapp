@@ -16,7 +16,7 @@ import {
 } from '@mui/material';
 import { Close, Work } from '@mui/icons-material';
 import { useCallback, useEffect, useState } from 'react';
-import LabeledInput from './LabeledInput';
+import LabeledInput from '../../LabeledInput';
 import { YEARS } from '@/utils/constants';
 import FrameworkSelect from '@/components/FrameworkSelect';
 

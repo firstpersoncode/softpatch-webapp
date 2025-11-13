@@ -1,9 +1,9 @@
-import { Box, Button, IconButton, Typography } from '@mui/material';
+import { Box, Button, IconButton } from '@mui/material';
 import Link from 'next/link';
-import Logo from '../Logo';
+import Logo from './Logo';
 import { ArrowBack } from '@mui/icons-material';
 
-export default function Header({ logoHref = "/talent", actions, onBack }) {
+export default function Header({ logoHref = "/", actions, onBack }) {
   return (
     <Box
       component='header'

@@ -14,7 +14,7 @@ import {
 } from '@mui/material';
 import { Close, Work } from '@mui/icons-material';
 import { useCallback, useEffect, useState } from 'react';
-import LabeledInput from './LabeledInput';
+import LabeledInput from '../../LabeledInput';
 import FrameworkSelect from '@/components/FrameworkSelect';
 
 const defaultFormState = {

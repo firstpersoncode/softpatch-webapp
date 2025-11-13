@@ -30,10 +30,10 @@ import { useSnackbar } from 'notistack';
 import { useGlobalProvider } from '@/providers/GlobalProvider';
 import { useRouter } from 'next/navigation';
 import { useSaveExperiences } from '@/services/talent/profile';
-import FormSection from '@/components/talent/profile/FormSection';
+import FormSection from '@/components/FormSection';
 import { useTalentProvider } from '@/providers/talent/TalentProvider';
 import ExperienceDialog from '@/components/talent/profile/ExperienceDialog';
-import Header from '@/components/talent/Header';
+import Header from '@/components/Header';
 import ExperienceCard, {
   ExperienceYearBadge,
 } from '@/components/talent/profile/ExperienceCard';
@@ -242,6 +242,7 @@ export default function Experiences() {
     <Container maxWidth='md' sx={{ pb: 4 }}>
       <Header
         onBack={handleBack}
+        logoHref='/talent'
         // actions={<ProfileMenu disabled={submitting} />}
       />
       <Typography

@@ -23,10 +23,10 @@ import { useSnackbar } from 'notistack';
 import { useGlobalProvider } from '@/providers/GlobalProvider';
 import { useRouter } from 'next/navigation';
 import { useSaveProjects } from '@/services/talent/profile';
-import FormSection from '@/components/talent/profile/FormSection';
+import FormSection from '@/components/FormSection';
 import { useTalentProvider } from '@/providers/talent/TalentProvider';
 import ProjectDialog from '@/components/talent/profile/ProjectDialog';
-import Header from '@/components/talent/Header';
+import Header from '@/components/Header';
 import { LOCAL_STORAGE_KEY_PREFIX } from '@/utils/constants';
 
 export default function Projects() {
@@ -232,6 +232,7 @@ export default function Projects() {
     <Container maxWidth='md' sx={{ pb: 4 }}>
       <Header
         onBack={handleBack}
+        logoHref='/talent'
         // actions={<ProfileMenu disabled={submitting} />}
       />
       <Typography

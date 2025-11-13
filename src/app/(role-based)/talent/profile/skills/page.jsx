@@ -22,10 +22,10 @@ import { useSnackbar } from 'notistack';
 import { useGlobalProvider } from '@/providers/GlobalProvider';
 import { useRouter } from 'next/navigation';
 import { useSaveSkills } from '@/services/talent/profile';
-import FormSection from '@/components/talent/profile/FormSection';
+import FormSection from '@/components/FormSection';
 import { useTalentProvider } from '@/providers/talent/TalentProvider';
 import SkillDialog from '@/components/talent/profile/SkillDialog';
-import Header from '@/components/talent/Header';
+import Header from '@/components/Header';
 import SkillCard from '@/components/talent/SkillCard';
 
 export default function Skills() {
@@ -158,6 +158,7 @@ export default function Skills() {
     <Container maxWidth='md' sx={{ pb: 4 }}>
       <Header
         onBack={handleBack}
+        logoHref='/talent'
         // actions={<ProfileMenu disabled={submitting} />}
       />
       <Typography

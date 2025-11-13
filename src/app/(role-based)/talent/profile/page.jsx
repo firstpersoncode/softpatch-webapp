@@ -25,11 +25,11 @@ import { useGlobalProvider } from '@/providers/GlobalProvider';
 import { useRouter } from 'next/navigation';
 import CountrySelect from '@/components/CountrySelect';
 import { useSaveProfile } from '@/services/talent/profile';
-import FormSection from '@/components/talent/profile/FormSection';
-import LabeledInput from '@/components/talent/profile/LabeledInput';
+import FormSection from '@/components/FormSection';
+import LabeledInput from '@/components/LabeledInput';
 import { useTalentProvider } from '@/providers/talent/TalentProvider';
 import { differenceInYears } from 'date-fns';
-import Header from '@/components/talent/Header';
+import Header from '@/components/Header';
 
 export default function Profile() {
   const { enqueueSnackbar } = useSnackbar();
@@ -66,11 +66,7 @@ export default function Profile() {
   }, [form.resume]);
 
   const handleBack = useCallback(() => {
-    if (window.history.length > 1) {
-      router.back();
-    } else {
-      router.replace('/talent');
-    }
+    router.replace('/talent');
   }, [router]);
 
   const validation = useCallback(() => {
@@ -206,6 +202,7 @@ export default function Profile() {
     <Container maxWidth='md' sx={{ pb: 4 }}>
       <Header
         onBack={handleBack}
+        logoHref='/talent'
         // actions={<ProfileMenu disabled={submitting} />}
       />
       <Stack

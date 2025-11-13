@@ -1,0 +1,168 @@
+import { BASE_API_URL } from '@/utils/constants';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import axios from 'axios';
+
+async function getOpenings(filters) {
+  const qs = new URLSearchParams();
+  if (filters.page) qs.append('page', filters.page);
+  if (filters.limit) qs.append('limit', filters.limit);
+  if (filters.sortBy) qs.append('sortBy', filters.sortBy);
+  if (filters.sort) qs.append('sort', filters.sort);
+
+  const res = await axios.get(
+    `${BASE_API_URL}/recruiter/opening?${qs.toString()}`,
+    {
+      withCredentials: true,
+    }
+  );
+
+  return res.data;
+}
+
+export const useGetOpenings = ({ enabled, filters }) => {
+  return useQuery({
+    queryKey: [
+      'recruiter',
+      'opening',
+      'list',
+      filters.page,
+      filters.limit,
+      filters.sortBy,
+      filters.sort,
+    ],
+    queryFn: async () => {
+      return getOpenings(filters);
+    },
+    placeholderData: (prev) => prev,
+    enabled,
+  });
+};
+
+async function countOpenings(filters) {
+  const qs = new URLSearchParams();
+  // if (filters.page) qs.append('page', filters.page);
+  // if (filters.limit) qs.append('limit', filters.limit);
+  // if (filters.sortBy) qs.append('sortBy', filters.sortBy);
+  // if (filters.sort) qs.append('sort', filters.sort);
+
+  const res = await axios.get(
+    `${BASE_API_URL}/recruiter/opening/count?${qs.toString()}`,
+    {
+      withCredentials: true,
+    }
+  );
+
+  return res.data;
+}
+
+export const useCountOpenings = ({ enabled, filters }) => {
+  return useQuery({
+    queryKey: [
+      'recruiter',
+      'opening',
+      'list',
+      'count',
+      // filters.page,
+      // filters.limit,
+      // filters.sortBy,
+      // filters.sort,
+    ],
+    queryFn: async () => {
+      return countOpenings(filters);
+    },
+    placeholderData: (prev) => prev,
+    enabled,
+  });
+};
+
+async function getInactiveOpenings() {
+  const res = await axios.get(`${BASE_API_URL}/recruiter/opening/inactive`, {
+    withCredentials: true,
+  });
+
+  return res.data;
+}
+
+export const useGetInactiveOpenings = ({ enabled }) => {
+  return useQuery({
+    queryKey: ['recruiter', 'opening', 'list', 'inactive'],
+    queryFn: async () => {
+      return getInactiveOpenings();
+    },
+    placeholderData: (prev) => prev,
+    enabled,
+  });
+};
+
+async function finishOpening(id) {
+  const res = await axios.get(
+    `${BASE_API_URL}/recruiter/opening/finish/${id}`,
+    {
+      withCredentials: true,
+    }
+  );
+
+  return res.data;
+}
+
+export const useFinishOpening = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id) => {
+      return finishOpening(id);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ['recruiter', 'opening', 'list'],
+      });
+    },
+  });
+};
+
+async function createOpening(data) {
+  const res = await axios.post(`${BASE_API_URL}/recruiter/opening`, data, {
+    withCredentials: true,
+  });
+
+  return res.data;
+}
+
+export const useCreateOpening = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (data) => {
+      return createOpening(data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ['recruiter', 'opening', 'list'],
+      });
+    },
+  });
+};
+
+async function createOpeningPipeline(data) {
+  const res = await axios.post(
+    `${BASE_API_URL}/recruiter/opening/pipeline`,
+    data,
+    {
+      withCredentials: true,
+    }
+  );
+
+  return res.data;
+}
+
+export const useCreateOpeningPipeline = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (data) => {
+      return createOpeningPipeline(data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ['recruiter', 'opening', 'list'],
+      });
+    },
+  });
+};

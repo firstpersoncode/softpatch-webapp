@@ -26,6 +26,7 @@
     "notistack": "^3.0.2",
     "react": "19.2.0",
     "react-dom": "19.2.0",
+    "react-quill-new": "^3.6.0",
     "react-verification-input": "^4.2.2"
   },
   "devDependencies": {

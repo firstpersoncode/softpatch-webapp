@@ -1,4 +1,5 @@
 import { Geist, Geist_Mono } from 'next/font/google';
+import 'react-quill-new/dist/quill.snow.css';
 import './globals.css';
 import Providers from '@/providers/Providers';
 import GlobalProvider from '@/providers/GlobalProvider';

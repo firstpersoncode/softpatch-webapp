@@ -3,6 +3,7 @@
 import { createContext, useContext } from 'react';
 import { useEntityProvider } from './entity';
 import { useCompanyProvider } from './company';
+import { useOpeningProvider } from './opening';
 
 const defaultContext = {
   entity: {
@@ -23,6 +24,39 @@ const defaultContext = {
     },
     data: null,
   },
+  opening: {
+    count: {
+      query: {
+        isFetching: false,
+        isFetched: false,
+        error: null,
+        status: 'pending',
+      },
+      data: null,
+    },
+    inactive: {
+      query: {
+        isFetching: false,
+        isFetched: false,
+        error: null,
+        status: 'pending',
+      },
+      data: null,
+    },
+    query: {
+      isFetching: false,
+      isFetched: false,
+      error: null,
+      status: 'pending',
+    },
+    data: null,
+    filters: {
+      page: 1,
+      limit: 10,
+      sort: 'desc',
+      sortBy: 'created_at',
+    },
+  },
 };
 
 const RecruiterContext = createContext(defaultContext);
@@ -32,10 +66,17 @@ export default function RecruiterProvider({ children }) {
   const companyContext = useCompanyProvider(defaultContext.company, {
     entity: entityContext,
   });
+  const openingContext = useOpeningProvider(defaultContext.opening, {
+    company: companyContext,
+  });
 
   return (
     <RecruiterContext.Provider
-      value={{ entity: entityContext, company: companyContext }}
+      value={{
+        entity: entityContext,
+        company: companyContext,
+        opening: openingContext,
+      }}
     >
       {children}
     </RecruiterContext.Provider>

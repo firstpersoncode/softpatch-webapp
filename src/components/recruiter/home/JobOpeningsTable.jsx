@@ -28,6 +28,14 @@ import {
   MenuList,
   MenuItem as MenuItemComponent,
   ListItemIcon,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  Grid,
+  CircularProgress,
+  Skeleton,
+  Autocomplete,
+  Popper,
 } from '@mui/material';
 import {
   Edit as EditIcon,
@@ -37,7 +45,17 @@ import {
   Search as SearchIcon,
   MoreVert as MoreVertIcon,
   FilterList as FilterListIcon,
+  DoneAllOutlined,
 } from '@mui/icons-material';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
+import LabeledInput from '@/components/LabeledInput';
+import { DatePicker } from '@mui/x-date-pickers';
+import {
+  useCreateOpeningPipeline,
+  useFinishOpening,
+} from '@/services/recruiter/opening';
 
 // Mock data for demonstration
 const mockJobs = [
@@ -122,8 +140,6 @@ const MenuProps = {
 };
 
 export default function JobOpeningsTable() {
-  const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedTags, setSelectedTags] = useState([]);
   const [selectedWorkSetup, setSelectedWorkSetup] = useState([]);
@@ -131,60 +147,61 @@ export default function JobOpeningsTable() {
   const [selectedLocation, setSelectedLocation] = useState([]);
   const [anchorEl, setAnchorEl] = useState(null);
   const [selectedJobId, setSelectedJobId] = useState(null);
+  const [openCreateOpening, setOpenCreateOpening] = useState(false);
+  const router = useRouter();
+  const {
+    opening: {
+      data: _openings,
+      query: openingQuery,
+      filters,
+      setFilters,
+      count: { data: openingsCount, query: openingsCountQuery },
+      inactive: { data: inactiveOpenings, query: inactiveOpeningsQuery },
+    },
+  } = useRecruiterProvider();
 
-  // Filter jobs based on search and filters
-  const filteredJobs = useMemo(() => {
-    return mockJobs.filter((job) => {
-      const matchesSearch =
-        job.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        job.frameworks.some((tag) =>
-          tag.toLowerCase().includes(searchTerm.toLowerCase())
-        );
+  const createOpeningPipeline = useCreateOpeningPipeline();
+  const finishOpening = useFinishOpening();
 
-      const matchesTags =
-        selectedTags.length === 0 ||
-        selectedTags.some((tag) => job.frameworks.includes(tag));
+  const isLoading =
+    openingQuery.status === 'pending' ||
+    openingsCountQuery.status === 'pending' ||
+    inactiveOpeningsQuery.status === 'pending';
 
-      const matchesWorkSetup =
-        selectedWorkSetup.length === 0 ||
-        selectedWorkSetup.includes(job.workSetup);
-
-      const matchesJobArrangement =
-        selectedJobArrangement.length === 0 ||
-        selectedJobArrangement.includes(job.jobArrangement);
-
-      const matchesLocation =
-        selectedLocation.length === 0 ||
-        selectedLocation.includes(job.location);
-
-      return (
-        matchesSearch &&
-        matchesTags &&
-        matchesWorkSetup &&
-        matchesJobArrangement &&
-        matchesLocation
-      );
+  const openings = useMemo(() => {
+    if (!_openings?.length) return [];
+    return _openings.map((opening) => {
+      const currentPipeline = opening.pipelines?.[0];
+      const isActive = !!currentPipeline && !currentPipeline.finished_at;
+      const totalCandidates = currentPipeline
+        ? currentPipeline.candidates.length
+        : 0;
+      const status = !currentPipeline
+        ? 'Inactive'
+        : isActive
+        ? 'Active'
+        : 'Completed';
+      return {
+        ...opening,
+        totalCandidates,
+        pipelineStartedAt: currentPipeline ? currentPipeline.start_date : null,
+        pipelineFinishedAt: currentPipeline
+          ? isActive
+            ? currentPipeline.end_date
+            : currentPipeline.finished_at
+          : null,
+        isActive,
+        status,
+      };
     });
-  }, [
-    searchTerm,
-    selectedTags,
-    selectedWorkSetup,
-    selectedJobArrangement,
-    selectedLocation,
-  ]);
-
-  const paginatedJobs = useMemo(() => {
-    const start = page * rowsPerPage;
-    return filteredJobs.slice(start, start + rowsPerPage);
-  }, [filteredJobs, page, rowsPerPage]);
+  }, [_openings]);
 
   const handleChangePage = (event, newPage) => {
-    setPage(newPage);
+    setFilters({ page: newPage + 1 });
   };
 
   const handleChangeRowsPerPage = (event) => {
-    setRowsPerPage(parseInt(event.target.value, 10));
-    setPage(0);
+    setFilters({ page: 1, limit: parseInt(event.target.value, 10) });
   };
 
   const handleFilterChange = (filterType, value) => {
@@ -202,7 +219,6 @@ export default function JobOpeningsTable() {
         setSelectedLocation(value);
         break;
     }
-    setPage(0); // Reset to first page when filters change
   };
 
   const handleMenuOpen = (event, jobId) => {
@@ -213,11 +229,6 @@ export default function JobOpeningsTable() {
   const handleMenuClose = () => {
     setAnchorEl(null);
     setSelectedJobId(null);
-  };
-
-  const handleCreateOpening = () => {
-    // TODO: Navigate to create opening page
-    console.log('Create opening clicked');
   };
 
   const handleEditJob = (jobId) => {
@@ -232,15 +243,9 @@ export default function JobOpeningsTable() {
     handleMenuClose();
   };
 
-  const handlePipelineHistory = (jobId) => {
-    // TODO: Navigate to pipeline history page
-    console.log('Pipeline history for job:', jobId);
+  const handleFinishJob = async (jobId) => {
+    await finishOpening.mutateAsync(jobId);
     handleMenuClose();
-  };
-
-  const handleCreateHiringPipeline = (jobId) => {
-    // TODO: Implement create hiring pipeline logic
-    console.log('Create hiring pipeline for job:', jobId);
   };
 
   const formatDate = (dateString) => {
@@ -316,7 +321,7 @@ export default function JobOpeningsTable() {
       <Box
         sx={{
           display: 'flex',
-          justifyContent: {xs: 'flex-end', sm: 'space-between'},
+          justifyContent: { xs: 'flex-end', sm: 'space-between' },
           alignItems: 'center',
           flexWrap: 'wrap',
           mt: { xs: 6, sm: 0 },
@@ -350,8 +355,18 @@ export default function JobOpeningsTable() {
 
         <Button
           variant='contained'
-          startIcon={<AddIcon />}
-          onClick={handleCreateOpening}
+          startIcon={isLoading ? <CircularProgress size={20} /> : <AddIcon />}
+          //   onClick={handleCreateOpening}
+          //   LinkComponent={Link}
+          //   href='/recruiter/opening/create'
+          disabled={isLoading}
+          onClick={() => {
+            if (inactiveOpenings?.length > 0) {
+              setOpenCreateOpening(true);
+            } else {
+              router.push('/recruiter/opening/create');
+            }
+          }}
           sx={{
             borderRadius: 2,
             textTransform: 'none',
@@ -413,7 +428,6 @@ export default function JobOpeningsTable() {
               setSelectedWorkSetup([]);
               setSelectedJobArrangement([]);
               setSelectedLocation([]);
-              setPage(0);
             }}
             sx={{
               color: 'grey.600',
@@ -433,16 +447,23 @@ export default function JobOpeningsTable() {
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell>Frameworks</TableCell>
-              <TableCell>Job Title</TableCell>
-              <TableCell>Total Candidates</TableCell>
-              <TableCell>Hiring Started At</TableCell>
-              <TableCell>Hiring Finished At</TableCell>
-              <TableCell>Actions</TableCell>
+              <TableCell sx={{ fontSize: '.75rem' }}>Frameworks</TableCell>
+              <TableCell sx={{ fontSize: '.75rem' }}>Job Title</TableCell>
+              <TableCell sx={{ fontSize: '.75rem' }}>Candidates</TableCell>
+              <TableCell sx={{ fontSize: '.75rem' }}>Started</TableCell>
+              <TableCell sx={{ fontSize: '.75rem' }}>Finished</TableCell>
+              <TableCell sx={{ fontSize: '.75rem' }}>Status</TableCell>
+              <TableCell sx={{ fontSize: '.75rem' }} />
             </TableRow>
           </TableHead>
           <TableBody>
-            {filteredJobs.length === 0 ? (
+            {openingQuery.status === 'pending' ? (
+              <TableRow>
+                <TableCell colSpan={7} sx={{ textAlign: 'center', py: 8 }}>
+                  <CircularProgress />
+                </TableCell>
+              </TableRow>
+            ) : openings?.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={7} sx={{ textAlign: 'center', py: 8 }}>
                   <Typography variant='h6' color='grey.600' sx={{ mb: 2 }}>
@@ -451,7 +472,9 @@ export default function JobOpeningsTable() {
                   <Button
                     variant='contained'
                     startIcon={<AddIcon />}
-                    onClick={handleCreateOpening}
+                    // onClick={handleCreateOpening}
+                    LinkComponent={Link}
+                    href='/recruiter/opening/create'
                     sx={{ borderRadius: 2 }}
                   >
                     Create Opening
@@ -459,8 +482,21 @@ export default function JobOpeningsTable() {
                 </TableCell>
               </TableRow>
             ) : (
-              paginatedJobs.map((job) => (
-                <TableRow key={job.id} hover>
+              openings.map((job) => (
+                <TableRow
+                  component='a'
+                  LinkComponent={Link}
+                  href={`/recruiter/opening/${job.id}/pipeline`}
+                  sx={{
+                    cursor: 'pointer',
+                  }}
+                  key={job.id}
+                  hover
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    // router.push(`/recruiter/opening/${job.id}/pipeline`);
+                  }}
+                >
                   <TableCell>
                     <Box
                       sx={{
@@ -472,8 +508,8 @@ export default function JobOpeningsTable() {
                     >
                       {job.frameworks.slice(0, 2).map((tag) => (
                         <Chip
-                          key={tag}
-                          label={tag}
+                          key={tag.name}
+                          label={tag.name}
                           size='small'
                           variant='outlined'
                           sx={{
@@ -501,8 +537,28 @@ export default function JobOpeningsTable() {
                   <TableCell>{formatDate(job.pipelineStartedAt)}</TableCell>
                   <TableCell>{formatDate(job.pipelineFinishedAt)}</TableCell>
                   <TableCell>
+                    <Chip
+                      label={job.status}
+                      size='small'
+                      sx={{
+                        bgcolor:
+                          job.status === 'Active'
+                            ? 'info.main'
+                            : job.status === 'Completed'
+                            ? 'success.main'
+                            : '#ccc',
+                        color: job.status !== 'Inactive' ? '#fff' : 'grey.800',
+                        fontWeight: 600,
+                      }}
+                    />
+                  </TableCell>
+                  <TableCell>
                     <IconButton
-                      onClick={(e) => handleMenuOpen(e, job.id)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        e.preventDefault();
+                        handleMenuOpen(e, job.id);
+                      }}
                       size='small'
                     >
                       <MoreVertIcon />
@@ -516,13 +572,17 @@ export default function JobOpeningsTable() {
       </TableContainer>
 
       {/* Pagination */}
-      {filteredJobs.length > 0 && (
+      {!openingsCount || openingsCountQuery.status === 'pending' ? (
+        <Box sx={{ mt: 1, display: 'flex', justifyContent: 'flex-end' }}>
+          <Skeleton width={250} height={50} />
+        </Box>
+      ) : (
         <TablePagination
           component='div'
-          count={filteredJobs.length}
-          page={page}
+          count={openingsCount}
+          page={filters.page - 1}
           onPageChange={handleChangePage}
-          rowsPerPage={rowsPerPage}
+          rowsPerPage={filters.limit}
           onRowsPerPageChange={handleChangeRowsPerPage}
           rowsPerPageOptions={[5, 10, 25, 50]}
         />
@@ -550,16 +610,205 @@ export default function JobOpeningsTable() {
         </MenuItemComponent>
         <MenuItemComponent
           onClick={() => handleDeleteJob(selectedJobId)}
-          disabled={
-            mockJobs.find((job) => job.id === selectedJobId)?.hasActivePipeline
-          }
+          disabled={openings.find((job) => job.id === selectedJobId)?.isActive}
         >
           <ListItemIcon>
             <DeleteIcon fontSize='small' />
           </ListItemIcon>
           Delete Job
         </MenuItemComponent>
+        <MenuItemComponent
+          onClick={() => handleFinishJob(selectedJobId)}
+          disabled={!openings.find((job) => job.id === selectedJobId)?.isActive}
+        >
+          <ListItemIcon>
+            <DoneAllOutlined fontSize='small' />
+          </ListItemIcon>
+          Finish Job
+        </MenuItemComponent>
       </Menu>
+
+      <Dialog
+        open={openCreateOpening}
+        onClose={() => setOpenCreateOpening(false)}
+        maxWidth='sm'
+        fullWidth
+      >
+        {/* Create Opening Form - To be implemented */}
+        <DialogTitle>Create Job Opening</DialogTitle>
+        <DialogContent>
+          <OpeningPipelineForm
+            openings={inactiveOpenings}
+            onSubmit={async (form) => {
+              await createOpeningPipeline.mutateAsync({
+                id: form.company.value,
+                start_date: form.start_date,
+                end_date: form.end_date,
+              });
+              setOpenCreateOpening(false);
+            }}
+          />
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+function OpeningPipelineForm({ onSubmit, openings = [] }) {
+  const [submitting, setSubmitting] = useState(false);
+  const [form, setForm] = useState({
+    company: null,
+    start_date: null,
+    end_date: null,
+  });
+  const [errors, setErrors] = useState({});
+
+  const handleChange = (field, value) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
+    setErrors((prev) => ({ ...prev, [field]: undefined }));
+  };
+
+  const validation = () => {
+    const newErrors = {};
+
+    if (!form.company) {
+      newErrors.company = 'Job opening is required';
+    }
+
+    if (!form.start_date) {
+      newErrors.start_date = 'Start date is required';
+    }
+
+    if (form.end_date && new Date(form.end_date) < new Date(form.start_date)) {
+      newErrors.end_date = 'End date cannot be before start date';
+    }
+
+    setErrors(newErrors);
+
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSubmit = async () => {
+    if (validation()) {
+      setSubmitting(true);
+      await onSubmit(form);
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <>
+      <Grid container spacing={3}>
+        <Grid size={{ xs: 12, md: 8 }}>
+          <LabeledInput label='Select Job' required>
+            <Autocomplete
+              isOptionEqualToValue={(option, v) => option.value === v}
+              getOptionLabel={(option) => option.label ?? option}
+              options={openings.map((o) => ({ label: o.title, value: o.id }))}
+              onChange={(_, value) => handleChange('company', value)}
+              disableClearable
+              value={form.company}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  fullWidth
+                  error={Boolean(errors.company)}
+                  helperText={errors.company}
+                />
+              )}
+              slots={{
+                popper: (props) => {
+                  return (
+                    <Popper {...props}>
+                      {props.children}
+                      <Paper sx={{ p: 1, bgcolor: 'background.paper' }}>
+                        <Button
+                          fullWidth
+                          variant='outlined'
+                          size='small'
+                          LinkComponent={Link}
+                          href='/recruiter/opening/create'
+                          sx={{ textTransform: 'none' }}
+                          startIcon={<AddIcon />}
+                          onMouseDown={(e) => {
+                            e.defaultMuiPrevented = true;
+                            e.preventDefault();
+                            e.stopPropagation();
+                          }}
+                        >
+                          Create New Job Opening
+                        </Button>
+                      </Paper>
+                    </Popper>
+                  );
+                },
+              }}
+            />
+          </LabeledInput>
+        </Grid>
+
+        <Grid size={{ xs: 12, md: 6 }}>
+          <LabeledInput label='Started at' required>
+            <DatePicker
+              value={form.start_date}
+              onChange={(v) => {
+                if (form.end_date && new Date(v) > new Date(form.end_date)) {
+                  handleChange('end_date', null);
+                }
+
+                handleChange('start_date', v);
+              }}
+              minDate={new Date()}
+              slotProps={{
+                textField: {
+                  id: 'start_date',
+                  name: 'start_date',
+                  fullWidth: true,
+                  error: Boolean(errors.start_date),
+                  helperText: errors.start_date,
+                  size: 'small',
+                },
+              }}
+            />
+          </LabeledInput>
+        </Grid>
+
+        <Grid size={{ xs: 12, md: 6 }}>
+          <LabeledInput label='Finished at'>
+            <DatePicker
+              value={form.end_date}
+              onChange={(v) => handleChange('end_date', v)}
+              minDate={new Date(form.start_date)}
+              slotProps={{
+                textField: {
+                  id: 'end_date',
+                  name: 'end_date',
+                  fullWidth: true,
+                  error: Boolean(errors.end_date),
+                  helperText: errors.end_date,
+                  size: 'small',
+                },
+              }}
+            />
+          </LabeledInput>
+        </Grid>
+      </Grid>
+
+      <Box
+        sx={{
+          textAlign: 'right',
+          mt: 4,
+        }}
+      >
+        <Button
+          variant='contained'
+          color='primary'
+          onClick={handleSubmit}
+          disabled={submitting}
+        >
+          {submitting ? 'Submitting...' : 'Submit'}
+        </Button>
+      </Box>
     </>
   );
 }

@@ -80,7 +80,6 @@ export default function Profile() {
 
     if (form.company_website && form.company_website.trim() !== '') {
       try {
-        // eslint-disable-next-line no-new
         new URL(form.company_website.trim());
       } catch (e) {
         errs.company_website = 'Invalid URL';

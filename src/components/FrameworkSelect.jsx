@@ -10,7 +10,18 @@ import { useGetFrameworks } from '@/services/framework';
 const filter = createFilterOptions();
 
 export default forwardRef(function FrameworkSelect(
-  { value, label, placeholder, onChange, error, helperText, multiple = true },
+  {
+    value,
+    label,
+    placeholder,
+    onChange,
+    error,
+    helperText,
+    multiple = true,
+    disableCloseOnSelect = false,
+    textFieldProps,
+    limitTags,
+  },
   ref
 ) {
   const [open, setOpen] = useState(false);
@@ -24,6 +35,7 @@ export default forwardRef(function FrameworkSelect(
 
   return (
     <Autocomplete
+      limitTags={limitTags}
       multiple={multiple}
       isOptionEqualToValue={(option, value) => option?.name === value?.name}
       value={value}
@@ -52,6 +64,7 @@ export default forwardRef(function FrameworkSelect(
       loading={loading}
       onChange={onChange}
       disableClearable
+      disableCloseOnSelect={disableCloseOnSelect}
       ChipProps={{ color: 'primary' }}
       open={open}
       onOpen={() => {
@@ -63,6 +76,7 @@ export default forwardRef(function FrameworkSelect(
       renderInput={(params) => (
         <TextField
           {...params}
+          {...textFieldProps}
           inputRef={ref}
           fullWidth
           label={label}
@@ -79,6 +93,7 @@ export default forwardRef(function FrameworkSelect(
           }
           InputProps={{
             ...params.InputProps,
+            ...textFieldProps?.InputProps,
             endAdornment: (
               <>
                 {loading ? (

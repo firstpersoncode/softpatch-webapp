@@ -42,6 +42,9 @@ export const useSwitchCompany = () => {
       queryClient.invalidateQueries({
         queryKey: ['recruiter', 'common', 'entity'],
       });
+      queryClient.invalidateQueries({
+        queryKey: ['recruiter', 'opening', 'list'],
+      });
     },
   });
 };

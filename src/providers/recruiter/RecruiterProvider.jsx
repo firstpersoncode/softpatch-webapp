@@ -55,7 +55,22 @@ const defaultContext = {
       limit: 10,
       sort: 'desc',
       sortBy: 'created_at',
+      search: '',
+      frameworks: [],
+      work_setup: [],
+      job_arrangement: [],
+      location: [],
     },
+    openingDetails: {
+      query: {
+        isFetching: false,
+        isFetched: false,
+        error: null,
+        status: 'pending',
+      },
+      data: null,
+    },
+    selectedOpening: null,
   },
 };
 

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import {
   Box,
   Paper,
@@ -15,17 +15,9 @@ import {
   IconButton,
   Typography,
   TextField,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
   Chip,
   Stack,
-  OutlinedInput,
-  ListItemText,
-  Checkbox,
   Menu,
-  MenuList,
   MenuItem as MenuItemComponent,
   ListItemIcon,
   Dialog,
@@ -36,16 +28,21 @@ import {
   Skeleton,
   Autocomplete,
   Popper,
+  TableSortLabel,
+  Collapse,
+  useMediaQuery,
+  useTheme,
+  Badge,
 } from '@mui/material';
 import {
   Edit as EditIcon,
   Delete as DeleteIcon,
-  History as HistoryIcon,
   Add as AddIcon,
   Search as SearchIcon,
   MoreVert as MoreVertIcon,
-  FilterList as FilterListIcon,
   DoneAllOutlined,
+  Clear,
+  FilterList,
 } from '@mui/icons-material';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -56,98 +53,18 @@ import {
   useCreateOpeningPipeline,
   useFinishOpening,
 } from '@/services/recruiter/opening';
-
-// Mock data for demonstration
-const mockJobs = [
-  {
-    id: 1,
-    title: 'Senior Frontend Developer',
-    frameworks: ['React', 'TypeScript', 'Next.js'],
-    createdAt: '2025-01-15',
-    totalCandidates: 23,
-    pipelineStartedAt: '2025-01-20',
-    pipelineFinishedAt: null,
-    workSetup: 'Remote',
-    jobArrangement: 'Full-time',
-    location: 'San Francisco, CA',
-    hasActivePipeline: true,
-  },
-  {
-    id: 2,
-    title: 'Full Stack Engineer',
-    frameworks: ['Node.js', 'React', 'MongoDB'],
-    createdAt: '2025-01-10',
-    totalCandidates: null,
-    pipelineStartedAt: null,
-    pipelineFinishedAt: null,
-    workSetup: 'Hybrid',
-    jobArrangement: 'Full-time',
-    location: 'New York, NY',
-    hasActivePipeline: false,
-  },
-  {
-    id: 3,
-    title: 'DevOps Engineer',
-    frameworks: ['AWS', 'Docker', 'Kubernetes'],
-    createdAt: '2025-01-05',
-    totalCandidates: 15,
-    pipelineStartedAt: '2025-01-12',
-    pipelineFinishedAt: '2025-01-25',
-    workSetup: 'On-site',
-    jobArrangement: 'Contract',
-    location: 'Austin, TX',
-    hasActivePipeline: false,
-  },
-];
-
-// Filter options
-const tagOptions = [
-  'React',
-  'TypeScript',
-  'Next.js',
-  'Node.js',
-  'MongoDB',
-  'AWS',
-  'Docker',
-  'Kubernetes',
-  'Python',
-  'Java',
-];
-const workSetupOptions = ['Remote', 'Hybrid', 'On-site'];
-const jobArrangementOptions = [
-  'Full-time',
-  'Part-time',
-  'Contract',
-  'Freelance',
-];
-const locationOptions = [
-  'San Francisco, CA',
-  'New York, NY',
-  'Austin, TX',
-  'Seattle, WA',
-  'Boston, MA',
-];
-
-const ITEM_HEIGHT = 48;
-const ITEM_PADDING_TOP = 8;
-const MenuProps = {
-  PaperProps: {
-    style: {
-      maxHeight: ITEM_HEIGHT * 4.5 + ITEM_PADDING_TOP,
-      width: 250,
-    },
-  },
-};
+import FrameworkSelect from '@/components/FrameworkSelect';
+import { WORK_SETUP, JOB_ARRANGEMENTS } from '@/utils/constants';
+import { COUNTRIES } from '@/utils/countries';
 
 export default function JobOpeningsTable() {
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedTags, setSelectedTags] = useState([]);
-  const [selectedWorkSetup, setSelectedWorkSetup] = useState([]);
-  const [selectedJobArrangement, setSelectedJobArrangement] = useState([]);
-  const [selectedLocation, setSelectedLocation] = useState([]);
   const [anchorEl, setAnchorEl] = useState(null);
   const [selectedJobId, setSelectedJobId] = useState(null);
   const [openCreateOpening, setOpenCreateOpening] = useState(false);
+  const [openFilters, setOpenFilters] = useState(true);
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const router = useRouter();
   const {
     opening: {
@@ -204,23 +121,6 @@ export default function JobOpeningsTable() {
     setFilters({ page: 1, limit: parseInt(event.target.value, 10) });
   };
 
-  const handleFilterChange = (filterType, value) => {
-    switch (filterType) {
-      case 'frameworks':
-        setSelectedTags(value);
-        break;
-      case 'workSetup':
-        setSelectedWorkSetup(value);
-        break;
-      case 'jobArrangement':
-        setSelectedJobArrangement(value);
-        break;
-      case 'location':
-        setSelectedLocation(value);
-        break;
-    }
-  };
-
   const handleMenuOpen = (event, jobId) => {
     setAnchorEl(event.currentTarget);
     setSelectedJobId(jobId);
@@ -232,8 +132,7 @@ export default function JobOpeningsTable() {
   };
 
   const handleEditJob = (jobId) => {
-    // TODO: Navigate to edit job page
-    console.log('Edit job:', jobId);
+    router.push(`/recruiter/opening/${jobId}/edit`);
     handleMenuClose();
   };
 
@@ -253,75 +152,13 @@ export default function JobOpeningsTable() {
     return new Date(dateString).toLocaleDateString();
   };
 
-  const renderMultiSelect = (label, value, options, onChange, filterType) => (
-    <FormControl
-      size='small'
-      sx={{
-        minWidth: 160,
-        '& .MuiOutlinedInput-root': {
-          backgroundColor: 'grey.50',
-          borderRadius: 2,
-          '&:hover': {
-            backgroundColor: 'grey.100',
-          },
-          '&.Mui-focused': {
-            backgroundColor: 'background.paper',
-          },
-        },
-      }}
-    >
-      <InputLabel size='small'>{label}</InputLabel>
-      <Select
-        multiple
-        size='small'
-        value={value}
-        onChange={(e) => onChange(filterType, e.target.value)}
-        input={<OutlinedInput label={label} size='small' />}
-        renderValue={(selected) =>
-          selected.length === 0 ? (
-            <Typography variant='body2' color='grey.500'>
-              {label}
-            </Typography>
-          ) : (
-            <Typography variant='body2' color='primary.main'>
-              {selected.length} selected
-            </Typography>
-          )
-        }
-        MenuProps={{
-          PaperProps: {
-            style: {
-              maxHeight: 200,
-              borderRadius: 12,
-              marginTop: 4,
-            },
-          },
-        }}
-      >
-        {options.map((option) => (
-          <MenuItem key={option} value={option} sx={{ py: 0.5 }}>
-            <Checkbox
-              checked={value.indexOf(option) > -1}
-              size='small'
-              sx={{ mr: 1 }}
-            />
-            <ListItemText
-              primary={option}
-              primaryTypographyProps={{ variant: 'body2' }}
-            />
-          </MenuItem>
-        ))}
-      </Select>
-    </FormControl>
-  );
-
   return (
     <>
       {/* Header */}
       <Box
         sx={{
           display: 'flex',
-          justifyContent: { xs: 'flex-end', sm: 'space-between' },
+          justifyContent: 'space-between',
           alignItems: 'center',
           flexWrap: 'wrap',
           mt: { xs: 6, sm: 0 },
@@ -329,29 +166,60 @@ export default function JobOpeningsTable() {
           gap: 2,
         }}
       >
-        <TextField
-          placeholder='Search jobs...'
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          size='small'
+        <Stack
+          direction='row'
+          spacing={2}
           sx={{
             order: { xs: 1, sm: 0 },
-            minWidth: { xs: '100%', sm: 300 },
-            '& .MuiOutlinedInput-root': {
-              backgroundColor: 'grey.50',
+          }}
+        >
+          <TextField
+            placeholder='Search jobs...'
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            size='small'
+            sx={{
+              minWidth: { xs: 'none', sm: 300 },
+              '& .MuiOutlinedInput-root': {
+                backgroundColor: 'grey.50',
+                borderRadius: 2,
+                '&:hover': {
+                  backgroundColor: 'grey.100',
+                },
+                '&.Mui-focused': {
+                  backgroundColor: 'background.paper',
+                },
+              },
+            }}
+            InputProps={{
+              endAdornment: searchTerm ? (
+                <IconButton
+                  onClick={() => {
+                    setSearchTerm('');
+                    setFilters({ search: '' });
+                  }}
+                  edge='end'
+                >
+                  <Clear />
+                </IconButton>
+              ) : undefined,
+            }}
+          />
+          <Button
+            disabled={isLoading || !searchTerm}
+            variant='contained'
+            size='small'
+            startIcon={<SearchIcon />}
+            sx={{
               borderRadius: 2,
-              '&:hover': {
-                backgroundColor: 'grey.100',
-              },
-              '&.Mui-focused': {
-                backgroundColor: 'background.paper',
-              },
-            },
-          }}
-          InputProps={{
-            startAdornment: <SearchIcon sx={{ color: 'grey.500', mr: 1 }} />,
-          }}
-        />
+              textTransform: 'none',
+              fontSize: '.85rem',
+            }}
+            onClick={() => setFilters({ search: searchTerm })}
+          >
+            Search
+          </Button>
+        </Stack>
 
         <Button
           variant='contained'
@@ -359,6 +227,7 @@ export default function JobOpeningsTable() {
           //   onClick={handleCreateOpening}
           //   LinkComponent={Link}
           //   href='/recruiter/opening/create'
+          size='large'
           disabled={isLoading}
           onClick={() => {
             if (inactiveOpenings?.length > 0) {
@@ -371,76 +240,145 @@ export default function JobOpeningsTable() {
             borderRadius: 2,
             textTransform: 'none',
             order: { xs: 0, sm: 1 },
+            fontSize: '1rem',
           }}
         >
           Create Opening
         </Button>
       </Box>
 
-      <Box
-        sx={{
-          display: 'flex',
-          gap: 1.5,
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          mb: 2,
-        }}
-      >
-        {renderMultiSelect(
-          'Frameworks',
-          selectedTags,
-          tagOptions,
-          handleFilterChange,
-          'frameworks'
-        )}
-        {renderMultiSelect(
-          'Work Setup',
-          selectedWorkSetup,
-          workSetupOptions,
-          handleFilterChange,
-          'workSetup'
-        )}
-        {renderMultiSelect(
-          'Arrangement',
-          selectedJobArrangement,
-          jobArrangementOptions,
-          handleFilterChange,
-          'jobArrangement'
-        )}
-        {renderMultiSelect(
-          'Location',
-          selectedLocation,
-          locationOptions,
-          handleFilterChange,
-          'location'
-        )}
-
-        {/* Clear Filters */}
-        {(selectedTags.length ||
-          selectedWorkSetup.length ||
-          selectedJobArrangement.length ||
-          selectedLocation.length) > 0 && (
+      {isMobile && (
+        <Badge
+          badgeContent={
+            openFilters
+              ? undefined
+              : filters.frameworks.length +
+                filters.work_setup.length +
+                filters.job_arrangement.length +
+                filters.location.length
+          }
+          color='error'
+        >
           <Button
-            variant='text'
-            size='small'
-            onClick={() => {
-              setSelectedTags([]);
-              setSelectedWorkSetup([]);
-              setSelectedJobArrangement([]);
-              setSelectedLocation([]);
-            }}
-            sx={{
-              color: 'grey.600',
-              fontSize: '0.75rem',
-              textTransform: 'none',
-              minWidth: 'auto',
-              px: 1,
-            }}
+            variant={!openFilters ? 'outlined' : undefined}
+            onClick={() => setOpenFilters(!openFilters)}
+            sx={{ mb: 2 }}
+            startIcon={openFilters ? <Clear /> : <FilterList />}
           >
-            Clear all
+            Filters
           </Button>
-        )}
-      </Box>
+        </Badge>
+      )}
+
+      <Collapse in={openFilters || !isMobile}>
+        <Box
+          sx={{
+            display: 'flex',
+            gap: 1.5,
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            mb: 2,
+          }}
+        >
+          {/* Frameworks Filter */}
+          <Box sx={{ minWidth: 180 }}>
+            <FrameworkSelect
+              limitTags={3}
+              value={filters.frameworks}
+              placeholder='Frameworks'
+              disableCloseOnSelect
+              onChange={(_, v) => setFilters({ frameworks: v })}
+              textFieldProps={{
+                size: 'small',
+                placeholder: 'Frameworks',
+              }}
+            />
+          </Box>
+
+          {/* Work Setup Filter */}
+          <Box sx={{ minWidth: 180 }}>
+            <Autocomplete
+              multiple
+              limitTags={3}
+              options={WORK_SETUP}
+              value={filters.work_setup}
+              disableClearable
+              disableCloseOnSelect
+              onChange={(_, v) => setFilters({ work_setup: v })}
+              renderInput={(params) => (
+                <TextField {...params} placeholder='Work Setup' size='small' />
+              )}
+              ChipProps={{ color: 'primary' }}
+            />
+          </Box>
+
+          {/* Job Arrangement Filter */}
+          <Box sx={{ minWidth: 180 }}>
+            <Autocomplete
+              multiple
+              limitTags={3}
+              options={JOB_ARRANGEMENTS}
+              disableClearable
+              value={filters.job_arrangement}
+              onChange={(_, v) => setFilters({ job_arrangement: v })}
+              disableCloseOnSelect
+              renderInput={(params) => (
+                <TextField {...params} placeholder='Arrangement' size='small' />
+              )}
+              ChipProps={{ color: 'primary' }}
+            />
+          </Box>
+
+          {/* Location Filter */}
+          <Box sx={{ minWidth: 180 }}>
+            <Autocomplete
+              multiple
+              limitTags={3}
+              options={COUNTRIES}
+              disableClearable
+              value={filters.location}
+              onChange={(_, v) => setFilters({ location: v })}
+              getOptionLabel={(option) => option.label || option}
+              isOptionEqualToValue={(option, value) =>
+                option.label === value.label
+              }
+              disableCloseOnSelect
+              renderInput={(params) => (
+                <TextField {...params} placeholder='Location' size='small' />
+              )}
+              ChipProps={{ color: 'primary' }}
+            />
+          </Box>
+
+          {/* Clear Filters */}
+          {(filters.frameworks.length ||
+            filters.work_setup.length ||
+            filters.job_arrangement.length ||
+            filters.location.length) > 0 && (
+            <Button
+              variant='text'
+              size='small'
+              onClick={() => {
+                setFilters({
+                  frameworks: [],
+                  work_setup: [],
+                  job_arrangement: [],
+                  location: [],
+                });
+              }}
+              sx={{
+                color: 'grey.600',
+                fontSize: '0.75rem',
+                textTransform: 'none',
+                minWidth: 'auto',
+                px: 1,
+              }}
+            >
+              Clear all
+            </Button>
+          )}
+        </Box>
+      </Collapse>
 
       {/* Table */}
       <TableContainer component={Paper}>
@@ -448,11 +386,99 @@ export default function JobOpeningsTable() {
           <TableHead>
             <TableRow>
               <TableCell sx={{ fontSize: '.75rem' }}>Frameworks</TableCell>
-              <TableCell sx={{ fontSize: '.75rem' }}>Job Title</TableCell>
-              <TableCell sx={{ fontSize: '.75rem' }}>Candidates</TableCell>
-              <TableCell sx={{ fontSize: '.75rem' }}>Started</TableCell>
-              <TableCell sx={{ fontSize: '.75rem' }}>Finished</TableCell>
-              <TableCell sx={{ fontSize: '.75rem' }}>Status</TableCell>
+              <TableCell sx={{ fontSize: '.75rem' }}>
+                <TableSortLabel
+                  active={filters.sortBy === 'title'}
+                  direction={filters.sortBy === 'title' ? filters.sort : 'asc'}
+                  onClick={() => {
+                    setFilters({
+                      sortBy: 'title',
+                      sort:
+                        filters.sortBy === 'title' && filters.sort === 'asc'
+                          ? 'desc'
+                          : 'asc',
+                    });
+                  }}
+                >
+                  Job Title
+                </TableSortLabel>
+              </TableCell>
+              <TableCell sx={{ fontSize: '.75rem' }}>
+                <TableSortLabel
+                  active={filters.sortBy === 'candidates'}
+                  direction={
+                    filters.sortBy === 'candidates' ? filters.sort : 'asc'
+                  }
+                  onClick={() => {
+                    setFilters({
+                      sortBy: 'candidates',
+                      sort:
+                        filters.sortBy === 'candidates' &&
+                        filters.sort === 'asc'
+                          ? 'desc'
+                          : 'asc',
+                    });
+                  }}
+                >
+                  Candidates
+                </TableSortLabel>
+              </TableCell>
+              <TableCell sx={{ fontSize: '.75rem' }}>
+                <TableSortLabel
+                  active={filters.sortBy === 'start_date'}
+                  direction={
+                    filters.sortBy === 'start_date' ? filters.sort : 'asc'
+                  }
+                  onClick={() => {
+                    setFilters({
+                      sortBy: 'start_date',
+                      sort:
+                        filters.sortBy === 'start_date' &&
+                        filters.sort === 'asc'
+                          ? 'desc'
+                          : 'asc',
+                    });
+                  }}
+                >
+                  Started
+                </TableSortLabel>
+              </TableCell>
+              <TableCell sx={{ fontSize: '.75rem' }}>
+                <TableSortLabel
+                  active={filters.sortBy === 'end_date'}
+                  direction={
+                    filters.sortBy === 'end_date' ? filters.sort : 'asc'
+                  }
+                  onClick={() => {
+                    setFilters({
+                      sortBy: 'end_date',
+                      sort:
+                        filters.sortBy === 'end_date' && filters.sort === 'asc'
+                          ? 'desc'
+                          : 'asc',
+                    });
+                  }}
+                >
+                  Ended
+                </TableSortLabel>
+              </TableCell>
+              <TableCell sx={{ fontSize: '.75rem' }}>
+                <TableSortLabel
+                  active={filters.sortBy === 'status'}
+                  direction={filters.sortBy === 'status' ? filters.sort : 'asc'}
+                  onClick={() => {
+                    setFilters({
+                      sortBy: 'status',
+                      sort:
+                        filters.sortBy === 'status' && filters.sort === 'asc'
+                          ? 'desc'
+                          : 'asc',
+                    });
+                  }}
+                >
+                  Status
+                </TableSortLabel>
+              </TableCell>
               <TableCell sx={{ fontSize: '.75rem' }} />
             </TableRow>
           </TableHead>
@@ -624,7 +650,7 @@ export default function JobOpeningsTable() {
           <ListItemIcon>
             <DoneAllOutlined fontSize='small' />
           </ListItemIcon>
-          Finish Job
+          Finish Opening
         </MenuItemComponent>
       </Menu>
 

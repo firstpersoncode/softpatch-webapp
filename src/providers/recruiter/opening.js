@@ -1,11 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useCountOpenings, useGetInactiveOpenings, useGetOpenings } from '@/services/recruiter/opening';
+import { useCountOpenings, useGetInactiveOpenings, useGetOpeningById, useGetOpenings } from '@/services/recruiter/opening';
 
 export function useOpeningProvider(defaultContext, { company }) {
   const [isReady, setIsReady] = useState(false);
   const [filters, _setFilters] = useState(defaultContext.filters);
+  const [selectedOpening, setSelectedOpening] = useState(defaultContext.selectedOpening);
+
   const { data, ...query } = useGetOpenings({
     enabled: isReady && !!company.data,
     filters,
@@ -18,6 +20,13 @@ export function useOpeningProvider(defaultContext, { company }) {
 
   const { data: inactive, ...inactiveQuery } = useGetInactiveOpenings({
     enabled: isReady && !!company.data,
+  });
+
+  console.log('selectedOpening',selectedOpening)
+
+  const { data: openingDetails, ...openingDetailsQuery } = useGetOpeningById({
+    enabled: isReady && !!selectedOpening,
+    id: selectedOpening,
   });
 
   const setFilters = (newFilters) => {
@@ -38,5 +47,8 @@ export function useOpeningProvider(defaultContext, { company }) {
     setFilters,
     count: { data: count, query: countQuery },
     inactive: { data: inactive, query: inactiveQuery },
+    openingDetails: { data: openingDetails, query: openingDetailsQuery },
+    selectedOpening,
+    setSelectedOpening,
   };
 }

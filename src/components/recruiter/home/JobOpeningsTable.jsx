@@ -27,7 +27,6 @@ import {
   CircularProgress,
   Skeleton,
   Autocomplete,
-  Popper,
   TableSortLabel,
   Collapse,
   useMediaQuery,
@@ -51,6 +50,7 @@ import LabeledInput from '@/components/LabeledInput';
 import { DatePicker } from '@mui/x-date-pickers';
 import {
   useCreateOpeningPipeline,
+  useDeleteOpening,
   useFinishOpening,
 } from '@/services/recruiter/opening';
 import FrameworkSelect from '@/components/FrameworkSelect';
@@ -63,6 +63,7 @@ export default function JobOpeningsTable() {
   const [selectedJobId, setSelectedJobId] = useState(null);
   const [openCreateOpening, setOpenCreateOpening] = useState(false);
   const [openFilters, setOpenFilters] = useState(true);
+  const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const router = useRouter();
@@ -73,40 +74,32 @@ export default function JobOpeningsTable() {
       filters,
       setFilters,
       count: { data: openingsCount, query: openingsCountQuery },
-      inactive: { data: inactiveOpenings, query: inactiveOpeningsQuery },
     },
   } = useRecruiterProvider();
 
   const createOpeningPipeline = useCreateOpeningPipeline();
   const finishOpening = useFinishOpening();
+  const deleteOpening = useDeleteOpening();
 
   const isLoading =
     openingQuery.status === 'pending' ||
-    openingsCountQuery.status === 'pending' ||
-    inactiveOpeningsQuery.status === 'pending';
+    openingsCountQuery.status === 'pending';
 
   const openings = useMemo(() => {
     if (!_openings?.length) return [];
     return _openings.map((opening) => {
-      const currentPipeline = opening.pipelines?.[0];
-      const isActive = !!currentPipeline && !currentPipeline.finished_at;
+      const currentPipeline = opening.pipelines?.find(
+        (pipeline) => !pipeline.finished_at
+      );
+      const isActive = !!currentPipeline;
       const totalCandidates = currentPipeline
         ? currentPipeline.candidates.length
         : 0;
-      const status = !currentPipeline
-        ? 'Inactive'
-        : isActive
-        ? 'Active'
-        : 'Completed';
+      const status = isActive ? 'Active' : 'Completed';
       return {
         ...opening,
         totalCandidates,
         pipelineStartedAt: currentPipeline ? currentPipeline.start_date : null,
-        pipelineFinishedAt: currentPipeline
-          ? isActive
-            ? currentPipeline.end_date
-            : currentPipeline.finished_at
-          : null,
         isActive,
         status,
       };
@@ -136,9 +129,27 @@ export default function JobOpeningsTable() {
     handleMenuClose();
   };
 
-  const handleDeleteJob = (jobId) => {
-    // TODO: Implement delete job logic
-    console.log('Delete job:', jobId);
+  const handleDeleteJob = () => {
+    setOpenDeleteDialog(true);
+  };
+
+  const confirmDeleteJob = async (jobId) => {
+    await deleteOpening.mutateAsync(jobId);
+    setOpenDeleteDialog(false);
+    handleMenuClose();
+  };
+
+  const handleStartJob = () => {
+    setOpenCreateOpening(true);
+  };
+
+  const handleCreateOpening = async (form, jobId) => {
+    await createOpeningPipeline.mutateAsync({
+      id: jobId,
+      start_date: form.start_date,
+      end_date: form.end_date,
+    });
+    setOpenCreateOpening(false);
     handleMenuClose();
   };
 
@@ -224,18 +235,10 @@ export default function JobOpeningsTable() {
         <Button
           variant='contained'
           startIcon={isLoading ? <CircularProgress size={20} /> : <AddIcon />}
-          //   onClick={handleCreateOpening}
-          //   LinkComponent={Link}
-          //   href='/recruiter/opening/create'
+          LinkComponent={Link}
+          href='/recruiter/opening/create'
           size='large'
           disabled={isLoading}
-          onClick={() => {
-            if (inactiveOpenings?.length > 0) {
-              setOpenCreateOpening(true);
-            } else {
-              router.push('/recruiter/opening/create');
-            }
-          }}
           sx={{
             borderRadius: 2,
             textTransform: 'none',
@@ -243,7 +246,7 @@ export default function JobOpeningsTable() {
             fontSize: '1rem',
           }}
         >
-          Create Opening
+          Create Job
         </Button>
       </Box>
 
@@ -491,18 +494,18 @@ export default function JobOpeningsTable() {
             ) : (
               openings.map((job) => (
                 <TableRow
-                  component='a'
-                  LinkComponent={Link}
-                  href={`/recruiter/opening/${job.id}/pipeline`}
-                  sx={{
-                    cursor: 'pointer',
-                  }}
+                  // component='a'
+                  // LinkComponent={Link}
+                  // href={`/recruiter/opening/${job.id}/pipeline`}
+                  // sx={{
+                  //   cursor: 'pointer',
+                  // }}
                   key={job.id}
                   hover
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    // router.push(`/recruiter/opening/${job.id}/pipeline`);
-                  }}
+                  // onClick={(e) => {
+                  //   e.stopPropagation();
+                  //   // router.push(`/recruiter/opening/${job.id}/pipeline`);
+                  // }}
                 >
                   <TableCell>
                     <Box
@@ -615,7 +618,7 @@ export default function JobOpeningsTable() {
           Edit Job
         </MenuItemComponent>
         <MenuItemComponent
-          onClick={() => handleDeleteJob(selectedJobId)}
+          onClick={handleDeleteJob}
           disabled={openings.find((job) => job.id === selectedJobId)?.isActive}
         >
           <ListItemIcon>
@@ -623,15 +626,27 @@ export default function JobOpeningsTable() {
           </ListItemIcon>
           Delete Job
         </MenuItemComponent>
-        <MenuItemComponent
-          onClick={() => handleFinishJob(selectedJobId)}
-          disabled={!openings.find((job) => job.id === selectedJobId)?.isActive}
-        >
-          <ListItemIcon>
-            <DoneAllOutlined fontSize='small' />
-          </ListItemIcon>
-          Finish Opening
-        </MenuItemComponent>
+        {openings.find((job) => job.id === selectedJobId)?.isActive ? (
+          <MenuItemComponent
+            onClick={() => handleFinishJob(selectedJobId)}
+            // disabled={!openings.find((job) => job.id === selectedJobId)?.isActive}
+          >
+            <ListItemIcon>
+              <DoneAllOutlined fontSize='small' />
+            </ListItemIcon>
+            Finish Opening
+          </MenuItemComponent>
+        ) : (
+          <MenuItemComponent
+            onClick={handleStartJob}
+            // disabled={!openings.find((job) => job.id === selectedJobId)?.isActive}
+          >
+            <ListItemIcon>
+              <AddIcon fontSize='small' />
+            </ListItemIcon>
+            Create Opening
+          </MenuItemComponent>
+        )}
       </Menu>
 
       <Dialog
@@ -640,30 +655,64 @@ export default function JobOpeningsTable() {
         maxWidth='sm'
         fullWidth
       >
-        {/* Create Opening Form - To be implemented */}
-        <DialogTitle>Create Job Opening</DialogTitle>
+        <DialogTitle>Start Opening</DialogTitle>
         <DialogContent>
           <OpeningPipelineForm
-            openings={inactiveOpenings}
-            onSubmit={async (form) => {
-              await createOpeningPipeline.mutateAsync({
-                id: form.company.value,
-                start_date: form.start_date,
-                end_date: form.end_date,
-              });
-              setOpenCreateOpening(false);
+            onSubmit={(form) => {
+              handleCreateOpening(form, selectedJobId);
             }}
           />
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={openDeleteDialog}
+        onClose={() => setOpenDeleteDialog(false)}
+        maxWidth='xs'
+        fullWidth
+        PaperProps={{
+          elevation: 2,
+          sx: { borderRadius: 2 },
+        }}
+      >
+        <DialogTitle>Confirm Delete</DialogTitle>
+        <DialogContent sx={{ pt: 3, pb: 4 }}>
+          <Typography sx={{ mb: 3 }}>
+            Are you sure you want to delete this job opening? This action cannot
+            be undone.
+          </Typography>
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'flex-end',
+              gap: 2,
+            }}
+          >
+            <Button
+              variant='outlined'
+              onClick={() => setOpenDeleteDialog(false)}
+              sx={{ textTransform: 'none' }}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant='contained'
+              color='error'
+              onClick={() => confirmDeleteJob(selectedJobId)}
+              sx={{ textTransform: 'none' }}
+            >
+              Delete
+            </Button>
+          </Box>
         </DialogContent>
       </Dialog>
     </>
   );
 }
 
-function OpeningPipelineForm({ onSubmit, openings = [] }) {
+function OpeningPipelineForm({ onSubmit }) {
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({
-    company: null,
     start_date: null,
     end_date: null,
   });
@@ -676,10 +725,6 @@ function OpeningPipelineForm({ onSubmit, openings = [] }) {
 
   const validation = () => {
     const newErrors = {};
-
-    if (!form.company) {
-      newErrors.company = 'Job opening is required';
-    }
 
     if (!form.start_date) {
       newErrors.start_date = 'Start date is required';
@@ -705,54 +750,6 @@ function OpeningPipelineForm({ onSubmit, openings = [] }) {
   return (
     <>
       <Grid container spacing={3}>
-        <Grid size={{ xs: 12, md: 8 }}>
-          <LabeledInput label='Select Job' required>
-            <Autocomplete
-              isOptionEqualToValue={(option, v) => option.value === v}
-              getOptionLabel={(option) => option.label ?? option}
-              options={openings.map((o) => ({ label: o.title, value: o.id }))}
-              onChange={(_, value) => handleChange('company', value)}
-              disableClearable
-              value={form.company}
-              renderInput={(params) => (
-                <TextField
-                  {...params}
-                  fullWidth
-                  error={Boolean(errors.company)}
-                  helperText={errors.company}
-                />
-              )}
-              slots={{
-                popper: (props) => {
-                  return (
-                    <Popper {...props}>
-                      {props.children}
-                      <Paper sx={{ p: 1, bgcolor: 'background.paper' }}>
-                        <Button
-                          fullWidth
-                          variant='outlined'
-                          size='small'
-                          LinkComponent={Link}
-                          href='/recruiter/opening/create'
-                          sx={{ textTransform: 'none' }}
-                          startIcon={<AddIcon />}
-                          onMouseDown={(e) => {
-                            e.defaultMuiPrevented = true;
-                            e.preventDefault();
-                            e.stopPropagation();
-                          }}
-                        >
-                          Create New Job Opening
-                        </Button>
-                      </Paper>
-                    </Popper>
-                  );
-                },
-              }}
-            />
-          </LabeledInput>
-        </Grid>
-
         <Grid size={{ xs: 12, md: 6 }}>
           <LabeledInput label='Started at' required>
             <DatePicker

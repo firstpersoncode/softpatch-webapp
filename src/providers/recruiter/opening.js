@@ -19,10 +19,8 @@ export function useOpeningProvider(defaultContext, { company }) {
   });
 
   const { data: inactive, ...inactiveQuery } = useGetInactiveOpenings({
-    enabled: isReady && !!company.data,
+    enabled: false, // DISABLE FOR NOW (NOT NEEDED YET)
   });
-
-  console.log('selectedOpening',selectedOpening)
 
   const { data: openingDetails, ...openingDetailsQuery } = useGetOpeningById({
     enabled: isReady && !!selectedOpening,

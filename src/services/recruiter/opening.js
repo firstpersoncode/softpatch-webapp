@@ -254,3 +254,31 @@ export const useUpdateOpening = () => {
     },
   });
 };
+
+async function deleteOpening(id) {
+  const res = await axios.delete(
+    `${BASE_API_URL}/recruiter/opening/${id}`,
+    {
+      withCredentials: true,
+    }
+  );
+
+  return res.data;
+}
+
+export const useDeleteOpening = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id) => {
+      return deleteOpening(id);
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: ['recruiter', 'opening', 'list'],
+      });
+      queryClient.removeQueries({
+        queryKey: ['recruiter', 'opening', 'detail', variables.id],
+      });
+    },
+  });
+};

@@ -33,6 +33,7 @@ import { useSnackbar } from 'notistack';
 import { useRouter, useParams } from 'next/navigation';
 import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
 import { isEqual } from 'date-fns';
+import { useGlobalProvider } from '@/providers/GlobalProvider';
 
 const RichTextField = dynamic(() => import('@/components/RichTextField'), {
   ssr: false,
@@ -72,6 +73,10 @@ export default function EditOpeningPage() {
     },
   } = useRecruiterProvider();
 
+  const {
+    session: { createCheckSession },
+  } = useGlobalProvider();
+
   const currentPipeline = useMemo(() => {
     if (openingDetails) {
       const currentPipeline = openingDetails.pipelines?.[0];
@@ -86,48 +91,6 @@ export default function EditOpeningPage() {
     }
     return null;
   }, [openingDetails]);
-
-  // Set the selected opening ID when component mounts
-  useEffect(() => {
-    if (params.id) {
-      setSelectedOpening(params.id);
-    }
-
-    return () => {
-      setSelectedOpening(null);
-      setIsInitialized(false);
-    };
-  }, [params.id, setSelectedOpening]);
-
-  // Prefill form when opening data is loaded
-  useEffect(() => {
-    if (openingDetails && !isInitialized) {
-      const opening = openingDetails;
-
-      setForm({
-        title: opening.title || '',
-        description: opening.description || '',
-        salary_min: opening.salary_min || '',
-        salary_max: opening.salary_max || '',
-        salary_currency: opening.salary_currency || '',
-        salary_frequency: opening.salary_frequency || '',
-        location: opening.location || '',
-        timezone: opening.timezone || '',
-        work_setup: opening.work_setup || '',
-        job_arrangement: opening.job_arrangement || '',
-        frameworks: opening.frameworks || [],
-        optional_frameworks: opening.optional_frameworks || [],
-        years_of_experience: opening.years_of_experience || '',
-        start_date: currentPipeline?.start_date
-          ? new Date(currentPipeline.start_date)
-          : null,
-        end_date: currentPipeline?.end_date
-          ? new Date(currentPipeline.end_date)
-          : null,
-      });
-      setIsInitialized(true);
-    }
-  }, [openingDetails, currentPipeline, isInitialized]);
 
   function handleChange(name, value) {
     setForm((s) => ({ ...s, [name]: value }));
@@ -239,6 +202,64 @@ export default function EditOpeningPage() {
     enqueueSnackbar,
     handleBack,
   ]);
+
+  useEffect(() => {
+    const checkSession = createCheckSession({
+      role: 'recruiter',
+      header: {
+        title: 'Welcome Back!',
+        content: 'Please sign in to continue editing a job opening.',
+      },
+    });
+
+    checkSession();
+
+    return () => {
+      checkSession.cancel();
+    };
+  }, [createCheckSession]);
+
+  // Set the selected opening ID when component mounts
+  useEffect(() => {
+    if (params.id) {
+      setSelectedOpening(params.id);
+    }
+
+    return () => {
+      setSelectedOpening(null);
+      setIsInitialized(false);
+    };
+  }, [params.id, setSelectedOpening]);
+
+  // Prefill form when opening data is loaded
+  useEffect(() => {
+    if (openingDetails && !isInitialized) {
+      const opening = openingDetails;
+
+      setForm({
+        title: opening.title || '',
+        description: opening.description || '',
+        salary_min: opening.salary_min || '',
+        salary_max: opening.salary_max || '',
+        salary_currency: opening.salary_currency || '',
+        salary_frequency: opening.salary_frequency || '',
+        location: opening.location || '',
+        timezone: opening.timezone || '',
+        work_setup: opening.work_setup || '',
+        job_arrangement: opening.job_arrangement || '',
+        frameworks: opening.frameworks || [],
+        optional_frameworks: opening.optional_frameworks || [],
+        years_of_experience: opening.years_of_experience || '',
+        start_date: currentPipeline?.start_date
+          ? new Date(currentPipeline.start_date)
+          : null,
+        end_date: currentPipeline?.end_date
+          ? new Date(currentPipeline.end_date)
+          : null,
+      });
+      setIsInitialized(true);
+    }
+  }, [openingDetails, currentPipeline, isInitialized]);
 
   useEffect(() => {
     if (updateOpening.error) {

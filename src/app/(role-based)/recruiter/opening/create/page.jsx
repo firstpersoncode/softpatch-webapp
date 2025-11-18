@@ -28,6 +28,7 @@ import dynamic from 'next/dynamic';
 import { useCreateOpening } from '@/services/recruiter/opening';
 import { useSnackbar } from 'notistack';
 import { useRouter } from 'next/navigation';
+import { useGlobalProvider } from '@/providers/GlobalProvider';
 const RichTextField = dynamic(() => import('@/components/RichTextField'), {
   ssr: false,
 });
@@ -35,6 +36,11 @@ const RichTextField = dynamic(() => import('@/components/RichTextField'), {
 export default function CreateOpeningPage() {
   const { enqueueSnackbar } = useSnackbar();
   const [submitting, setSubmitting] = useState(false);
+
+  const {
+      session: { createCheckSession },
+    } = useGlobalProvider();
+
   const [form, setForm] = useState({
     title: '',
     description: '',
@@ -137,6 +143,22 @@ export default function CreateOpeningPage() {
       setSubmitting(false);
     }
   }, [validation, createOpening, form, enqueueSnackbar, handleBack]);
+
+  useEffect(() => {
+    const checkSession = createCheckSession({
+      role: 'recruiter',
+      header: {
+        title: 'Welcome Back!',
+        content: 'Please sign in to continue creating a job opening.',
+      },
+    });
+
+    checkSession();
+
+    return () => {
+      checkSession.cancel();
+    };
+  }, [createCheckSession]);
 
   useEffect(() => {
     if (createOpening.error) {

@@ -11,7 +11,7 @@ import ScheduleCalendar from '@/components/recruiter/home/ScheduleCalendar';
 
 export default function RecruiterHome() {
   const {
-    session: { user, userQuery, createCheckSession },
+    session: { createCheckSession },
   } = useGlobalProvider();
 
   useEffect(() => {

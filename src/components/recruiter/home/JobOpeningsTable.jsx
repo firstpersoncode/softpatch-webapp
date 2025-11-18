@@ -445,25 +445,6 @@ export default function JobOpeningsTable() {
               </TableCell>
               <TableCell sx={{ fontSize: '.75rem' }}>
                 <TableSortLabel
-                  active={filters.sortBy === 'end_date'}
-                  direction={
-                    filters.sortBy === 'end_date' ? filters.sort : 'asc'
-                  }
-                  onClick={() => {
-                    setFilters({
-                      sortBy: 'end_date',
-                      sort:
-                        filters.sortBy === 'end_date' && filters.sort === 'asc'
-                          ? 'desc'
-                          : 'asc',
-                    });
-                  }}
-                >
-                  Ended
-                </TableSortLabel>
-              </TableCell>
-              <TableCell sx={{ fontSize: '.75rem' }}>
-                <TableSortLabel
                   active={filters.sortBy === 'status'}
                   direction={filters.sortBy === 'status' ? filters.sort : 'asc'}
                   onClick={() => {
@@ -561,7 +542,6 @@ export default function JobOpeningsTable() {
                   </TableCell>
                   <TableCell>{job.totalCandidates || 0}</TableCell>
                   <TableCell>{formatDate(job.pipelineStartedAt)}</TableCell>
-                  <TableCell>{formatDate(job.pipelineFinishedAt)}</TableCell>
                   <TableCell>
                     <Chip
                       label={job.status}

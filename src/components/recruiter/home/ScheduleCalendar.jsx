@@ -5,7 +5,6 @@ import {
   Box,
   Typography,
   Button,
-  Dialog,
   DialogTitle,
   DialogContent,
   IconButton,
@@ -19,6 +18,7 @@ import {
   Assignment as AssignmentIcon,
 } from '@mui/icons-material';
 import { DateCalendar, PickersDay } from '@mui/x-date-pickers';
+import Dialog from '@/components/Dialog';
 // Mock schedule data
 const mockSchedules = [
   {
@@ -325,32 +325,22 @@ export default function ScheduleCalendar() {
 
       {/* Day Schedule Dialog */}
       <Dialog
+        id='day-schedule-dialog'
         open={dayDialogOpen}
         onClose={() => setDayDialogOpen(false)}
         maxWidth='xs'
         fullWidth
       >
         <DialogTitle>
-          <Box
-            sx={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-            }}
-          >
-            <Typography variant='h6' sx={{ fontSize: '1rem' }}>
-              {selectedDate?.date &&
-                new Date(selectedDate.date).toLocaleDateString('en-US', {
-                  weekday: 'long',
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric',
-                })}
-            </Typography>
-            <IconButton onClick={() => setDayDialogOpen(false)}>
-              <CloseIcon />
-            </IconButton>
-          </Box>
+          <Typography variant='h6' sx={{ fontSize: '1rem' }}>
+            {selectedDate?.date &&
+              new Date(selectedDate.date).toLocaleDateString('en-US', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+              })}
+          </Typography>
         </DialogTitle>
 
         <DialogContent>

@@ -20,7 +20,6 @@ import {
   Menu,
   MenuItem as MenuItemComponent,
   ListItemIcon,
-  Dialog,
   DialogTitle,
   DialogContent,
   Grid,
@@ -42,6 +41,7 @@ import {
   DoneAllOutlined,
   Clear,
   FilterList,
+  Warning,
 } from '@mui/icons-material';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -51,11 +51,13 @@ import { DatePicker } from '@mui/x-date-pickers';
 import {
   useCreateOpeningPipeline,
   useDeleteOpening,
-  useFinishOpening,
+  useFinishOpeningPipeline,
 } from '@/services/recruiter/opening';
 import FrameworkSelect from '@/components/FrameworkSelect';
 import { WORK_SETUP, JOB_ARRANGEMENTS } from '@/utils/constants';
 import { COUNTRIES } from '@/utils/countries';
+import Dialog from '@/components/Dialog';
+import LabelSelect from './LabelSelect';
 
 export default function JobOpeningsTable() {
   const [searchTerm, setSearchTerm] = useState('');
@@ -78,7 +80,7 @@ export default function JobOpeningsTable() {
   } = useRecruiterProvider();
 
   const createOpeningPipeline = useCreateOpeningPipeline();
-  const finishOpening = useFinishOpening();
+  const finishOpeningPipeline = useFinishOpeningPipeline();
   const deleteOpening = useDeleteOpening();
 
   const isLoading =
@@ -154,7 +156,7 @@ export default function JobOpeningsTable() {
   };
 
   const handleFinishJob = async (jobId) => {
-    await finishOpening.mutateAsync(jobId);
+    await finishOpeningPipeline.mutateAsync(jobId);
     handleMenuClose();
   };
 
@@ -298,6 +300,20 @@ export default function JobOpeningsTable() {
             />
           </Box>
 
+          <Box sx={{ minWidth: 180 }}>
+            <LabelSelect
+              limitTags={3}
+              value={filters.labels}
+              placeholder='Labels'
+              disableCloseOnSelect
+              onChange={(_, v) => setFilters({ labels: v })}
+              textFieldProps={{
+                size: 'small',
+                placeholder: 'Labels',
+              }}
+            />
+          </Box>
+
           {/* Work Setup Filter */}
           <Box sx={{ minWidth: 180 }}>
             <Autocomplete
@@ -354,7 +370,8 @@ export default function JobOpeningsTable() {
           </Box>
 
           {/* Clear Filters */}
-          {(filters.frameworks.length ||
+          {(filters.labels.length ||
+            filters.frameworks.length ||
             filters.work_setup.length ||
             filters.job_arrangement.length ||
             filters.location.length) > 0 && (
@@ -388,7 +405,6 @@ export default function JobOpeningsTable() {
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell sx={{ fontSize: '.75rem' }}>Frameworks</TableCell>
               <TableCell sx={{ fontSize: '.75rem' }}>
                 <TableSortLabel
                   active={filters.sortBy === 'title'}
@@ -426,6 +442,7 @@ export default function JobOpeningsTable() {
                   Candidates
                 </TableSortLabel>
               </TableCell>
+              <TableCell sx={{ fontSize: '.75rem' }}>Frameworks</TableCell>
               <TableCell sx={{ fontSize: '.75rem' }}>
                 <TableSortLabel
                   active={filters.sortBy === 'start_date'}
@@ -463,6 +480,7 @@ export default function JobOpeningsTable() {
                   Status
                 </TableSortLabel>
               </TableCell>
+              <TableCell sx={{ fontSize: '.75rem' }}>Labels</TableCell>
               <TableCell sx={{ fontSize: '.75rem' }} />
             </TableRow>
           </TableHead>
@@ -508,6 +526,18 @@ export default function JobOpeningsTable() {
                   // }}
                 >
                   <TableCell>
+                    <Typography fontWeight='500'>{job.title}</Typography>
+                  </TableCell>
+                  <TableCell>
+                    <Chip
+                      label={job.totalCandidates}
+                      size='small'
+                      color={
+                        job.totalCandidates.length > 0 ? 'info' : 'default'
+                      }
+                    />
+                  </TableCell>
+                  <TableCell>
                     <Box
                       sx={{
                         display: 'flex',
@@ -540,10 +570,6 @@ export default function JobOpeningsTable() {
                       )}
                     </Box>
                   </TableCell>
-                  <TableCell>
-                    <Typography fontWeight='500'>{job.title}</Typography>
-                  </TableCell>
-                  <TableCell>{job.totalCandidates || 0}</TableCell>
                   <TableCell>{formatDate(job.pipelineStartedAt)}</TableCell>
                   <TableCell>
                     <Chip
@@ -560,6 +586,39 @@ export default function JobOpeningsTable() {
                         fontWeight: 600,
                       }}
                     />
+                  </TableCell>
+                  <TableCell>
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        flexDirection: 'row',
+                        gap: 0.5,
+                        flexWrap: 'wrap',
+                      }}
+                    >
+                      {job.labels.slice(0, 2).map((tag) => (
+                        <Chip
+                          key={tag.name}
+                          label={tag.name}
+                          size='small'
+                          variant='outlined'
+                          sx={{
+                            fontSize: '.75rem',
+                          }}
+                        />
+                      ))}{' '}
+                      {job.labels.length > 2 && (
+                        <Chip
+                          label={`+${job.labels.length - 2} more`}
+                          size='small'
+                          variant='outlined'
+                          sx={{
+                            fontSize: '.65rem',
+                            color: 'grey.600',
+                          }}
+                        />
+                      )}
+                    </Box>
                   </TableCell>
                   <TableCell>
                     <IconButton
@@ -617,39 +676,53 @@ export default function JobOpeningsTable() {
           </ListItemIcon>
           Edit Job
         </MenuItemComponent>
-        <MenuItemComponent
-          onClick={handleDeleteJob}
-          disabled={openings.find((job) => job.id === selectedJobId)?.isActive}
-        >
-          <ListItemIcon>
-            <DeleteIcon fontSize='small' />
-          </ListItemIcon>
-          Delete Job
-        </MenuItemComponent>
+
         {openings.find((job) => job.id === selectedJobId)?.isActive ? (
-          <MenuItemComponent
-            onClick={() => handleFinishJob(selectedJobId)}
-            // disabled={!openings.find((job) => job.id === selectedJobId)?.isActive}
-          >
-            <ListItemIcon>
-              <DoneAllOutlined fontSize='small' />
-            </ListItemIcon>
-            Finish Opening
-          </MenuItemComponent>
+          <>
+            <Link href={`/recruiter/opening/${selectedJobId}`}>
+              <MenuItemComponent>
+                <ListItemIcon>
+                  <FilterList fontSize='small' />
+                </ListItemIcon>
+                Opening Pipeline
+              </MenuItemComponent>
+            </Link>
+
+            <MenuItemComponent
+              onClick={() => handleFinishJob(selectedJobId)}
+              // disabled={!openings.find((job) => job.id === selectedJobId)?.isActive}
+            >
+              <ListItemIcon>
+                <DoneAllOutlined fontSize='small' color='success' />
+              </ListItemIcon>
+              <Typography color='success.main'>Finish Opening</Typography>
+            </MenuItemComponent>
+          </>
         ) : (
           <MenuItemComponent
             onClick={handleStartJob}
             // disabled={!openings.find((job) => job.id === selectedJobId)?.isActive}
           >
             <ListItemIcon>
-              <AddIcon fontSize='small' />
+              <AddIcon fontSize='small' color='info' />
             </ListItemIcon>
-            Create Opening
+            <Typography color='info.main'>Create Opening</Typography>
           </MenuItemComponent>
         )}
+
+        <MenuItemComponent
+          onClick={handleDeleteJob}
+          disabled={openings.find((job) => job.id === selectedJobId)?.isActive}
+        >
+          <ListItemIcon>
+            <DeleteIcon fontSize='small' color='error' />
+          </ListItemIcon>
+          <Typography color='error.main'>Delete Job</Typography>
+        </MenuItemComponent>
       </Menu>
 
       <Dialog
+        id='create-opening-dialog'
         open={openCreateOpening}
         onClose={() => setOpenCreateOpening(false)}
         maxWidth='sm'
@@ -666,6 +739,7 @@ export default function JobOpeningsTable() {
       </Dialog>
 
       <Dialog
+        id='delete-opening-dialog'
         open={openDeleteDialog}
         onClose={() => setOpenDeleteDialog(false)}
         maxWidth='xs'
@@ -675,7 +749,12 @@ export default function JobOpeningsTable() {
           sx: { borderRadius: 2 },
         }}
       >
-        <DialogTitle>Confirm Delete</DialogTitle>
+        <DialogTitle>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Warning color='error' />
+            Confirm Delete
+          </Box>
+        </DialogTitle>
         <DialogContent sx={{ pt: 3, pb: 4 }}>
           <Typography sx={{ mb: 3 }}>
             Are you sure you want to delete this job opening? This action cannot

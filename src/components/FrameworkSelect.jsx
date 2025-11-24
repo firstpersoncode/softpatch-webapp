@@ -31,7 +31,7 @@ export default forwardRef(function FrameworkSelect(
     error: _error,
   } = useGetFrameworks({ enabled: open });
 
-  const loading = status === 'loading' || status === 'idle';
+  const loading = open && status === 'pending';
 
   return (
     <Autocomplete

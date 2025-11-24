@@ -34,6 +34,7 @@ import { useRouter, useParams } from 'next/navigation';
 import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
 import { isEqual } from 'date-fns';
 import { useGlobalProvider } from '@/providers/GlobalProvider';
+import LabelSelect from '@/components/recruiter/home/LabelSelect';
 
 const RichTextField = dynamic(() => import('@/components/RichTextField'), {
   ssr: false,
@@ -54,6 +55,7 @@ export default function EditOpeningPage() {
     timezone: '',
     work_setup: '',
     job_arrangement: '',
+    labels: [],
     frameworks: [],
     optional_frameworks: [],
     years_of_experience: '',
@@ -79,7 +81,9 @@ export default function EditOpeningPage() {
 
   const currentPipeline = useMemo(() => {
     if (openingDetails) {
-      const currentPipeline = openingDetails.pipelines?.find(pipeline => !pipeline.finished_at);
+      const currentPipeline = openingDetails.pipelines?.find(
+        (pipeline) => !pipeline.finished_at
+      );
       const isActive = !!currentPipeline;
       if (currentPipeline)
         return {
@@ -161,6 +165,7 @@ export default function EditOpeningPage() {
         optional_frameworks:
           form.optional_frameworks.length > 0 ? form.optional_frameworks : [],
         years_of_experience: Number(form.years_of_experience),
+        labels: form.labels,
       };
 
       if (currentPipeline?.isActive) {
@@ -262,6 +267,7 @@ export default function EditOpeningPage() {
             ? new Date(currentPipeline.end_date)
             : null
           : null,
+        labels: opening.labels || [],
       });
       setIsInitialized(true);
     }
@@ -538,6 +544,17 @@ export default function EditOpeningPage() {
               <FrameworkSelect
                 value={form.optional_frameworks}
                 onChange={(_, v) => handleChange('optional_frameworks', v)}
+              />
+            </LabeledInput>
+          </Grid>
+
+          <Grid size={{ xs: 12, md: 6 }}>
+            <LabeledInput label='Labels'>
+              <LabelSelect
+                value={form.labels}
+                onChange={(_, v) => handleChange('labels', v)}
+                error={!!errors.labels}
+                helperText={errors.labels}
               />
             </LabeledInput>
           </Grid>

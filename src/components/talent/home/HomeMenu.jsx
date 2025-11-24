@@ -494,7 +494,7 @@ export default function HomeMenu() {
           if (smallScreen) handleDrawerToggle();
           setProfileMenuRef(null);
           signOut();
-          const keys = ['session', 'recruiter', 'entity'];
+          const keys = ['session', 'talent', 'entity'];
           for (const key of keys) {
             queryClient.invalidateQueries({ queryKey: [key] });
             queryClient.removeQueries({ queryKey: [key] });

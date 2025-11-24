@@ -5,6 +5,7 @@ import SessionModal from '@/components/SessionModal';
 import { useSessionProvider } from './session';
 import { useUrlHistoryProvider } from './urlHistory';
 import { useOTPVerificationProvider } from './otpVerification';
+import { useDialogWithRouterStateProvider } from './dialogWithRouterState';
 
 const defaultContext = {
   session: {
@@ -33,6 +34,10 @@ const defaultContext = {
     countdownResend: 0,
     redirectUrl: null,
   },
+  dialogWithRouterState: {
+    openedDialogs: [],
+    closedByPopState: [],
+  },
 };
 
 const GlobalContext = createContext(defaultContext);
@@ -49,7 +54,9 @@ export default function GlobalProvider({ children }) {
     urlHistory: urlHistoryContext,
     otpVerification: otpVerificationContext,
   });
-  
+  const dialogWithRouterStateContext = useDialogWithRouterStateProvider(
+    defaultContext.dialogWithRouterState
+  );
 
   return (
     <GlobalContext.Provider
@@ -57,6 +64,7 @@ export default function GlobalProvider({ children }) {
         session: sessionContext,
         urlHistory: urlHistoryContext,
         otpVerification: otpVerificationContext,
+        dialogWithRouterState: dialogWithRouterStateContext
       }}
     >
       {children}

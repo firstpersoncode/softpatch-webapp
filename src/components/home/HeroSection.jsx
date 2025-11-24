@@ -9,9 +9,7 @@ import {
   useTheme,
   useMediaQuery,
   Stack,
-  Dialog,
   DialogContent,
-  DialogTitle,
   IconButton,
 } from '@mui/material';
 import { WorkOutline, BusinessOutlined, Close } from '@mui/icons-material';
@@ -19,6 +17,7 @@ import { useState } from 'react';
 import Logo from '@/components/Logo';
 import Link from 'next/link';
 import DualPlatformSection from './DualPlatformSection';
+import Dialog from '../Dialog';
 
 export default function HeroSection() {
   const theme = useTheme();
@@ -233,6 +232,7 @@ export default function HeroSection() {
 
       {/* Get Started Dialog */}
       <Dialog
+        id='get-started-dialog'
         open={dialogOpen}
         onClose={handleCloseDialog}
         maxWidth='lg'
@@ -244,20 +244,6 @@ export default function HeroSection() {
           },
         }}
       >
-        <IconButton
-          onClick={handleCloseDialog}
-          sx={{
-            position: 'absolute',
-            top: 8,
-            right: 8,
-            color: '#4a5568',
-            '&:hover': {
-              bgcolor: 'rgba(0,0,0,0.1)',
-            },
-          }}
-        >
-          <Close />
-        </IconButton>
         <DialogContent sx={{ p: 0 }}>
           <DualPlatformSection isInDialog={true} />
         </DialogContent>

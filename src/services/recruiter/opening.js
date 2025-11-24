@@ -2,6 +2,25 @@ import { BASE_API_URL } from '@/utils/constants';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
 
+async function getOpeningLabels() {
+  const res = await axios.get(`${BASE_API_URL}/recruiter/opening/labels`, {
+    withCredentials: true,
+  });
+
+  return res.data;
+}
+
+export const useGetOpeningLabels = ({ enabled }) => {
+  return useQuery({
+    queryKey: ['recruiter', 'opening', 'labels'],
+    queryFn: async () => {
+      return getOpeningLabels();
+    },
+    placeholderData: (prev) => prev,
+    enabled,
+  });
+};
+
 async function getOpenings(filters) {
   const qs = new URLSearchParams();
   if (filters.page) qs.append('page', filters.page);
@@ -10,6 +29,10 @@ async function getOpenings(filters) {
   if (filters.sort) qs.append('sort', filters.sort);
 
   if (filters.search) qs.append('search', filters.search);
+
+  if (filters.labels && filters.labels.length) {
+    qs.append('labels', filters.labels.map((f) => f.id).join(','));
+  }
 
   if (filters.frameworks && filters.frameworks.length) {
     qs.append('frameworks', filters.frameworks.map((f) => f.id).join(','));
@@ -45,6 +68,7 @@ export const useGetOpenings = ({ enabled, filters }) => {
       filters.sortBy,
       filters.sort,
       filters.search,
+      filters.labels.map((f) => f.id).join(','),
       filters.frameworks.map((f) => f.id).join(','),
       filters.work_setup.join(','),
       filters.job_arrangement.join(','),
@@ -66,6 +90,10 @@ async function countOpenings(filters) {
   // if (filters.sort) qs.append('sort', filters.sort);
 
   if (filters.search) qs.append('search', filters.search);
+
+  if (filters.labels && filters.labels.length) {
+    qs.append('labels', filters.labels.map((f) => f.id).join(','));
+  }
 
   if (filters.frameworks && filters.frameworks.length) {
     qs.append('frameworks', filters.frameworks.map((f) => f.id).join(','));
@@ -98,6 +126,7 @@ export const useCountOpenings = ({ enabled, filters }) => {
       'list',
       'count',
       filters.search,
+      filters.labels.map((f) => f.id).join(','),
       filters.frameworks.map((f) => f.id).join(','),
       filters.work_setup.join(','),
       filters.job_arrangement.join(','),
@@ -134,31 +163,6 @@ export const useGetInactiveOpenings = ({ enabled }) => {
   });
 };
 
-async function finishOpening(id) {
-  const res = await axios.get(
-    `${BASE_API_URL}/recruiter/opening/finish/${id}`,
-    {
-      withCredentials: true,
-    }
-  );
-
-  return res.data;
-}
-
-export const useFinishOpening = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (id) => {
-      return finishOpening(id);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ['recruiter', 'opening', 'list'],
-      });
-    },
-  });
-};
-
 async function createOpening(data) {
   const res = await axios.post(`${BASE_API_URL}/recruiter/opening`, data, {
     withCredentials: true,
@@ -176,6 +180,9 @@ export const useCreateOpening = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ['recruiter', 'opening', 'list'],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ['recruiter', 'opening', 'labels'],
       });
     },
   });
@@ -198,6 +205,31 @@ export const useCreateOpeningPipeline = () => {
   return useMutation({
     mutationFn: async (data) => {
       return createOpeningPipeline(data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ['recruiter', 'opening', 'list'],
+      });
+    },
+  });
+};
+
+async function finishOpeningPipeline(id) {
+  const res = await axios.get(
+    `${BASE_API_URL}/recruiter/opening/pipeline/${id}/finish`,
+    {
+      withCredentials: true,
+    }
+  );
+
+  return res.data;
+}
+
+export const useFinishOpeningPipeline = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id) => {
+      return finishOpeningPipeline(id);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({
@@ -249,6 +281,9 @@ export const useUpdateOpening = () => {
         queryKey: ['recruiter', 'opening', 'list'],
       });
       queryClient.invalidateQueries({
+        queryKey: ['recruiter', 'opening', 'labels'],
+      });
+      queryClient.invalidateQueries({
         queryKey: ['recruiter', 'opening', 'detail', variables.id],
       });
     },
@@ -272,12 +307,12 @@ export const useDeleteOpening = () => {
     mutationFn: async (id) => {
       return deleteOpening(id);
     },
-    onSuccess: (_, variables) => {
+    onSuccess: (_, id) => {
       queryClient.invalidateQueries({
         queryKey: ['recruiter', 'opening', 'list'],
       });
       queryClient.removeQueries({
-        queryKey: ['recruiter', 'opening', 'detail', variables.id],
+        queryKey: ['recruiter', 'opening', 'detail', id],
       });
     },
   });

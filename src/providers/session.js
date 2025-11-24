@@ -212,13 +212,6 @@ export function useSessionProvider(defaultContext, otherContexts) {
   ]);
 
   useEffect(() => {
-    console.log('OAuth Callback Params Changed:', {
-      isReady,
-      emailVerifiedChecked,
-      oauthCallbackParams,
-      userEntityRole: user?.entity_role,
-      userEmailVerified: user?.email_verified,
-    });
     if (
       !(
         isReady &&

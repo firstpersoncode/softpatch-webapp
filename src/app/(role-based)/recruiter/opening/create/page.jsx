@@ -29,6 +29,7 @@ import { useCreateOpening } from '@/services/recruiter/opening';
 import { useSnackbar } from 'notistack';
 import { useRouter } from 'next/navigation';
 import { useGlobalProvider } from '@/providers/GlobalProvider';
+import LabelSelect from '@/components/recruiter/home/LabelSelect';
 const RichTextField = dynamic(() => import('@/components/RichTextField'), {
   ssr: false,
 });
@@ -52,6 +53,7 @@ export default function CreateOpeningPage() {
     timezone: '',
     work_setup: '',
     job_arrangement: '',
+    labels: [],
     frameworks: [],
     optional_frameworks: [],
     years_of_experience: '',
@@ -132,6 +134,7 @@ export default function CreateOpeningPage() {
         years_of_experience: Number(form.years_of_experience),
         start_date: new Date(form.start_date),
         end_date: form.end_date ? new Date(form.end_date) : null,
+        labels: form.labels,
       });
       enqueueSnackbar('Opening created successfully', { variant: 'success' });
       handleBack();
@@ -379,6 +382,17 @@ export default function CreateOpeningPage() {
               <FrameworkSelect
                 value={form.optional_frameworks}
                 onChange={(_, v) => handleChange('optional_frameworks', v)}
+              />
+            </LabeledInput>
+          </Grid>
+
+          <Grid size={{ xs: 12, md: 6 }}>
+            <LabeledInput label='Labels'>
+              <LabelSelect
+                value={form.labels}
+                onChange={(_, v) => handleChange('labels', v)}
+                error={!!errors.labels}
+                helperText={errors.labels}
               />
             </LabeledInput>
           </Grid>

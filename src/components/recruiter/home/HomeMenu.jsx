@@ -30,7 +30,6 @@ import {
   Popover,
   Divider,
   Typography,
-  Dialog,
   DialogTitle,
   DialogContent,
   TextField,
@@ -50,6 +49,8 @@ import {
 } from '@/services/recruiter/company';
 import LabeledInput from '@/components/LabeledInput';
 import { validateEmail } from '@/utils/helpers';
+import Dialog from '@/components/Dialog';
+import TalentGroupDialog from '../talents/TalentGroupDialog';
 
 export default function HomeMenu() {
   const queryClient = useQueryClient();
@@ -67,6 +68,7 @@ export default function HomeMenu() {
   const [profileMenuRef, setProfileMenuRef] = useState(null);
   const [companyMenuRef, setCompanyMenuRef] = useState(null);
   const [newCompanyDialogOpen, setNewCompanyDialogOpen] = useState(false);
+  const [talentGroupDialogOpen, setTalentGroupDialogOpen] = useState(false);
   const router = useRouter();
   const switchCompany = useSwitchCompany();
   const createCompany = useCreateCompany();
@@ -273,8 +275,8 @@ export default function HomeMenu() {
       >
         <ListItemButton
           disabled={!entity || entityQuery.status === 'pending'}
-          LinkComponent={Link}
-          href='/recruiter/talents'
+          // LinkComponent={Link}
+          // href='/recruiter/talents'
           sx={{
             py: 1.2,
             borderRadius: '8px',
@@ -283,7 +285,10 @@ export default function HomeMenu() {
               backgroundColor: 'grey.100',
             },
           }}
-          onClick={smallScreen ? handleDrawerToggle : undefined}
+          onClick={() => {
+            if (smallScreen) handleDrawerToggle();
+            setTalentGroupDialogOpen(true);
+          }}
         >
           <ListItemIcon sx={{ minWidth: { xs: 40, sm: 25 } }}>
             {entityQuery.status === 'pending' ? (
@@ -298,7 +303,7 @@ export default function HomeMenu() {
             )}
           </ListItemIcon>
           <ListItemText
-            primary='Talent Pool'
+            primary='Talents'
             primaryTypographyProps={{
               fontWeight: 500,
               fontSize: '0.875rem',
@@ -510,6 +515,7 @@ export default function HomeMenu() {
 
   const newCompanyDialog = (
     <Dialog
+      id='new-company-dialog'
       fullWidth
       maxWidth='sm'
       open={newCompanyDialogOpen}
@@ -524,17 +530,23 @@ export default function HomeMenu() {
             setNewCompanyDialogOpen(false);
           }}
         />
-       
       </DialogContent>
-       <Alert severity='info' sx={{ mt: 2 }}>
-          After creating a new company, you might need to switch to it using the
-          company selector in the menu.
-          <br />
-          <Typography variant='body2' sx={{ mt: 1, fontSize: '1rem' }}>
-            You can update the company details later from your profile page.
-          </Typography>
-        </Alert>
+      <Alert severity='info' sx={{ mt: 2 }}>
+        After creating a new company, you might need to switch to it using the
+        company selector in the menu.
+        <br />
+        <Typography variant='body2' sx={{ mt: 1, fontSize: '1rem' }}>
+          You can update the company details later from your profile page.
+        </Typography>
+      </Alert>
     </Dialog>
+  );
+
+  const talentGroupDialog = (
+    <TalentGroupDialog
+      open={talentGroupDialogOpen}
+      onClose={() => setTalentGroupDialogOpen(false)}
+    />
   );
 
   // For mobile view
@@ -579,6 +591,7 @@ export default function HomeMenu() {
 
         {companyMenu}
         {newCompanyDialog}
+        {talentGroupDialog}
       </>
     );
   }
@@ -605,6 +618,7 @@ export default function HomeMenu() {
       </Popover>
 
       {newCompanyDialog}
+      {talentGroupDialog}
     </Box>
   );
 }

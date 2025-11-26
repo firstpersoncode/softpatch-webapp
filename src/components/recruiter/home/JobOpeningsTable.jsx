@@ -128,7 +128,7 @@ export default function JobOpeningsTable() {
   };
 
   const handleEditJob = (jobId) => {
-    router.push(`/recruiter/opening/${jobId}/edit`);
+    router.push(`/recruiter/opening/${jobId}`);
     handleMenuClose();
   };
 
@@ -680,7 +680,7 @@ export default function JobOpeningsTable() {
 
         {openings.find((job) => job.id === selectedJobId)?.isActive ? (
           <>
-            <Link href={`/recruiter/opening/${selectedJobId}`}>
+            <Link href={`/recruiter/opening/${selectedJobId}/pipeline`}>
               <MenuItemComponent>
                 <ListItemIcon>
                   <FilterList fontSize='small' />

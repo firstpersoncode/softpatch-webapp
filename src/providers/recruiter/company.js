@@ -3,8 +3,19 @@
 import { useEffect, useState } from 'react';
 import { useGetCompanies } from '@/services/recruiter/company';
 
-export function useCompanyProvider(defaultContext, { entity }) {
-  const [isReady, setIsReady] = useState(false);
+export const companyDefaultContext = {
+  isReady: false,
+  query: {
+    isFetching: false,
+    isFetched: false,
+    error: null,
+    status: 'pending',
+  },
+  data: null,
+};
+
+export function useCompanyProvider({ entity }) {
+  const [isReady, setIsReady] = useState(companyDefaultContext.isReady);
   const { data, ...query } = useGetCompanies({
     enabled: isReady && !!entity.data,
   });
@@ -16,5 +27,5 @@ export function useCompanyProvider(defaultContext, { entity }) {
     }
   }, [isReady]);
 
-  return { data, query };
+  return { data, query, setIsReady };
 }

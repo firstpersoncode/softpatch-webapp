@@ -3,10 +3,17 @@
 import { LOCAL_STORAGE_KEY_PREFIX } from '@/utils/constants';
 import { useEffect, useMemo, useState } from 'react';
 
-export function useUrlHistoryProvider(defaultContext) {
+export const urlHistoryDefaultContext = {
+  currentUrl: null,
+  lastUrl: null,
+};
+
+export function useUrlHistoryProvider() {
   const [isReady, setIsReady] = useState(false);
-  const [currentUrl, setCurrentUrl] = useState(defaultContext.currentUrl);
-  const [lastUrl, setLastUrl] = useState(defaultContext.lastUrl);
+  const [currentUrl, setCurrentUrl] = useState(
+    urlHistoryDefaultContext.currentUrl
+  );
+  const [lastUrl, setLastUrl] = useState(urlHistoryDefaultContext.lastUrl);
 
   useEffect(() => {
     if (!isReady) {

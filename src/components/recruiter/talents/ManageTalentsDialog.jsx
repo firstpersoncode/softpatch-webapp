@@ -14,11 +14,14 @@ import {
   IconButton,
   TablePagination,
   CircularProgress,
+  LinearProgress,
 } from '@mui/material';
 import { Search as SearchIcon, Clear } from '@mui/icons-material';
 import TalentCard from './TalentCard';
 import Dialog from '@/components/Dialog';
 import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
+import FrameworkSelect from '@/components/FrameworkSelect';
+import { COUNTRIES } from '@/utils/countries';
 
 export default function ManageTalentsDialog({
   open,
@@ -60,19 +63,6 @@ export default function ManageTalentsDialog({
       setIsSearching(false);
     };
   }, [open, setIsSearching, selected]);
-
-  // Extract available skills and locations for filters
-  const availableSkills = useMemo(() => {
-    if (!talents || talents.length === 0) return [];
-    return Array.from(
-      new Set(talents.flatMap((t) => t.skills?.map((s) => s.name) || []))
-    );
-  }, [talents]);
-
-  const availableLocations = useMemo(() => {
-    if (!talents || talents.length === 0) return [];
-    return Array.from(new Set(talents.map((t) => t.location).filter(Boolean)));
-  }, [talents]);
 
   const handleChangePage = (event, newPage) => {
     setFilters({ page: newPage + 1 });
@@ -155,44 +145,42 @@ export default function ManageTalentsDialog({
           </Box>
 
           <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', mb: 1 }}>
-            <Autocomplete
-              multiple
-              limitTags={3}
-              options={availableSkills}
-              value={filters.skills || []}
-              disableCloseOnSelect
-              onChange={(_, v) => {
-                setFilters({ skills: v });
-              }}
-              renderInput={(params) => (
-                <TextField
-                  {...params}
-                  placeholder='Filter skills'
-                  size='small'
-                />
-              )}
-              sx={{ minWidth: 220 }}
-            />
+            <Box sx={{ minWidth: 180 }}>
+              <FrameworkSelect
+                limitTags={3}
+                value={filters.skills}
+                placeholder='Skills'
+                disableCloseOnSelect
+                onChange={(_, v) => setFilters({ skills: v })}
+                textFieldProps={{
+                  size: 'small',
+                  placeholder: 'Skills',
+                }}
+              />
+            </Box>
 
-            <Autocomplete
-              multiple
-              limitTags={3}
-              options={availableLocations}
-              value={filters.location || []}
-              disableCloseOnSelect
-              onChange={(_, v) => {
-                setFilters({ location: v });
-              }}
-              renderInput={(params) => (
-                <TextField
-                  {...params}
-                  placeholder='Filter locations'
-                  size='small'
-                />
-              )}
-              sx={{ minWidth: 220 }}
-            />
+            <Box sx={{ minWidth: 180 }}>
+              <Autocomplete
+                multiple
+                limitTags={3}
+                options={COUNTRIES}
+                disableClearable
+                value={filters.location}
+                onChange={(_, v) => setFilters({ location: v })}
+                getOptionLabel={(option) => option.label || option}
+                isOptionEqualToValue={(option, value) =>
+                  option.label === value.label
+                }
+                disableCloseOnSelect
+                renderInput={(params) => (
+                  <TextField {...params} placeholder='Location' size='small' />
+                )}
+                ChipProps={{ color: 'primary' }}
+              />
+            </Box>
           </Box>
+
+          {talentsCountQuery.status === 'pending' && <LinearProgress />}
         </Box>
 
         {/* Results (scrollable) */}
@@ -224,7 +212,8 @@ export default function ManageTalentsDialog({
           pb: 1,
           display: 'flex',
           justifyContent: 'space-between',
-          alignItems: 'center',
+          alignItems: { xs: 'flex-end', sm: 'center' },
+          flexDirection: { xs: 'column', sm: 'row' },
         }}
       >
         <TablePagination

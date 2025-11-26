@@ -4,14 +4,25 @@ import { LOCAL_STORAGE_KEY_PREFIX } from '@/utils/constants';
 import { useCallback, useEffect, useState } from 'react';
 import { validateEmail } from '@/utils/helpers';
 
-export function useOTPVerificationProvider(defaultContext, otherContexts) {
+export const otpVerificationDefaultContext = {
+  form: {
+    email: '',
+  },
+  mode: 'request',
+  countdownResend: 0,
+  redirectUrl: null,
+};
+
+export function useOTPVerificationProvider() {
   const [isReady, setIsReady] = useState(false);
-  const [form, _setForm] = useState(defaultContext.form);
-  const [mode, setMode] = useState(defaultContext.mode);
+  const [form, _setForm] = useState(otpVerificationDefaultContext.form);
+  const [mode, setMode] = useState(otpVerificationDefaultContext.mode);
   const [countdownResend, _setCountdownResend] = useState(
-    defaultContext.countdownResend
+    otpVerificationDefaultContext.countdownResend
   );
-  const [redirectUrl, _setRedirectUrl] = useState(defaultContext.redirectUrl);
+  const [redirectUrl, _setRedirectUrl] = useState(
+    otpVerificationDefaultContext.redirectUrl
+  );
 
   const setCountdownResend = useCallback(
     (value) => {

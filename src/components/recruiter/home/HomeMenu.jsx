@@ -3,17 +3,13 @@
 import {
   AccountCircleOutlined,
   Logout,
-  WorkOutline,
   Menu as MenuIcon,
-  Work,
   ArrowDropDown,
-  BadgeOutlined,
-  FolderCopyOutlined,
-  HotelClass,
   Info,
   Business,
   PeopleAlt,
   Add,
+  Assignment,
 } from '@mui/icons-material';
 import {
   Box,
@@ -26,9 +22,7 @@ import {
   IconButton,
   Drawer,
   CircularProgress,
-  Stack,
   Popover,
-  Divider,
   Typography,
   DialogTitle,
   DialogContent,
@@ -50,7 +44,6 @@ import {
 import LabeledInput from '@/components/LabeledInput';
 import { validateEmail } from '@/utils/helpers';
 import Dialog from '@/components/Dialog';
-import TalentGroupDialog from '../talents/TalentGroupDialog';
 
 export default function HomeMenu() {
   const queryClient = useQueryClient();
@@ -68,7 +61,6 @@ export default function HomeMenu() {
   const [profileMenuRef, setProfileMenuRef] = useState(null);
   const [companyMenuRef, setCompanyMenuRef] = useState(null);
   const [newCompanyDialogOpen, setNewCompanyDialogOpen] = useState(false);
-  const [talentGroupDialogOpen, setTalentGroupDialogOpen] = useState(false);
   const router = useRouter();
   const switchCompany = useSwitchCompany();
   const createCompany = useCreateCompany();
@@ -275,8 +267,8 @@ export default function HomeMenu() {
       >
         <ListItemButton
           disabled={!entity || entityQuery.status === 'pending'}
-          // LinkComponent={Link}
-          // href='/recruiter/talents'
+          LinkComponent={Link}
+          href='/recruiter/talents'
           sx={{
             py: 1.2,
             borderRadius: '8px',
@@ -285,10 +277,7 @@ export default function HomeMenu() {
               backgroundColor: 'grey.100',
             },
           }}
-          onClick={() => {
-            if (smallScreen) handleDrawerToggle();
-            setTalentGroupDialogOpen(true);
-          }}
+          onClick={smallScreen ? handleDrawerToggle : undefined}
         >
           <ListItemIcon sx={{ minWidth: { xs: 40, sm: 25 } }}>
             {entityQuery.status === 'pending' ? (
@@ -312,6 +301,53 @@ export default function HomeMenu() {
           />
         </ListItemButton>
       </ListItem>
+
+       <ListItem
+        disablePadding
+        sx={{
+          mb: 1,
+          borderRadius: '8px',
+          overflow: 'hidden',
+          flexBasis: 'content',
+        }}
+      >
+        <ListItemButton
+          disabled={!entity || entityQuery.status === 'pending'}
+          LinkComponent={Link}
+          href='/recruiter/assessment'
+          sx={{
+            py: 1.2,
+            borderRadius: '8px',
+            backgroundColor: 'transparent',
+            '&:hover': {
+              backgroundColor: 'grey.100',
+            },
+          }}
+          onClick={smallScreen ? handleDrawerToggle : undefined}
+        >
+          <ListItemIcon sx={{ minWidth: { xs: 40, sm: 25 } }}>
+            {entityQuery.status === 'pending' ? (
+              <CircularProgress size={20} />
+            ) : (
+              <Assignment
+                fontSize='small'
+                sx={{
+                  color: 'text.secondary',
+                }}
+              />
+            )}
+          </ListItemIcon>
+          <ListItemText
+            primary='Assessments'
+            primaryTypographyProps={{
+              fontWeight: 500,
+              fontSize: '0.875rem',
+              color: 'text.primary',
+            }}
+          />
+        </ListItemButton>
+      </ListItem>
+
 
       <ListItem
         disablePadding
@@ -542,13 +578,6 @@ export default function HomeMenu() {
     </Dialog>
   );
 
-  const talentGroupDialog = (
-    <TalentGroupDialog
-      open={talentGroupDialogOpen}
-      onClose={() => setTalentGroupDialogOpen(false)}
-    />
-  );
-
   // For mobile view
   if (smallScreen) {
     return (
@@ -591,7 +620,6 @@ export default function HomeMenu() {
 
         {companyMenu}
         {newCompanyDialog}
-        {talentGroupDialog}
       </>
     );
   }
@@ -618,7 +646,6 @@ export default function HomeMenu() {
       </Popover>
 
       {newCompanyDialog}
-      {talentGroupDialog}
     </Box>
   );
 }

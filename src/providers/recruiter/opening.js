@@ -1,12 +1,70 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useCountOpenings, useGetInactiveOpenings, useGetOpeningById, useGetOpenings } from '@/services/recruiter/opening';
+import { useState } from 'react';
+import {
+  useCountOpenings,
+  useGetInactiveOpenings,
+  useGetOpeningById,
+  useGetOpenings,
+} from '@/services/recruiter/opening';
 
-export function useOpeningProvider(defaultContext, { company }) {
-  const [isReady, setIsReady] = useState(false);
-  const [filters, _setFilters] = useState(defaultContext.filters);
-  const [selectedOpening, setSelectedOpening] = useState(defaultContext.selectedOpening);
+export const openingDefaultContext = {
+  isReady: false,
+  count: {
+    query: {
+      isFetching: false,
+      isFetched: false,
+      error: null,
+      status: 'pending',
+    },
+    data: null,
+  },
+  inactive: {
+    query: {
+      isFetching: false,
+      isFetched: false,
+      error: null,
+      status: 'pending',
+    },
+    data: null,
+  },
+  query: {
+    isFetching: false,
+    isFetched: false,
+    error: null,
+    status: 'pending',
+  },
+  data: null,
+  filters: {
+    page: 1,
+    limit: 10,
+    sort: 'desc',
+    sortBy: 'created_at',
+    search: '',
+    labels: [],
+    frameworks: [],
+    work_setup: [],
+    job_arrangement: [],
+    location: [],
+  },
+  openingDetails: {
+    query: {
+      isFetching: false,
+      isFetched: false,
+      error: null,
+      status: 'pending',
+    },
+    data: null,
+  },
+  selectedOpening: null,
+};
+
+export function useOpeningProvider({ company }) {
+  const [isReady, _setIsReady] = useState(openingDefaultContext.isReady);
+  const [filters, _setFilters] = useState(openingDefaultContext.filters);
+  const [selectedOpening, setSelectedOpening] = useState(
+    openingDefaultContext.selectedOpening
+  );
 
   const { data, ...query } = useGetOpenings({
     enabled: isReady && !!company.data,
@@ -31,12 +89,19 @@ export function useOpeningProvider(defaultContext, { company }) {
     _setFilters((prev) => ({ ...prev, ...newFilters }));
   };
 
-  useEffect(() => {
-    if (!isReady) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setIsReady(true);
-    }
-  }, [isReady]);
+  const setIsReady = (value) => {
+    _setIsReady(v => {
+      if (v === value) return v;
+      return value;
+    });
+  };
+
+  // useEffect(() => {
+  //   if (!isReady) {
+  //     // eslint-disable-next-line react-hooks/set-state-in-effect
+  //     setIsReady(true);
+  //   }
+  // }, [isReady]);
 
   return {
     data,
@@ -48,5 +113,7 @@ export function useOpeningProvider(defaultContext, { company }) {
     openingDetails: { data: openingDetails, query: openingDetailsQuery },
     selectedOpening,
     setSelectedOpening,
+
+    setIsReady,
   };
 }

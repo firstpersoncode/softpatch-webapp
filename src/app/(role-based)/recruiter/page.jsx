@@ -8,11 +8,16 @@ import ProfileHeader from '@/components/recruiter/home/ProfileHeader';
 import HomeMenu from '@/components/recruiter/home/HomeMenu';
 import JobOpeningsTable from '@/components/recruiter/home/JobOpeningsTable';
 import ScheduleCalendar from '@/components/recruiter/home/ScheduleCalendar';
+import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
 
 export default function RecruiterHome() {
   const {
     session: { createCheckSession },
   } = useGlobalProvider();
+
+  const {
+    opening: { setIsReady },
+  } = useRecruiterProvider();
 
   useEffect(() => {
     const checkSession = createCheckSession({
@@ -29,6 +34,14 @@ export default function RecruiterHome() {
       checkSession.cancel();
     };
   }, [createCheckSession]);
+
+  useEffect(() => {
+    setIsReady(true);
+
+    return () => {
+      setIsReady(false);
+    };
+  }, [setIsReady]);
 
   return (
     <Container maxWidth='lg' sx={{ pb: 4 }}>

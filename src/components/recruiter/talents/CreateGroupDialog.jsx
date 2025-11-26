@@ -30,7 +30,7 @@ export default function CreateGroupDialog({ open, onClose }) {
   const [submitting, setSubmitting] = useState(false);
   const [openManageTalents, setOpenManageTalents] = useState(false);
 
-  const createTalentGroup = useCreateTalentGroup(); // Assume this hook exists
+  const createTalentGroup = useCreateTalentGroup();
 
   const validation = useCallback(() => {
     const e = {};
@@ -119,7 +119,7 @@ export default function CreateGroupDialog({ open, onClose }) {
               fullWidth
               autoFocus
               required
-              sx={{ mb: 1 }}
+              sx={{ my: 1 }}
             />
 
             <LabelSelect

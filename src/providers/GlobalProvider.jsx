@@ -2,61 +2,34 @@
 
 import { createContext, useContext } from 'react';
 import SessionModal from '@/components/SessionModal';
-import { useSessionProvider } from './session';
-import { useUrlHistoryProvider } from './urlHistory';
-import { useOTPVerificationProvider } from './otpVerification';
-import { useDialogWithRouterStateProvider } from './dialogWithRouterState';
+import { sessionDefaultContext, useSessionProvider } from './session';
+import { urlHistoryDefaultContext, useUrlHistoryProvider } from './urlHistory';
+import {
+  otpVerificationDefaultContext,
+  useOTPVerificationProvider,
+} from './otpVerification';
+import {
+  dialogWithRouterStateDefaultContext,
+  useDialogWithRouterStateProvider,
+} from './dialogWithRouterState';
 
 const defaultContext = {
-  session: {
-    userQuery: {
-      isFetching: false,
-      isFetched: false,
-      error: null,
-      status: 'pending'
-    },
-    user: null,
-    forRole: null,
-    modal: false,
-    modelMode: 'sign-in',
-    modalHeader: null,
-    modalClosable: false,
-  },
-  urlHistory: {
-    currentUrl: null,
-    lastUrl: null,
-  },
-  otpVerification: {
-    form: {
-      email: '',
-    },
-    mode: 'request',
-    countdownResend: 0,
-    redirectUrl: null,
-  },
-  dialogWithRouterState: {
-    openedDialogs: [],
-    closedByPopState: [],
-  },
+  session: sessionDefaultContext,
+  urlHistory: urlHistoryDefaultContext,
+  otpVerification: otpVerificationDefaultContext,
+  dialogWithRouterState: dialogWithRouterStateDefaultContext,
 };
 
 const GlobalContext = createContext(defaultContext);
 
 export default function GlobalProvider({ children }) {
-  const urlHistoryContext = useUrlHistoryProvider(defaultContext.urlHistory);
-  const otpVerificationContext = useOTPVerificationProvider(
-    defaultContext.otpVerification,
-    {
-      urlHistory: urlHistoryContext,
-    }
-  );
-  const sessionContext = useSessionProvider(defaultContext.session, {
+  const urlHistoryContext = useUrlHistoryProvider();
+  const otpVerificationContext = useOTPVerificationProvider();
+  const sessionContext = useSessionProvider({
     urlHistory: urlHistoryContext,
     otpVerification: otpVerificationContext,
   });
-  const dialogWithRouterStateContext = useDialogWithRouterStateProvider(
-    defaultContext.dialogWithRouterState
-  );
+  const dialogWithRouterStateContext = useDialogWithRouterStateProvider();
 
   return (
     <GlobalContext.Provider
@@ -64,7 +37,7 @@ export default function GlobalProvider({ children }) {
         session: sessionContext,
         urlHistory: urlHistoryContext,
         otpVerification: otpVerificationContext,
-        dialogWithRouterState: dialogWithRouterStateContext
+        dialogWithRouterState: dialogWithRouterStateContext,
       }}
     >
       {children}

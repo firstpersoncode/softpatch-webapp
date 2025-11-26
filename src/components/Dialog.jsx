@@ -2,7 +2,12 @@
 
 import { useGlobalProvider } from '@/providers/GlobalProvider';
 import { Close } from '@mui/icons-material';
-import { IconButton, Dialog as MuiDialog } from '@mui/material';
+import {
+  IconButton,
+  Dialog as MuiDialog,
+  useMediaQuery,
+  useTheme,
+} from '@mui/material';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
@@ -14,31 +19,8 @@ export default function Dialog({
   disableCloseButton = false,
   ...props
 }) {
-  //   const router = useRouter();
-  //   const onCloseModal = useCallback(() => {
-  //     onClose();
-  //     window.history.replaceState(
-  //       {},
-  //       ''
-  //       //   window.location.pathname + window.location.search
-  //     );
-  //   }, [onClose]);
-
-  //   useEffect(() => {
-  //     if (!open) return;
-  //     const windowHistoryStates = window.history.state || [];
-  //     console.log('windowHistoryStates', windowHistoryStates);
-  //     // window.history.pushState({}, '', '#' + dialogId);
-  //     // current router state
-  //     router.push(window.location.href, {
-  //       shallow: true,
-  //       state: { modals: true },
-  //     });
-  //     window.addEventListener('popstate', onClose);
-  //     return () => {
-  //       window.removeEventListener('popstate', onClose);
-  //     };
-  //   }, [open, onClose, dialogId, router]);
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
   const {
     dialogWithRouterState: {
@@ -77,7 +59,7 @@ export default function Dialog({
   }, [closedByPopState, dialogId, onClose]);
 
   return (
-    <MuiDialog open={opened} onClose={onClose} {...props}>
+    <MuiDialog open={opened} onClose={onClose} fullScreen={isMobile} {...props}>
       {!disableCloseButton && (
         <IconButton
           sx={{

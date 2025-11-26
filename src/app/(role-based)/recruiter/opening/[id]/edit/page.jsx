@@ -72,6 +72,7 @@ export default function EditOpeningPage() {
     opening: {
       openingDetails: { data: openingDetails, query: openingDetailsQuery },
       setSelectedOpening,
+      setIsReady,
     },
   } = useRecruiterProvider();
 
@@ -225,6 +226,14 @@ export default function EditOpeningPage() {
       checkSession.cancel();
     };
   }, [createCheckSession]);
+
+  useEffect(() => {
+    setIsReady(true);
+
+    return () => {
+      setIsReady(false);
+    };
+  }, [setIsReady]);
 
   // Set the selected opening ID when component mounts
   useEffect(() => {

@@ -1,149 +1,35 @@
 'use client';
 
 import { createContext, useContext } from 'react';
-import { useEntityProvider } from './entity';
-import { useCompanyProvider } from './company';
-import { useOpeningProvider } from './opening';
-import { useTalentGroupProvider } from './talentGroup';
+import { entityDefaultContext, useEntityProvider } from './entity';
+import { companyDefaultContext, useCompanyProvider } from './company';
+import { openingDefaultContext, useOpeningProvider } from './opening';
+import {
+  talentGroupDefaultContext,
+  useTalentGroupProvider,
+} from './talentGroup';
+import { assessmentDefaultContext, useAssessmentProvider } from './assessment';
 
 const defaultContext = {
-  entity: {
-    query: {
-      isFetching: false,
-      isFetched: false,
-      error: null,
-      status: 'pending',
-    },
-    data: null,
-  },
-  company: {
-    query: {
-      isFetching: false,
-      isFetched: false,
-      error: null,
-      status: 'pending',
-    },
-    data: null,
-  },
-  opening: {
-    count: {
-      query: {
-        isFetching: false,
-        isFetched: false,
-        error: null,
-        status: 'pending',
-      },
-      data: null,
-    },
-    inactive: {
-      query: {
-        isFetching: false,
-        isFetched: false,
-        error: null,
-        status: 'pending',
-      },
-      data: null,
-    },
-    query: {
-      isFetching: false,
-      isFetched: false,
-      error: null,
-      status: 'pending',
-    },
-    data: null,
-    filters: {
-      page: 1,
-      limit: 10,
-      sort: 'desc',
-      sortBy: 'created_at',
-      search: '',
-      labels: [],
-      frameworks: [],
-      work_setup: [],
-      job_arrangement: [],
-      location: [],
-    },
-    openingDetails: {
-      query: {
-        isFetching: false,
-        isFetched: false,
-        error: null,
-        status: 'pending',
-      },
-      data: null,
-    },
-    selectedOpening: null,
-  },
-  talentGroup: {
-    selectedGroup: null,
-    query: {
-      isFetching: false,
-      isFetched: false,
-      error: null,
-      status: 'pending',
-    },
-    data: null,
-    filters: {
-      page: 1,
-      limit: 10,
-      sort: 'desc',
-      sortBy: 'created_at',
-      search: '',
-      labels: [],
-    },
-    count: {
-      query: {
-        isFetching: false,
-        isFetched: false,
-        error: null,
-        status: 'pending',
-      },
-      data: null,
-    },
-    search: {
-      query: {
-        isFetching: false,
-        isFetched: false,
-        error: null,
-        status: 'pending',
-      },
-      data: null,
-      filters: {
-        page: 1,
-        limit: 10,
-        search: '',
-        skills: [],
-        location: [],
-      },
-      count: {
-        query: {
-          isFetching: false,
-          isFetched: false,
-          error: null,
-          status: 'pending',
-        },
-        data: null,
-      },
-    },
-  },
+  entity: entityDefaultContext,
+  company: companyDefaultContext,
+  opening: openingDefaultContext,
+  talentGroup: talentGroupDefaultContext,
+  assessment: assessmentDefaultContext,
 };
 
 const RecruiterContext = createContext(defaultContext);
 
 export default function RecruiterProvider({ children }) {
-  const entityContext = useEntityProvider(defaultContext.entity);
-  const companyContext = useCompanyProvider(defaultContext.company, {
+  const entityContext = useEntityProvider();
+  const companyContext = useCompanyProvider({
     entity: entityContext,
   });
-  const openingContext = useOpeningProvider(defaultContext.opening, {
+  const openingContext = useOpeningProvider({
     company: companyContext,
   });
-  const talentGroupContext = useTalentGroupProvider(
-    defaultContext.talentGroup,
-    {
-      company: companyContext,
-    }
-  );
+  const talentGroupContext = useTalentGroupProvider();
+  const assessmentContext = useAssessmentProvider();
 
   return (
     <RecruiterContext.Provider
@@ -152,6 +38,7 @@ export default function RecruiterProvider({ children }) {
         company: companyContext,
         opening: openingContext,
         talentGroup: talentGroupContext,
+        assessment: assessmentContext,
       }}
     >
       {children}

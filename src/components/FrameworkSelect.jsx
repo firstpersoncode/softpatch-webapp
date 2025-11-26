@@ -2,12 +2,12 @@ import {
   Autocomplete,
   CircularProgress,
   TextField,
-  createFilterOptions,
+  // createFilterOptions,
 } from '@mui/material';
 import { forwardRef, useState } from 'react';
 import { useGetFrameworks } from '@/services/framework';
 
-const filter = createFilterOptions();
+// const filter = createFilterOptions();
 
 export default forwardRef(function FrameworkSelect(
   {
@@ -47,20 +47,20 @@ export default forwardRef(function FrameworkSelect(
         return option.name;
       }}
       options={frameworks}
-      filterOptions={(options, params) => {
-        const filtered = filter(options, params);
-        const { inputValue } = params;
+      // filterOptions={(options, params) => {
+      //   const filtered = filter(options, params);
+      //   const { inputValue } = params;
 
-        const isExisting = options.some((option) => inputValue === option.name);
-        if (inputValue !== '' && !isExisting) {
-          filtered.push({
-            label: `Add "${inputValue}"`,
-            name: inputValue,
-          });
-        }
+      //   const isExisting = options.some((option) => inputValue === option.name);
+      //   if (inputValue !== '' && !isExisting) {
+      //     filtered.push({
+      //       label: `Add "${inputValue}"`,
+      //       name: inputValue,
+      //     });
+      //   }
 
-        return filtered;
-      }}
+      //   return filtered;
+      // }}
       loading={loading}
       onChange={onChange}
       disableClearable

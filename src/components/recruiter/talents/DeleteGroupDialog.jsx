@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  Dialog,
   DialogTitle,
   DialogContent,
   DialogActions,
@@ -9,16 +10,48 @@ import {
   Box,
 } from '@mui/material';
 import { Warning as WarningIcon } from '@mui/icons-material';
-import Dialog from '@/components/Dialog';
+import { useCallback, useEffect, useState } from 'react';
+import { useDeleteTalentGroup } from '@/services/recruiter/talent-group';
+import { useSnackbar } from 'notistack';
 
-export default function DeleteGroupDialog({ open, group, onClose, onConfirm }) {
-  const handleConfirm = () => {
-    onConfirm(group.id);
-  };
+export default function DeleteGroupDialog({ open, group, onClose }) {
+  const { enqueueSnackbar } = useSnackbar();
+  const [submitting, setSubmitting] = useState(false);
+
+  const deleteTalentGroup = useDeleteTalentGroup();
+
+  const onSubmit = useCallback(async () => {
+    try {
+      setSubmitting(true);
+      await deleteTalentGroup.mutateAsync(group.id);
+      enqueueSnackbar('Talent group deleted successfully', {
+        variant: 'success',
+      });
+      onClose();
+    } catch (err) {
+      const errorMessage = err.response?.data || err.data || err.message || err;
+      // enqueueSnackbar(errorMessage, { variant: 'error' });
+      console.error(errorMessage);
+    } finally {
+      setSubmitting(false);
+    }
+  }, [deleteTalentGroup, group, enqueueSnackbar, onClose]);
+
+  useEffect(() => {
+    if (deleteTalentGroup.error) {
+      const serviceError = deleteTalentGroup.error;
+      const errorMessage =
+        serviceError.response?.data?.message ||
+        serviceError.data?.message ||
+        serviceError.message ||
+        serviceError;
+      enqueueSnackbar(errorMessage, { variant: 'error' });
+      if (submitting) setSubmitting(false);
+    }
+  }, [deleteTalentGroup.error, submitting, enqueueSnackbar]);
 
   return (
     <Dialog
-      id='delete-group-dialog'
       open={open}
       onClose={onClose}
       maxWidth='xs'
@@ -37,10 +70,10 @@ export default function DeleteGroupDialog({ open, group, onClose, onConfirm }) {
       <DialogContent sx={{ pt: 3, pb: 4 }}>
         <Typography sx={{ mb: 2 }}>
           Are you sure you want to delete the group{' '}
-          <strong>&quot;{group?.group_name}&quot;</strong>?
+          <strong>&quot;{group?.name}&quot;</strong>?
         </Typography>
         <Typography variant='body2' color='text.secondary'>
-          This action cannot be undone. All {group?.total_talents} talents in
+          This action cannot be undone. All {group?.talents?.length} talents in
           this group will be unassigned.
         </Typography>
       </DialogContent>
@@ -53,12 +86,13 @@ export default function DeleteGroupDialog({ open, group, onClose, onConfirm }) {
           Cancel
         </Button>
         <Button
-          onClick={handleConfirm}
+          disabled={submitting}
+          onClick={onSubmit}
           variant='contained'
           color='error'
           sx={{ textTransform: 'none' }}
         >
-          Delete Group
+          {submitting ? 'Deleting...' : 'Delete Group'}
         </Button>
       </DialogActions>
     </Dialog>

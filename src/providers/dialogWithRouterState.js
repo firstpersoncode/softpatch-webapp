@@ -3,13 +3,18 @@
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
-export function useDialogWithRouterStateProvider(defaultContext) {
+export const dialogWithRouterStateDefaultContext = {
+  openedDialogs: [],
+  closedByPopState: [],
+};
+
+export function useDialogWithRouterStateProvider() {
   const pathname = usePathname();
   const [openedDialogs, setOpenedDialogs] = useState(
-    defaultContext.openedDialogs
+    dialogWithRouterStateDefaultContext.openedDialogs
   );
   const [closedByPopState, setClosedByPopState] = useState(
-    defaultContext.closedByPopState
+    dialogWithRouterStateDefaultContext.closedByPopState
   );
 
   const openDialog = useCallback((dialogId) => {

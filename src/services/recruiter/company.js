@@ -45,9 +45,6 @@ export const useSwitchCompany = () => {
       queryClient.invalidateQueries({
         queryKey: ['recruiter', 'opening'],
       });
-      queryClient.invalidateQueries({
-        queryKey: ['recruiter', 'talent-group'],
-      });
     },
   });
 };

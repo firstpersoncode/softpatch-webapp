@@ -20,6 +20,7 @@ import {
   Menu,
   MenuItem as MenuItemComponent,
   ListItemIcon,
+  Dialog as MuiDialog,
   DialogTitle,
   DialogContent,
   Grid,
@@ -738,8 +739,7 @@ export default function JobOpeningsTable() {
         </DialogContent>
       </Dialog>
 
-      <Dialog
-        id='delete-opening-dialog'
+      <MuiDialog
         open={openDeleteDialog}
         onClose={() => setOpenDeleteDialog(false)}
         maxWidth='xs'
@@ -784,7 +784,7 @@ export default function JobOpeningsTable() {
             </Button>
           </Box>
         </DialogContent>
-      </Dialog>
+      </MuiDialog>
     </>
   );
 }

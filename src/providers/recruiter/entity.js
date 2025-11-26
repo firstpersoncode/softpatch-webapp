@@ -4,8 +4,19 @@ import { useEffect, useState } from 'react';
 import { useGetEntity } from '@/services/recruiter/common';
 import { useGlobalProvider } from '../GlobalProvider';
 
-export function useEntityProvider(defaultContext) {
-  const [isReady, setIsReady] = useState(false);
+export const entityDefaultContext = {
+  isReady: false,
+  query: {
+    isFetching: false,
+    isFetched: false,
+    error: null,
+    status: 'pending',
+  },
+  data: null,
+};
+
+export function useEntityProvider() {
+  const [isReady, setIsReady] = useState(entityDefaultContext.isReady);
   const {
     session: { user },
   } = useGlobalProvider();

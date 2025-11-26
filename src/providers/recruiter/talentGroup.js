@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   useCountSearchTalents,
   useCountTalentGroups,
@@ -8,34 +8,88 @@ import {
   useSearchTalents,
 } from '@/services/recruiter/talent-group';
 
-export function useTalentGroupProvider(defaultContext, { company }) {
-  const [isReady, setIsReady] = useState(false);
+export const talentGroupDefaultContext = {
+  isReady: false,
+  selectedGroup: null,
+  query: {
+    isFetching: false,
+    isFetched: false,
+    error: null,
+    status: 'pending',
+  },
+  data: null,
+  filters: {
+    page: 1,
+    limit: 10,
+    sort: 'desc',
+    sortBy: 'created_at',
+    search: '',
+    labels: [],
+  },
+  count: {
+    query: {
+      isFetching: false,
+      isFetched: false,
+      error: null,
+      status: 'pending',
+    },
+    data: null,
+  },
+  search: {
+    query: {
+      isFetching: false,
+      isFetched: false,
+      error: null,
+      status: 'pending',
+    },
+    data: null,
+    filters: {
+      page: 1,
+      limit: 10,
+      search: '',
+      skills: [],
+      location: [],
+    },
+    count: {
+      query: {
+        isFetching: false,
+        isFetched: false,
+        error: null,
+        status: 'pending',
+      },
+      data: null,
+    },
+  },
+};
+
+export function useTalentGroupProvider() {
+  const [isReady, _setIsReady] = useState(talentGroupDefaultContext.isReady);
   const [isSearching, setIsSearching] = useState(false);
-  const [filters, _setFilters] = useState(defaultContext.filters);
+  const [filters, _setFilters] = useState(talentGroupDefaultContext.filters);
   const [searchFilters, _setSearchFilters] = useState(
-    defaultContext.search.filters
+    talentGroupDefaultContext.search.filters
   );
   const [selectedGroup, setSelectedGroup] = useState(
-    defaultContext.selectedGroup
+    talentGroupDefaultContext.selectedGroup
   );
 
   const { data, ...query } = useGetTalentGroups({
-    enabled: isReady && !!company.data,
+    enabled: isReady,
     filters,
   });
 
   const { data: count, ...countQuery } = useCountTalentGroups({
-    enabled: isReady && !!company.data,
+    enabled: isReady,
     filters,
   });
 
   const { data: searchResults, ...searchQuery } = useSearchTalents({
-    enabled: isReady && !!company.data && isSearching,
+    enabled: isReady && isSearching,
     filters: searchFilters,
   });
 
   const { data: countSearch, ...countSearchQuery } = useCountSearchTalents({
-    enabled: isReady && !!company.data && isSearching,
+    enabled: isReady && isSearching,
     filters: searchFilters,
   });
 
@@ -47,12 +101,19 @@ export function useTalentGroupProvider(defaultContext, { company }) {
     _setSearchFilters((prev) => ({ ...prev, ...newFilters }));
   };
 
-  useEffect(() => {
-    if (!isReady) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setIsReady(true);
-    }
-  }, [isReady]);
+  const setIsReady = (value) => {
+    _setIsReady(v => {
+      if (v === value) return v;
+      return value;
+    });
+  };
+
+  // useEffect(() => {
+  //   if (!isReady) {
+  //     // eslint-disable-next-line react-hooks/set-state-in-effect
+  //     setIsReady(true);
+  //   }
+  // }, [isReady]);
 
   return {
     data,
@@ -72,5 +133,7 @@ export function useTalentGroupProvider(defaultContext, { company }) {
 
     selectedGroup,
     setSelectedGroup,
+
+    setIsReady,
   };
 }

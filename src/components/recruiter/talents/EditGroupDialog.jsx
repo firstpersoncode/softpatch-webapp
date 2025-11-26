@@ -30,7 +30,7 @@ export default function EditGroupDialog({ open, group, onClose }) {
   const [submitting, setSubmitting] = useState(false);
   const [openManageTalents, setOpenManageTalents] = useState(false);
 
-  const updateTalentGroup = useUpdateTalentGroup(); // Assume this hook exists
+  const updateTalentGroup = useUpdateTalentGroup();
 
   const validation = useCallback(() => {
     const e = {};
@@ -51,6 +51,7 @@ export default function EditGroupDialog({ open, group, onClose }) {
     try {
       setSubmitting(true);
       await updateTalentGroup.mutateAsync({
+        id: group.id,
         name: form.name.trim(),
         labels: form.labels,
         talents: form.talents,
@@ -67,7 +68,7 @@ export default function EditGroupDialog({ open, group, onClose }) {
     } finally {
       setSubmitting(false);
     }
-  }, [validation, updateTalentGroup, form, enqueueSnackbar, onClose]);
+  }, [validation, group, updateTalentGroup, form, enqueueSnackbar, onClose]);
 
   useEffect(() => {
     if (group) {
@@ -107,7 +108,7 @@ export default function EditGroupDialog({ open, group, onClose }) {
         }}
       >
         <DialogTitle>Edit Talent Group</DialogTitle>
-        <DialogContent sx={{ pt: 3 }}>
+        <DialogContent>
           <Box
             sx={{
               position: 'sticky',
@@ -130,7 +131,7 @@ export default function EditGroupDialog({ open, group, onClose }) {
               fullWidth
               autoFocus
               required
-              sx={{ mb: 1 }}
+              sx={{ my: 1 }}
             />
 
             <LabelSelect

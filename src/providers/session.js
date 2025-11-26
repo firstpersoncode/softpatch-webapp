@@ -11,20 +11,34 @@ import debounce from 'lodash.debounce';
 import { useRouter } from 'next/navigation';
 import { LOCAL_STORAGE_KEY_PREFIX } from '@/utils/constants';
 import { useQueryClient } from '@tanstack/react-query';
-import { ConstructionOutlined } from '@mui/icons-material';
 
-export function useSessionProvider(defaultContext, otherContexts) {
+export const sessionDefaultContext = {
+  userQuery: {
+    isFetching: false,
+    isFetched: false,
+    error: null,
+    status: 'pending',
+  },
+  user: null,
+  forRole: null,
+  modal: false,
+  modelMode: 'sign-in',
+  modalHeader: null,
+  modalClosable: false,
+};
+
+export function useSessionProvider({ urlHistory, otpVerification }) {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const [user, setUser] = useState(defaultContext.user);
-  const [forRole, _setForRole] = useState(defaultContext.forRole);
-  const [modal, setLoginModal] = useState(defaultContext.modal);
-  const [modalMode, setModalMode] = useState(defaultContext.modelMode);
+  const [user, setUser] = useState(sessionDefaultContext.user);
+  const [forRole, _setForRole] = useState(sessionDefaultContext.forRole);
+  const [modal, setLoginModal] = useState(sessionDefaultContext.modal);
+  const [modalMode, setModalMode] = useState(sessionDefaultContext.modelMode);
   const [modalHeader, setLoginModalHeader] = useState(
-    defaultContext.modalHeader
+    sessionDefaultContext.modalHeader
   );
   const [modalClosable, setModalClosable] = useState(
-    defaultContext.modalClosable
+    sessionDefaultContext.modalClosable
   );
 
   const [isReady, setIsReady] = useState(false);
@@ -179,12 +193,10 @@ export function useSessionProvider(defaultContext, otherContexts) {
       setUser(data);
       if (
         !data.email_verified &&
-        !otherContexts.urlHistory.currentUrl.includes('/email/verification')
+        !urlHistory.currentUrl.includes('/email/verification')
       ) {
-        otherContexts.otpVerification.setRedirectUrl(
-          otherContexts.urlHistory.currentUrl
-        );
-        otherContexts.otpVerification.setCountdownResend(30);
+        otpVerification.setRedirectUrl(urlHistory.currentUrl);
+        otpVerification.setCountdownResend(30);
         router.replace('/email/verification');
       }
     } else {
@@ -204,11 +216,11 @@ export function useSessionProvider(defaultContext, otherContexts) {
     queryClient,
     router,
     tokenHashChecked,
-    otherContexts.urlHistory.currentUrl,
-    otherContexts.otpVerification.setRedirectUrl,
-    otherContexts.otpVerification.setCountdownResend,
+    urlHistory.currentUrl,
+    otpVerification.setRedirectUrl,
+    otpVerification.setCountdownResend,
     emailVerifiedChecked,
-    // otherContexts.otpVerification,
+    // otpVerification,
   ]);
 
   useEffect(() => {

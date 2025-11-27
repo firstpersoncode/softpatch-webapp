@@ -11,6 +11,7 @@ import {
   Card,
   CardContent,
   Stack,
+  CardActionArea,
 } from '@mui/material';
 import {
   Close as CloseIcon,
@@ -19,6 +20,7 @@ import {
 } from '@mui/icons-material';
 import { DateCalendar, PickersDay } from '@mui/x-date-pickers';
 import Dialog from '@/components/Dialog';
+import Link from 'next/link';
 // Mock schedule data
 const mockSchedules = [
   {
@@ -30,7 +32,9 @@ const mockSchedules = [
     candidate: 'John Doe',
     interviewer: 'Sarah Wilson',
     jobTitle: 'Senior Frontend Developer',
+    jobId: 1,
     pipelineId: 1,
+    candidateId: 1,
     status: 'scheduled',
   },
   {
@@ -42,7 +46,9 @@ const mockSchedules = [
     candidate: 'Mike Johnson',
     interviewer: 'Alex Chen',
     jobTitle: 'DevOps Engineer',
+    jobId: 2,
     pipelineId: 2,
+    candidateId: 2,
     status: 'scheduled',
   },
   {
@@ -53,7 +59,9 @@ const mockSchedules = [
     title: 'Technical Assessment Deadline',
     candidate: 'Emma Smith',
     jobTitle: 'Full Stack Engineer',
+    jobId: 3,
     pipelineId: 3,
+    candidateId: 3,
     status: 'pending',
   },
   {
@@ -65,7 +73,9 @@ const mockSchedules = [
     candidate: 'David Brown',
     interviewer: 'Lisa Garcia',
     jobTitle: 'Backend Developer',
+    jobId: 4,
     pipelineId: 4,
+    candidateId: 4,
     status: 'scheduled',
   },
   {
@@ -77,7 +87,9 @@ const mockSchedules = [
     candidate: 'Sophie Taylor',
     interviewer: 'Design Team',
     jobTitle: 'UI/UX Designer',
+    jobId: 5,
     pipelineId: 5,
+    candidateId: 5,
     status: 'scheduled',
   },
 ];
@@ -359,43 +371,56 @@ export default function ScheduleCalendar() {
                   transition: 'all 0.2s ease',
                 }}
               >
-                <CardContent sx={{ p: 2 }}>
-                  <Box
-                    sx={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 1,
-                      mb: 1,
-                    }}
-                  >
-                    {schedule.type === 'Interview' ? (
-                      <ScheduleIcon color='primary' fontSize='small' />
-                    ) : (
-                      <AssignmentIcon color='error' fontSize='small' />
-                    )}
+                <CardActionArea
+                  LinkComponent={Link}
+                  href={`/recruiter/opening/${schedule.jobId}/pipeline?scheduleId=${schedule.id}&candidateId=${schedule.candidateId}`}
+                >
+                  <CardContent sx={{ p: 2 }}>
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 1,
+                        mb: 1,
+                      }}
+                    >
+                      {schedule.type === 'Interview' ? (
+                        <ScheduleIcon color='primary' fontSize='small' />
+                      ) : (
+                        <AssignmentIcon color='error' fontSize='small' />
+                      )}
+                      <Typography
+                        variant='body2'
+                        fontWeight='600'
+                        color='grey.700'
+                      >
+                        {schedule.time}
+                      </Typography>
+                    </Box>
+
                     <Typography
                       variant='body2'
-                      fontWeight='600'
-                      color='grey.700'
+                      fontWeight='500'
+                      sx={{ mb: 0.5 }}
                     >
-                      {schedule.time}
+                      {schedule.type}
                     </Typography>
-                  </Box>
 
-                  <Typography variant='body2' fontWeight='500' sx={{ mb: 0.5 }}>
-                    {schedule.type}
-                  </Typography>
-
-                  <Typography variant='body2' color='grey.600' sx={{ mb: 0.5 }}>
-                    {schedule.candidate}
-                  </Typography>
-
-                  {schedule.interviewer && (
-                    <Typography variant='caption' color='grey.500'>
-                      with {schedule.interviewer}
+                    <Typography
+                      variant='body2'
+                      color='grey.600'
+                      sx={{ mb: 0.5 }}
+                    >
+                      {schedule.candidate}
                     </Typography>
-                  )}
-                </CardContent>
+
+                    {schedule.interviewer && (
+                      <Typography variant='caption' color='grey.500'>
+                        with {schedule.interviewer}
+                      </Typography>
+                    )}
+                  </CardContent>
+                </CardActionArea>
               </Card>
             ))}
           </Box>

@@ -39,6 +39,13 @@ export default function ProfileHeader() {
       >
         Welcome back
       </Typography>
+      <Typography
+        variant='body2'
+        color='text.secondary'
+        sx={{ mt: 1, fontSize: '.9rem' }}
+      >
+        Manage your job openings, candidates, and interviews all in one place.
+      </Typography>
     </Box>
   );
 }

@@ -44,9 +44,9 @@ export default function RecruiterHome() {
   }, [setIsReady]);
 
   return (
-    <Container maxWidth='lg' sx={{ pb: 4 }}>
+    <Container maxWidth='xl' sx={{ pb: 4 }}>
       <Header actions={<HomeMenu />} />
-      <ProfileHeader />
+       <ProfileHeader />
       <Grid container spacing={3}>
         <Grid size={{ xs: 12, md: 3.5 }}>
           <ScheduleCalendar />

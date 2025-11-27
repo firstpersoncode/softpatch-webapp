@@ -1,5 +1,3 @@
-'use client';
-
 import {
   Box,
   Container,
@@ -9,7 +7,6 @@ import {
   Avatar,
   Chip,
   Rating,
-  Stack,
 } from '@mui/material';
 
 export default function ReviewsSection() {

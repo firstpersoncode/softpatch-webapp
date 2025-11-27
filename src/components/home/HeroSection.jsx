@@ -13,11 +13,12 @@ import {
   IconButton,
 } from '@mui/material';
 import { WorkOutline, BusinessOutlined, Close } from '@mui/icons-material';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Logo from '@/components/Logo';
 import Link from 'next/link';
 import DualPlatformSection from './DualPlatformSection';
 import Dialog from '../Dialog';
+import { useGlobalProvider } from '@/providers/GlobalProvider';
 
 export default function HeroSection() {
   const theme = useTheme();
@@ -31,6 +32,23 @@ export default function HeroSection() {
   const handleCloseDialog = () => {
     setDialogOpen(false);
   };
+
+  const {
+    session: { createCheckSession },
+  } = useGlobalProvider();
+
+  useEffect(() => {
+    const checkSession = createCheckSession({
+      isPublic: true,
+      closable: true,
+    });
+
+    checkSession();
+
+    return () => {
+      checkSession.cancel();
+    };
+  }, [createCheckSession]);
 
   return (
     <Box
@@ -143,57 +161,57 @@ export default function HeroSection() {
               spacing={3}
               sx={{ mt: 4 }}
             >
-              <Button
-                LinkComponent={Link}
-                href='/openings'
-                variant='contained'
-                size='large'
-                startIcon={<WorkOutline />}
-                sx={{
-                  bgcolor: '#ff6b6b',
-                  color: 'white',
-                  py: 2,
-                  px: 4,
-                  borderRadius: 3,
-                  fontSize: '1.1rem',
-                  fontWeight: 600,
-                  boxShadow: '0 8px 25px rgba(255, 107, 107, 0.4)',
-                  '&:hover': {
-                    bgcolor: '#ff5252',
-                    transform: 'translateY(-2px)',
-                    boxShadow: '0 12px 35px rgba(255, 107, 107, 0.6)',
-                  },
-                  transition: 'all 0.3s ease',
-                }}
-              >
-                I&apos;m Looking For Job
-              </Button>
+              <Link href='/openings'>
+                <Button
+                  variant='contained'
+                  size='large'
+                  startIcon={<WorkOutline />}
+                  sx={{
+                    bgcolor: '#ff6b6b',
+                    color: 'white',
+                    py: 2,
+                    px: 4,
+                    borderRadius: 3,
+                    fontSize: '1.1rem',
+                    fontWeight: 600,
+                    boxShadow: '0 8px 25px rgba(255, 107, 107, 0.4)',
+                    '&:hover': {
+                      bgcolor: '#ff5252',
+                      transform: 'translateY(-2px)',
+                      boxShadow: '0 12px 35px rgba(255, 107, 107, 0.6)',
+                    },
+                    transition: 'all 0.3s ease',
+                  }}
+                >
+                  I&apos;m Looking For Job
+                </Button>
+              </Link>
 
-              <Button
-                variant='contained'
-                size='large'
-                LinkComponent={Link}
-                href='/recruiter'
-                startIcon={<BusinessOutlined />}
-                sx={{
-                  bgcolor: '#4ecdc4',
-                  color: 'white',
-                  py: 2,
-                  px: 4,
-                  borderRadius: 3,
-                  fontSize: '1.1rem',
-                  fontWeight: 600,
-                  boxShadow: '0 8px 25px rgba(78, 205, 196, 0.4)',
-                  '&:hover': {
-                    bgcolor: '#26a69a',
-                    transform: 'translateY(-2px)',
-                    boxShadow: '0 12px 35px rgba(78, 205, 196, 0.6)',
-                  },
-                  transition: 'all 0.3s ease',
-                }}
-              >
-                I&apos;m Hiring
-              </Button>
+              <Link href='/recruiter'>
+                <Button
+                  variant='contained'
+                  size='large'
+                  startIcon={<BusinessOutlined />}
+                  sx={{
+                    bgcolor: '#4ecdc4',
+                    color: 'white',
+                    py: 2,
+                    px: 4,
+                    borderRadius: 3,
+                    fontSize: '1.1rem',
+                    fontWeight: 600,
+                    boxShadow: '0 8px 25px rgba(78, 205, 196, 0.4)',
+                    '&:hover': {
+                      bgcolor: '#26a69a',
+                      transform: 'translateY(-2px)',
+                      boxShadow: '0 12px 35px rgba(78, 205, 196, 0.6)',
+                    },
+                    transition: 'all 0.3s ease',
+                  }}
+                >
+                  I&apos;m Hiring
+                </Button>
+              </Link>
             </Stack>
           </Grid>
 

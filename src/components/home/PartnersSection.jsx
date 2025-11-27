@@ -1,5 +1,3 @@
-'use client';
-
 import { Box, Container, Typography, Button, Grid, Card } from '@mui/material';
 import Link from 'next/link';
 
@@ -97,27 +95,27 @@ export default function PartnersSection() {
             Join 500+ companies already using our platform
           </Typography>
 
-          <Button
-            LinkComponent={Link}
-            href='/recruiter'
-            variant='outlined'
-            size='large'
-            sx={{
-              mt: 3,
-              color: 'primary.main',
-              borderColor: 'primary.main',
-              py: 1.5,
-              px: 4,
-              borderRadius: 3,
-              fontWeight: 600,
-              '&:hover': {
+          <Link href='/recruiter'>
+            <Button
+              variant='outlined'
+              size='large'
+              sx={{
+                mt: 3,
+                color: 'primary.main',
                 borderColor: 'primary.main',
-                bgcolor: 'rgba(102, 126, 234, 0.1)',
-              },
-            }}
-          >
-            Become a Partner
-          </Button>
+                py: 1.5,
+                px: 4,
+                borderRadius: 3,
+                fontWeight: 600,
+                '&:hover': {
+                  borderColor: 'primary.main',
+                  bgcolor: 'rgba(102, 126, 234, 0.1)',
+                },
+              }}
+            >
+              Become a Partner
+            </Button>
+          </Link>
         </Box>
       </Container>
     </Box>

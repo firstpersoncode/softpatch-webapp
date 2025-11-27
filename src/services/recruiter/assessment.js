@@ -175,14 +175,18 @@ export const useCreateAssessment = () => {
 async function updateAssessment(data) {
   const res = await axios.put(
     `${BASE_API_URL}/recruiter/assessment`,
-    { ...data, file: undefined },
+    {
+      ...data,
+      file: undefined,
+      should_update_file: !data.file || (data.file && !data.file.id),
+    },
     {
       withCredentials: true,
     }
   );
 
   const updatedAssessment = res.data.data;
-  if (data.should_update_file && data.file) {
+  if (data.file && !data.file.id) {
     const formData = new FormData();
     formData.append('files', data.file);
 

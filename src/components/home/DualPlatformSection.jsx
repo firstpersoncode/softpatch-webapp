@@ -1,5 +1,3 @@
-'use client';
-
 import {
   Box,
   Container,
@@ -8,8 +6,6 @@ import {
   Grid,
   Card,
   Avatar,
-  useTheme,
-  useMediaQuery,
   Stack,
 } from '@mui/material';
 import {
@@ -20,9 +16,6 @@ import {
 import Link from 'next/link';
 
 export default function DualPlatformSection() {
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
-
   return (
     <Box sx={{ py: 8, bgcolor: 'white' }}>
       <Container maxWidth='lg'>
@@ -127,22 +120,22 @@ export default function DualPlatformSection() {
                   </Box>
                 </Stack>
 
-                <Button
-                  variant='contained'
-                  size='large'
-                  sx={{
-                    bgcolor: 'white',
-                    color: '#ff6b6b',
-                    fontWeight: 600,
-                    '&:hover': {
-                      bgcolor: 'rgba(255,255,255,0.9)',
-                    },
-                  }}
-                  LinkComponent={Link}
-                  href='/openings'
-                >
-                  Start Job Search
-                </Button>
+                <Link href='/openings'>
+                  <Button
+                    variant='contained'
+                    size='large'
+                    sx={{
+                      bgcolor: 'white',
+                      color: '#ff6b6b',
+                      fontWeight: 600,
+                      '&:hover': {
+                        bgcolor: 'rgba(255,255,255,0.9)',
+                      },
+                    }}
+                  >
+                    Start Job Search
+                  </Button>
+                </Link>
               </Box>
             </Card>
           </Grid>
@@ -220,22 +213,22 @@ export default function DualPlatformSection() {
                   </Box>
                 </Stack>
 
-                <Button
-                  variant='contained'
-                  size='large'
-                  sx={{
-                    bgcolor: 'white',
-                    color: '#4ecdc4',
-                    fontWeight: 600,
-                    '&:hover': {
-                      bgcolor: 'rgba(255,255,255,0.9)',
-                    },
-                  }}
-                  LinkComponent={Link}
-                  href='/recruiter'
-                >
-                  Find Talent
-                </Button>
+                <Link href='/recruiter'>
+                  <Button
+                    variant='contained'
+                    size='large'
+                    sx={{
+                      bgcolor: 'white',
+                      color: '#4ecdc4',
+                      fontWeight: 600,
+                      '&:hover': {
+                        bgcolor: 'rgba(255,255,255,0.9)',
+                      },
+                    }}
+                  >
+                    Find Talent
+                  </Button>
+                </Link>
               </Box>
             </Card>
           </Grid>

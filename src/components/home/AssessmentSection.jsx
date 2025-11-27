@@ -1,5 +1,3 @@
-'use client';
-
 import {
   Box,
   Container,
@@ -9,7 +7,6 @@ import {
   Card,
   Avatar,
   Chip,
-  useTheme,
   Stack,
 } from '@mui/material';
 import {
@@ -20,9 +17,9 @@ import {
   Engineering,
 } from '@mui/icons-material';
 import Link from 'next/link';
+import { THEME_PRIMARY_COLOR } from '@/utils/constants';
 
 export default function AssessmentSection() {
-  const theme = useTheme();
   const assessmentCategories = [
     {
       icon: <Code />,
@@ -271,31 +268,31 @@ export default function AssessmentSection() {
             </Grid>
           </Grid>
 
-          <Button
-            variant='contained'
-            size='large'
-            startIcon={<Assessment />}
-            sx={{
-              mt: 4,
-              background: `linear-gradient(45deg, ${theme.palette.primary.main} 30%, #4ecdc4 90%)`,
-              color: 'white',
-              py: 2,
-              px: 4,
-              borderRadius: 3,
-              fontSize: '1.1rem',
-              fontWeight: 600,
-              boxShadow: '0 8px 25px rgba(102, 126, 234, 0.4)',
-              '&:hover': {
-                transform: 'translateY(-2px)',
-                boxShadow: '0 12px 35px rgba(102, 126, 234, 0.6)',
-              },
-              transition: 'all 0.3s ease',
-            }}
-            LinkComponent={Link}
-            href='/talent'
-          >
-            Start Assessment
-          </Button>
+          <Link href='/talent'>
+            <Button
+              variant='contained'
+              size='large'
+              startIcon={<Assessment />}
+              sx={{
+                mt: 4,
+                background: `linear-gradient(45deg, ${THEME_PRIMARY_COLOR} 30%, #4ecdc4 90%)`,
+                color: 'white',
+                py: 2,
+                px: 4,
+                borderRadius: 3,
+                fontSize: '1.1rem',
+                fontWeight: 600,
+                boxShadow: '0 8px 25px rgba(102, 126, 234, 0.4)',
+                '&:hover': {
+                  transform: 'translateY(-2px)',
+                  boxShadow: '0 12px 35px rgba(102, 126, 234, 0.6)',
+                },
+                transition: 'all 0.3s ease',
+              }}
+            >
+              Start Assessment
+            </Button>
+          </Link>
         </Box>
       </Container>
     </Box>

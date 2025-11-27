@@ -1,5 +1,3 @@
-'use client';
-
 import {
   Box,
   Container,
@@ -9,7 +7,6 @@ import {
   Card,
   CardContent,
   Avatar,
-  useTheme,
 } from '@mui/material';
 import {
   WorkOutline,
@@ -20,14 +17,13 @@ import {
 import Link from 'next/link';
 
 export default function JobSeekerBenefitsSection() {
-  const theme = useTheme();
   const benefits = [
     {
       icon: <Speed />,
       title: 'Real-time Collaboration',
       description:
         'Stay connected with recruiters throughout your application process with instant updates and transparent communication.',
-      gradient: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, #7fd9b5ff 100%)`,
+      gradient: `linear-gradient(135deg, #007a49ff 0%, #7fd9b5ff 100%)`,
     },
     {
       icon: <AutoAwesome />,
@@ -180,30 +176,30 @@ export default function JobSeekerBenefitsSection() {
             Ready to transform your job search experience?
           </Typography>
 
-          <Button
-            variant='contained'
-            size='large'
-            startIcon={<WorkOutline />}
-            sx={{
-              background: 'linear-gradient(45deg, #ff6b6b 30%, #4ecdc4 90%)',
-              color: 'white',
-              py: 2,
-              px: 4,
-              borderRadius: 3,
-              fontSize: '1.1rem',
-              fontWeight: 600,
-              boxShadow: '0 8px 25px rgba(255, 107, 107, 0.4)',
-              '&:hover': {
-                transform: 'translateY(-2px)',
-                boxShadow: '0 12px 35px rgba(255, 107, 107, 0.6)',
-              },
-              transition: 'all 0.3s ease',
-            }}
-            LinkComponent={Link}
-            href='/talent'
-          >
-            Join as Job Seeker
-          </Button>
+          <Link href='/talent'>
+            <Button
+              variant='contained'
+              size='large'
+              startIcon={<WorkOutline />}
+              sx={{
+                background: 'linear-gradient(45deg, #ff6b6b 30%, #4ecdc4 90%)',
+                color: 'white',
+                py: 2,
+                px: 4,
+                borderRadius: 3,
+                fontSize: '1.1rem',
+                fontWeight: 600,
+                boxShadow: '0 8px 25px rgba(255, 107, 107, 0.4)',
+                '&:hover': {
+                  transform: 'translateY(-2px)',
+                  boxShadow: '0 12px 35px rgba(255, 107, 107, 0.6)',
+                },
+                transition: 'all 0.3s ease',
+              }}
+            >
+              Join as Job Seeker
+            </Button>
+          </Link>
         </Box>
       </Container>
     </Box>

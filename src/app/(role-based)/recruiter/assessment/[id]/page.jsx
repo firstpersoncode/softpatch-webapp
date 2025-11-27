@@ -81,14 +81,7 @@ export default function EditAssessmentPage() {
   }, [assessmentDetails]);
 
   function handleChange(name, value) {
-    setForm((s) => {
-        const currentValue = ({ ...s, [name]: value });
-        if (name === 'file') {
-            currentValue.should_update_file = true;
-        }
-
-        return currentValue;
-    });
+    setForm((s) => ({ ...s, [name]: value }));
     setErrors((e) => ({ ...e, [name]: undefined }));
   }
 
@@ -152,7 +145,6 @@ export default function EditAssessmentPage() {
         frameworks: form.frameworks,
         labels: form.labels,
         file: form.file,
-        should_update_file: form.should_update_file,
       };
 
       await updateAssessment.mutateAsync(payload);

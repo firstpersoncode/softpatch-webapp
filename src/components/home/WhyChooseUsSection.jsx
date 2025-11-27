@@ -1,5 +1,3 @@
-'use client';
-
 import {
   Box,
   Container,
@@ -9,7 +7,6 @@ import {
   Card,
   Avatar,
   Chip,
-  useTheme,
   Stack,
 } from '@mui/material';
 import {
@@ -21,9 +18,9 @@ import {
   Business as BusinessIcon,
 } from '@mui/icons-material';
 import Link from 'next/link';
+import { THEME_PRIMARY_COLOR } from '@/utils/constants';
 
 export default function WhyChooseUsSection() {
-  const theme = useTheme();
   const benefits = [
     {
       icon: <SmartToy />,
@@ -159,7 +156,7 @@ export default function WhyChooseUsSection() {
           sx={{
             textAlign: 'center',
             p: 6,
-            background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, #764ba2 100%)`,
+            background: `linear-gradient(135deg, ${THEME_PRIMARY_COLOR} 0%, #764ba2 100%)`,
             borderRadius: 4,
             color: 'white',
             position: 'relative',
@@ -220,57 +217,57 @@ export default function WhyChooseUsSection() {
               spacing={3}
               sx={{ justifyContent: 'center', alignItems: 'center' }}
             >
-              <Button
-                variant='contained'
-                size='large'
-                startIcon={<WorkOutline />}
-                sx={{
-                  bgcolor: '#ff6b6b',
-                  color: 'white',
-                  py: 2,
-                  px: 4,
-                  borderRadius: 3,
-                  fontSize: '1.1rem',
-                  fontWeight: 600,
-                  boxShadow: '0 8px 25px rgba(255, 107, 107, 0.4)',
-                  '&:hover': {
-                    bgcolor: '#ff5252',
-                    transform: 'translateY(-2px)',
-                    boxShadow: '0 12px 35px rgba(255, 107, 107, 0.6)',
-                  },
-                  transition: 'all 0.3s ease',
-                }}
-                LinkComponent={Link}
-                href='/openings'
-              >
-                Find Your Dream Job
-              </Button>
+              <Link href='/openings'>
+                <Button
+                  variant='contained'
+                  size='large'
+                  startIcon={<WorkOutline />}
+                  sx={{
+                    bgcolor: '#ff6b6b',
+                    color: 'white',
+                    py: 2,
+                    px: 4,
+                    borderRadius: 3,
+                    fontSize: '1.1rem',
+                    fontWeight: 600,
+                    boxShadow: '0 8px 25px rgba(255, 107, 107, 0.4)',
+                    '&:hover': {
+                      bgcolor: '#ff5252',
+                      transform: 'translateY(-2px)',
+                      boxShadow: '0 12px 35px rgba(255, 107, 107, 0.6)',
+                    },
+                    transition: 'all 0.3s ease',
+                  }}
+                >
+                  Find Your Dream Job
+                </Button>
+              </Link>
 
-              <Button
-                variant='contained'
-                size='large'
-                startIcon={<BusinessIcon />}
-                sx={{
-                  bgcolor: '#4ecdc4',
-                  color: 'white',
-                  py: 2,
-                  px: 4,
-                  borderRadius: 3,
-                  fontSize: '1.1rem',
-                  fontWeight: 600,
-                  boxShadow: '0 8px 25px rgba(78, 205, 196, 0.4)',
-                  '&:hover': {
-                    bgcolor: '#26a69a',
-                    transform: 'translateY(-2px)',
-                    boxShadow: '0 12px 35px rgba(78, 205, 196, 0.6)',
-                  },
-                  transition: 'all 0.3s ease',
-                }}
-                LinkComponent={Link}
-                href='/recruiter'
-              >
-                Hire Top Talent
-              </Button>
+              <Link href='/recruiter'>
+                <Button
+                  variant='contained'
+                  size='large'
+                  startIcon={<BusinessIcon />}
+                  sx={{
+                    bgcolor: '#4ecdc4',
+                    color: 'white',
+                    py: 2,
+                    px: 4,
+                    borderRadius: 3,
+                    fontSize: '1.1rem',
+                    fontWeight: 600,
+                    boxShadow: '0 8px 25px rgba(78, 205, 196, 0.4)',
+                    '&:hover': {
+                      bgcolor: '#26a69a',
+                      transform: 'translateY(-2px)',
+                      boxShadow: '0 12px 35px rgba(78, 205, 196, 0.6)',
+                    },
+                    transition: 'all 0.3s ease',
+                  }}
+                >
+                  Hire Top Talent
+                </Button>
+              </Link>
             </Stack>
           </Box>
         </Box>

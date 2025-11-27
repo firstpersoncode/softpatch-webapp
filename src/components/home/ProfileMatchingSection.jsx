@@ -1,5 +1,3 @@
-'use client';
-
 import {
   Box,
   Container,
@@ -8,13 +6,12 @@ import {
   Grid,
   Avatar,
   Chip,
-  useTheme,
   Stack,
 } from '@mui/material';
 import { TrendingUp, Speed, SmartToy } from '@mui/icons-material';
+import { THEME_PRIMARY_COLOR } from '@/utils/constants';
 
 export default function ProfileMatchingSection() {
-  const theme = useTheme();
   return (
     <Box sx={{ py: 8, bgcolor: '#f7fafc' }}>
       <Container maxWidth='lg'>
@@ -149,7 +146,7 @@ export default function ProfileMatchingSection() {
                   '&:hover': {
                     bgcolor: '#5a67d8',
                   },
-                  mb: 2
+                  mb: 2,
                 }}
               >
                 Try Smart Matching
@@ -170,7 +167,7 @@ export default function ProfileMatchingSection() {
                     borderColor: 'primary.main',
                     bgcolor: 'rgba(102, 126, 234, 0.1)',
                   },
-                  mb: 2
+                  mb: 2,
                 }}
               >
                 Learn More
@@ -243,7 +240,7 @@ export default function ProfileMatchingSection() {
                     sx={{
                       width: 4,
                       height: 60,
-                      background: `linear-gradient(180deg, ${theme.palette.primary.main} 0%, #4ecdc4 100%)`,
+                      background: `linear-gradient(180deg, ${THEME_PRIMARY_COLOR} 0%, #4ecdc4 100%)`,
                       borderRadius: 2,
                       animation: 'pulse 2s ease-in-out infinite',
                     }}
@@ -300,20 +297,6 @@ export default function ProfileMatchingSection() {
           </Grid>
         </Grid>
       </Container>
-
-      <style jsx>{`
-        @keyframes pulse {
-          0%,
-          100% {
-            opacity: 1;
-            transform: scale(1);
-          }
-          50% {
-            opacity: 0.7;
-            transform: scale(1.1);
-          }
-        }
-      `}</style>
     </Box>
   );
 }

@@ -1,5 +1,3 @@
-'use client';
-
 import {
   Box,
   Container,
@@ -7,14 +5,13 @@ import {
   Button,
   Grid,
   IconButton,
-  useTheme,
   Stack,
 } from '@mui/material';
 import { MailOutline, Twitter, Instagram, Facebook } from '@mui/icons-material';
 import Logo from '@/components/Logo';
+import { THEME_PRIMARY_COLOR } from '@/utils/constants';
 
 export default function Footer() {
-  const theme = useTheme();
   const footerLinks = {
     Platform: [
       'For Job Seekers',
@@ -178,7 +175,7 @@ export default function Footer() {
                       color: 'rgba(255,255,255,0.5)',
                     },
                     '&:focus': {
-                      outline: `2px solid ${theme.palette.primary.main}`,
+                      outline: `2px solid ${THEME_PRIMARY_COLOR}`,
                     },
                   }}
                 />

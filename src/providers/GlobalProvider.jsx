@@ -12,6 +12,7 @@ import {
   dialogWithRouterStateDefaultContext,
   useDialogWithRouterStateProvider,
 } from './dialogWithRouterState';
+import { useOpeningProvider } from './opening';
 
 const defaultContext = {
   session: sessionDefaultContext,
@@ -29,6 +30,7 @@ export default function GlobalProvider({ children }) {
     urlHistory: urlHistoryContext,
     otpVerification: otpVerificationContext,
   });
+  const openingContext = useOpeningProvider();
   const dialogWithRouterStateContext = useDialogWithRouterStateProvider();
 
   return (
@@ -37,6 +39,7 @@ export default function GlobalProvider({ children }) {
         session: sessionContext,
         urlHistory: urlHistoryContext,
         otpVerification: otpVerificationContext,
+        opening: openingContext,
         dialogWithRouterState: dialogWithRouterStateContext,
       }}
     >

@@ -15,6 +15,8 @@ import {
   ListItemText,
   Alert,
   Collapse,
+  Skeleton,
+  LinearProgress,
 } from '@mui/material';
 import {
   AccountCircleOutlined,
@@ -26,7 +28,7 @@ import { useMemo, useState } from 'react';
 import { useGlobalProvider } from '@/providers/GlobalProvider';
 import Link from 'next/link';
 
-export default function TopBar({ jobs, onOpenSidebar }) {
+export default function TopBar() {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const {
@@ -37,6 +39,10 @@ export default function TopBar({ jobs, onOpenSidebar }) {
       setForRole,
       setLoginModalHeader,
       setModalClosable,
+    },
+    opening: {
+      jobs: { data: _, ...jobsQuery },
+      jobsCount: { data: countOpenings = 0, ...countOpeningsQuery },
     },
   } = useGlobalProvider();
 
@@ -138,18 +144,23 @@ export default function TopBar({ jobs, onOpenSidebar }) {
           >
             <Stack direction='row' alignItems='center' spacing={2}>
               {isMobile && (
-                <IconButton color='inherit' onClick={() => onOpenSidebar()}>
-                  <Tune />
-                </IconButton>
+                // <IconButton color='inherit' onClick={() => onOpenSidebar()}>
+                //   <Tune />
+                // </IconButton>
+                <Box sx={{ width: 40, height: 40 }} />
               )}
 
-              <Typography
-                variant='body2'
-                color='text.secondary'
-                sx={{ fontSize: { xs: '.7rem', sm: '.8rem' }, ml: 0 }}
-              >
-                {jobs.length} jobs found
-              </Typography>
+              {countOpeningsQuery.isFetching ? (
+                <Skeleton width={100} />
+              ) : (
+                <Typography
+                  variant='body2'
+                  color='text.secondary'
+                  sx={{ fontSize: { xs: '.7rem', sm: '.8rem' }, ml: 0 }}
+                >
+                  {countOpenings} job{countOpenings !== 1 ? 's' : ''} found
+                </Typography>
+              )}
             </Stack>
 
             {userQuery.status === 'pending' ? (
@@ -278,6 +289,7 @@ export default function TopBar({ jobs, onOpenSidebar }) {
               </>
             )}
           </Box>
+          {jobsQuery.isFetching && <LinearProgress />}
         </Box>
       </Box>
     </>

@@ -1,5 +1,3 @@
-'use client';
-
 import {
   Box,
   Container,
@@ -180,31 +178,31 @@ export default function AutomatedHiringSection() {
         </Grid>
 
         <Box sx={{ textAlign: 'center', mt: 8 }}>
-          <Button
-            variant='contained'
-            size='large'
-            startIcon={<SmartToy />}
-            sx={{
-              bgcolor: 'primary.main',
-              color: 'white',
-              py: 2,
-              px: 4,
-              borderRadius: 3,
-              fontSize: '1.1rem',
-              fontWeight: 600,
-              boxShadow: '0 8px 25px rgba(102, 126, 234, 0.4)',
-              '&:hover': {
-                bgcolor: '#5a67d8',
-                transform: 'translateY(-2px)',
-                boxShadow: '0 12px 35px rgba(102, 126, 234, 0.6)',
-              },
-              transition: 'all 0.3s ease',
-            }}
-            LinkComponent={Link}
-            href='/recruiter'
-          >
-            Start Automated Hiring
-          </Button>
+          <Link href='/recruiter'>
+            <Button
+              variant='contained'
+              size='large'
+              startIcon={<SmartToy />}
+              sx={{
+                bgcolor: 'primary.main',
+                color: 'white',
+                py: 2,
+                px: 4,
+                borderRadius: 3,
+                fontSize: '1.1rem',
+                fontWeight: 600,
+                boxShadow: '0 8px 25px rgba(102, 126, 234, 0.4)',
+                '&:hover': {
+                  bgcolor: '#5a67d8',
+                  transform: 'translateY(-2px)',
+                  boxShadow: '0 12px 35px rgba(102, 126, 234, 0.6)',
+                },
+                transition: 'all 0.3s ease',
+              }}
+            >
+              Start Automated Hiring
+            </Button>
+          </Link>
         </Box>
       </Container>
     </Box>

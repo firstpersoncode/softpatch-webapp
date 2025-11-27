@@ -1,0 +1,147 @@
+import { BASE_API_URL } from '@/utils/constants';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import axios from 'axios';
+
+export async function getOpenings(filters) {
+  const qs = new URLSearchParams();
+  if (filters.page) qs.append('page', filters.page);
+  if (filters.limit) qs.append('limit', filters.limit);
+
+  if (filters.search) qs.append('search', filters.search);
+
+  if (filters.frameworks && filters.frameworks.length > 0) {
+    qs.append('frameworks', filters.frameworks.map((f) => f.id).join(','));
+  }
+
+  if (filters.location && filters.location.length > 0) {
+    qs.append('location', filters.location.map((f) => f.label).join(','));
+  }
+
+  if (filters.work_setup && filters.work_setup.length > 0) {
+    qs.append('work_setup', filters.work_setup.join(','));
+  }
+
+  if (filters.job_arrangement && filters.job_arrangement.length > 0) {
+    qs.append('job_arrangement', filters.job_arrangement.join(','));
+  }
+
+  const res = await axios.get(`${BASE_API_URL}/opening?${qs.toString()}`, {
+    withCredentials: true,
+  });
+
+  return res.data;
+}
+
+export const useGetOpenings = ({ enabled, filters }) => {
+  const queryClient = useQueryClient();
+
+  return useQuery({
+    queryKey: [
+      'opening',
+      'list',
+      filters.page,
+      filters.limit,
+      filters.search,
+      filters.frameworks.map((f) => f.id).join(','),
+      filters.location.map((f) => f.label).join(','),
+      filters.work_setup.join(','),
+      filters.job_arrangement.join(','),
+    ],
+    queryFn: async () => {
+      const jobs = await getOpenings(filters);
+      const cachedData =
+        queryClient.getQueryData([
+          'opening',
+          'list',
+          filters.search,
+          filters.frameworks.map((f) => f.id).join(','),
+          filters.location.map((f) => f.label).join(','),
+          filters.work_setup.join(','),
+          filters.job_arrangement.join(','),
+        ]) || [];
+      const data = [...cachedData, ...jobs];
+      queryClient.setQueryData(
+        [
+          'opening',
+          'list',
+          filters.search,
+          filters.frameworks.map((f) => f.id).join(','),
+          filters.location.map((f) => f.label).join(','),
+          filters.work_setup.join(','),
+          filters.job_arrangement.join(','),
+        ],
+        data
+      );
+      return data;
+    },
+    placeholderData: (prev) => prev,
+    enabled,
+  });
+};
+
+export async function countOpenings(filters) {
+  const qs = new URLSearchParams();
+
+  if (filters.search) qs.append('search', filters.search);
+
+  if (filters.frameworks && filters.frameworks.length > 0) {
+    qs.append('frameworks', filters.frameworks.map((f) => f.id).join(','));
+  }
+
+  if (filters.location && filters.location.length > 0) {
+    qs.append('location', filters.location.map((f) => f.label).join(','));
+  }
+
+  if (filters.work_setup && filters.work_setup.length > 0) {
+    qs.append('work_setup', filters.work_setup.join(','));
+  }
+
+  if (filters.job_arrangement && filters.job_arrangement.length > 0) {
+    qs.append('job_arrangement', filters.job_arrangement.join(','));
+  }
+
+  const res = await axios.get(
+    `${BASE_API_URL}/opening/count?${qs.toString()}`,
+    {
+      withCredentials: true,
+    }
+  );
+
+  return res.data;
+}
+
+export const useCountOpenings = ({ enabled, filters }) => {
+  return useQuery({
+    queryKey: [
+      'opening',
+      'count',
+      filters.search,
+      filters.frameworks.map((f) => f.id).join(','),
+      filters.location.map((f) => f.label).join(','),
+      filters.work_setup.join(','),
+      filters.job_arrangement.join(','),
+    ],
+    queryFn: async () => {
+      return countOpenings(filters);
+    },
+    placeholderData: (prev) => prev,
+    enabled,
+  });
+};
+
+export async function getOpeningBySlug(slug) {
+  const res = await axios.get(`${BASE_API_URL}/opening/${slug}`, {
+    withCredentials: true,
+  });
+  return res.data;
+}
+
+export const useGetOpeningBySlug = ({ enabled, slug }) => {
+  return useQuery({
+    queryKey: ['opening', 'details', slug],
+    queryFn: async () => {
+      return getOpeningBySlug(slug);
+    },
+    enabled,
+  });
+};

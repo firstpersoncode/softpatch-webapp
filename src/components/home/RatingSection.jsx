@@ -1,6 +1,6 @@
 'use client';
 
-import { Box, Container, Typography, Chip, Rating, Stack } from '@mui/material';
+import { Box, Container, Typography, Chip, Rating } from '@mui/material';
 import { StarRate, Security, VerifiedUser } from '@mui/icons-material';
 import { useState, useEffect } from 'react';
 

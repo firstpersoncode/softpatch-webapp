@@ -1,9 +1,4 @@
-'use client';
-
-import {
-  Box,
-} from '@mui/material';
-import { useEffect } from 'react';
+import { Box } from '@mui/material';
 import HeroSection from '@/components/home/HeroSection';
 import RatingSection from '@/components/home/RatingSection';
 import AntiCheatingSection from '@/components/home/AntiCheatingSection';
@@ -17,26 +12,8 @@ import AssessmentSection from '@/components/home/AssessmentSection';
 import ReviewsSection from '@/components/home/ReviewsSection';
 import WhyChooseUsSection from '@/components/home/WhyChooseUsSection';
 import Footer from '@/components/home/Footer';
-import { useGlobalProvider } from '@/providers/GlobalProvider';
 
 export default function Home() {
-  const {
-    session: { createCheckSession },
-  } = useGlobalProvider();
-
-  useEffect(() => {
-    const checkSession = createCheckSession({
-      isPublic: true,
-      closable: true,
-    });
-
-    checkSession();
-
-    return () => {
-      checkSession.cancel();
-    };
-  }, [createCheckSession]);
-
   return (
     <Box sx={{ minHeight: '100vh', bgcolor: '#f8fafc' }}>
       {/* Hero Section */}

@@ -1,6 +1,7 @@
 import { BASE_API_URL } from '@/utils/constants';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
+import { uploadResume } from './talent/profile';
 
 export async function getOpenings(filters) {
   const qs = new URLSearchParams();
@@ -143,5 +144,54 @@ export const useGetOpeningBySlug = ({ enabled, slug }) => {
       return getOpeningBySlug(slug);
     },
     enabled,
+  });
+};
+
+async function applyToOpening(application) {
+  const res = await axios.post(
+    `${BASE_API_URL}/opening/apply`,
+    {
+      ...application,
+      resume: application.resume.location ? 'CURRENT_RESUME' : 'NEW_RESUME',
+    },
+    {
+      withCredentials: true,
+    }
+  );
+  const data = res.data;
+  const candidateId = data.data;
+  if (!application.resume.location && candidateId) {
+    const formData = new FormData();
+    formData.append('files', application.resume);
+    await axios.post(
+      `${BASE_API_URL}/opening/apply/resume/${candidateId}`,
+      formData,
+      {
+        withCredentials: true,
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      }
+    );
+
+    // also update resume in profile
+    await uploadResume(application.resume);
+  }
+
+  return data;
+}
+
+export const useApplyToOpening = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (application) => {
+      return applyToOpening(application);
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['opening', 'list'] });
+      queryClient.invalidateQueries({
+        queryKey: ['opening', 'details', variables.slug],
+      });
+    },
   });
 };

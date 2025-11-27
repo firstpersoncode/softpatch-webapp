@@ -10,7 +10,7 @@ async function saveProfile(profile) {
   return res.data;
 }
 
-async function uploadResume(file) {
+export async function uploadResume(file) {
   const formData = new FormData();
   formData.append('files', file);
 

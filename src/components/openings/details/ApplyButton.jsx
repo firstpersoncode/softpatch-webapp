@@ -7,6 +7,7 @@ import { Box, Button, CircularProgress } from '@mui/material';
 import { useEffect, useMemo, useState } from 'react';
 import ApplicationDialog from './ApplicationDialog';
 import { useSnackbar } from 'notistack';
+import { useApplyToOpening, useGetOpeningBySlug } from '@/services/opening';
 
 export default function ApplyButton({ job }) {
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -17,32 +18,52 @@ export default function ApplyButton({ job }) {
     session: { user, userQuery, createCheckSession },
   } = useGlobalProvider();
 
-  const { data: talent, ...query } = useGetEntity({
-    enabled: userQuery.status !== 'pending' && !!user,
+  const { data: opening = job, status } = useGetOpeningBySlug({
+    slug: job.slug,
+    enabled: !!job,
+  });
+
+  const applyToOpening = useApplyToOpening();
+
+  const { data: talent } = useGetEntity({
+    enabled: !!user,
   });
 
   const isApplied = useMemo(() => {
-    if (!talent || !job) return false;
+    if (!talent || !opening) return false;
 
-    return job.pipelines.some((p) =>
+    return opening.pipelines.some((p) =>
       p.candidates.some((c) => c.talent.id === talent.id)
     );
-  }, [talent, job]);
+  }, [talent, opening]);
 
   const onSubmit = async (form) => {
     setSubmitting(true);
-    console.log('Application submitted:', form);
-    enqueueSnackbar('Application submitted successfully', {
-      variant: 'success',
-    });
-    setDialogOpen(false);
-    setSubmitting(false);
+    try {
+      const currentPipeline = opening.pipelines.find((p) => !p.finished_at);
+      await applyToOpening.mutateAsync({
+        pipeline_id: currentPipeline.id,
+        slug: opening.slug,
+        ...form,
+      });
+      enqueueSnackbar('Application submitted successfully', {
+        variant: 'success',
+      });
+      setDialogOpen(false);
+    } catch (err) {
+      const errorMessage = err.response?.data || err.data || err.message || err;
+      console.error(errorMessage);
+      enqueueSnackbar(errorMessage, { variant: 'error' });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   useEffect(() => {
     const checkSession = createCheckSession({
       isPublic: true,
       closable: true,
+      role: 'talent',
     });
 
     checkSession();
@@ -51,6 +72,19 @@ export default function ApplyButton({ job }) {
       checkSession.cancel();
     };
   }, [createCheckSession]);
+
+  useEffect(() => {
+    if (applyToOpening.error) {
+      const serviceError = applyToOpening.error;
+      const errorMessage =
+        serviceError.response?.data?.message ||
+        serviceError.data?.message ||
+        serviceError.message ||
+        serviceError;
+      enqueueSnackbar(errorMessage, { variant: 'error' });
+      if (submitting) setSubmitting(false);
+    }
+  }, [applyToOpening.error, submitting, enqueueSnackbar]);
 
   return (
     <>
@@ -67,7 +101,7 @@ export default function ApplyButton({ job }) {
       >
         <Button
           fullWidth
-          disabled={userQuery.status === 'pending'}
+          disabled={userQuery.status === 'pending' || status === 'pending' || isApplied}
           variant='contained'
           color='primary'
           onClick={() => {
@@ -92,7 +126,7 @@ export default function ApplyButton({ job }) {
         open={dialogOpen}
         onClose={() => setDialogOpen(false)}
         onSubmit={onSubmit}
-        job={job}
+        job={opening}
         user={user}
         talent={talent}
         isApplied={isApplied}

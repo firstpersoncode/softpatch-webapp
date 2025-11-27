@@ -8,10 +8,12 @@ import { useEffect, useMemo, useState } from 'react';
 import ApplicationDialog from './ApplicationDialog';
 import { useSnackbar } from 'notistack';
 import { useApplyToOpening, useGetOpeningBySlug } from '@/services/opening';
+import { useRouter } from 'next/navigation';
 
 export default function ApplyButton({ job }) {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const router = useRouter();
 
   const { enqueueSnackbar } = useSnackbar();
   const {
@@ -50,11 +52,13 @@ export default function ApplyButton({ job }) {
         variant: 'success',
       });
       setDialogOpen(false);
+      setTimeout(() => {
+        router.refresh();
+      }, 1000);
     } catch (err) {
       const errorMessage = err.response?.data || err.data || err.message || err;
       console.error(errorMessage);
       enqueueSnackbar(errorMessage, { variant: 'error' });
-    } finally {
       setSubmitting(false);
     }
   };
@@ -82,6 +86,7 @@ export default function ApplyButton({ job }) {
         serviceError.message ||
         serviceError;
       enqueueSnackbar(errorMessage, { variant: 'error' });
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       if (submitting) setSubmitting(false);
     }
   }, [applyToOpening.error, submitting, enqueueSnackbar]);
@@ -101,7 +106,9 @@ export default function ApplyButton({ job }) {
       >
         <Button
           fullWidth
-          disabled={userQuery.status === 'pending' || status === 'pending' || isApplied}
+          disabled={
+            userQuery.status === 'pending' || status === 'pending' || isApplied
+          }
           variant='contained'
           color='primary'
           onClick={() => {
@@ -112,7 +119,7 @@ export default function ApplyButton({ job }) {
             textTransform: 'none',
           }}
           startIcon={
-            userQuery.status === 'pending' ? (
+            userQuery.status === 'pending' || status === 'pending' ? (
               <CircularProgress size={20} />
             ) : undefined
           }

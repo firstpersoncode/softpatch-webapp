@@ -5,14 +5,14 @@ import { useEffect } from 'react';
 import { useRequestVerifyEmail, useVerifyEmail } from '@/services/user';
 import { useGlobalProvider } from '@/providers/GlobalProvider';
 import OTPVerification from '@/components/OTPVerification';
-// import { useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 
 const VerifyEmail = () => {
   const {
     otpVerification: { setMode, redirectUrl },
   } = useGlobalProvider();
 
-  // const router = useRouter();
+  const router = useRouter();
 
   const verifyEmail = useVerifyEmail();
   const requestVerifyEmail = useRequestVerifyEmail();
@@ -42,8 +42,8 @@ const VerifyEmail = () => {
               verifyService={verifyEmail}
               requestService={requestVerifyEmail}
               onSuccess={() => {
-                // router.replace(redirectUrl || '/');
-                window.location.href = redirectUrl || '/';
+                router.replace(redirectUrl || '/');
+                // window.location.href = redirectUrl || '/';
               }}
             />
           </Box>

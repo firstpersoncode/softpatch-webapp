@@ -45,10 +45,8 @@ export default function JobCard({ job }) {
     const pipeline = job.pipelines?.find((pipeline) => !pipeline.finished_at);
 
     const isActive = !!pipeline;
-    const totalCandidates = pipeline ? pipeline.candidates.length : 0;
     const status = isActive ? 'Active' : 'Completed';
     return {
-      totalCandidates,
       pipelineStartedAt: pipeline ? pipeline.start_date : null,
       isActive,
       status,

@@ -1,7 +1,7 @@
 import Logo from '@/components/Logo';
 import ApplyButton from '@/components/openings/details/ApplyButton';
 import BackButton from '@/components/openings/details/BackButton';
-import { getOpeningBySlug } from '@/services/opening';
+import { getOpeningBySlug, getOpenings } from '@/services/opening';
 import {
   AttachMoney,
   Business,
@@ -28,6 +28,7 @@ import { cache } from 'react';
 import Markdown from 'react-markdown';
 import rehypeRaw from 'rehype-raw';
 
+const withCacheGetOpenings = cache(getOpenings);
 const withCacheGetOpeningBySlug = cache(getOpeningBySlug);
 
 export async function generateMetadata({ params }, parent) {
@@ -54,6 +55,21 @@ export async function generateMetadata({ params }, parent) {
       title: 'Job Not Found',
     };
   }
+}
+
+export async function generateStaticParams() {
+  const jobs = await withCacheGetOpenings({
+    page: 1,
+    limit: 1000,
+  });
+
+  if (jobs && jobs.length > 0) {
+    return jobs.map((job) => ({
+      slug: job.slug,
+    }));
+  }
+
+  return [];
 }
 
 const Header = () => {

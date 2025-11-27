@@ -71,13 +71,29 @@ export default function JobList({ openings: _openings }) {
 
   return (
     <>
-      <Grid container spacing={2}>
-        {openings.map((job) => (
-          <Grid size={{ xs: 12, sm: 6, md: 4 }} key={job.id}>
-            <JobCard job={job} />
-          </Grid>
-        ))}
-      </Grid>
+      {openings.length > 0 ? (
+        <Grid container spacing={2}>
+          {openings.map((job) => (
+            <Grid size={{ xs: 12, sm: 6, md: 4 }} key={job.id}>
+              <JobCard job={job} />
+            </Grid>
+          ))}
+        </Grid>
+      ) : (
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            py: 6,
+          }}
+        >
+          <Typography variant='body2' color='text.secondary'>
+            No jobs found.
+          </Typography>
+        </Box>
+      )}
 
       <Box id='load-more-trigger' sx={{ py: 4, textAlign: 'center' }}>
         {openingsStatus === 'pending' && (

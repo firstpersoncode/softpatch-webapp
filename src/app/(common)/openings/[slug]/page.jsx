@@ -43,6 +43,7 @@ export async function generateMetadata({ params }, parent) {
       description: `Apply for the position of ${job.title} at ${
         job.company?.name || 'our company'
       }. Join us and be part of an exciting journey!`,
+      canonical: `${process.env.NEXT_PUBLIC_BASE_URL}/openings/${slug}`,
       openGraph: {
         images: [
           process.env.NEXT_PUBLIC_BASE_URL + '/logo.png',

@@ -6,6 +6,7 @@ import {
   CardContent,
   Chip,
   CardActionArea,
+  Divider,
 } from '@mui/material';
 import {
   LocationOn as LocationIcon,
@@ -93,7 +94,7 @@ export default function JobCard({ job }) {
         backdropFilter: 'blur(20px)',
         borderRadius: 3,
         border: '1px solid rgba(255, 255, 255, 0.2)',
-        boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1)',
+        boxShadow: '0 4px 8px rgba(0, 0, 0, 0.15)',
         overflow: 'hidden',
         position: 'relative',
         '&::before': {
@@ -103,31 +104,52 @@ export default function JobCard({ job }) {
           left: 0,
           right: 0,
           height: '4px',
+          transition: 'all 0.3s ease-in-out',
           background: (theme) =>
             `linear-gradient(90deg, ${theme.palette.primary.main} 0%, #5A7A47 100%)`,
         },
         '&:hover': {
           transform: 'translateY(-8px)',
-          boxShadow: '0 20px 40px rgba(0, 0, 0, 0.15)',
+          boxShadow: '0 8px 12px rgba(0, 0, 0, 0.3)',
           '&::before': {
-            height: '6px',
+            height: '8px',
           },
-          transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
         },
-        transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+        transition: 'all 0.3s ease-in-out',
       }}
     >
       <Link href={`/openings/${job.slug}`}>
-        <CardActionArea>
-          <CardContent sx={{ p: 2 }}>
-            <Box sx={{ mb: 2 }}>
+        <CardActionArea
+          sx={{
+            height: '100%',
+            '&:hover': {
+              '& .details-button': {
+                color: 'white',
+                background: 'linear-gradient(45deg, #5A7A47 30%, #4A6B39 90%)',
+                boxShadow: '0 6px 25px rgba(110, 143, 89, 0.6)',
+                transform: 'translateY(-2px)',
+              },
+            },
+          }}
+        >
+          <CardContent
+            sx={{
+              p: 2,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'flex-start',
+              gap: 2,
+              height: '100%',
+            }}
+          >
+            <Box>
               <Typography
                 variant='h5'
                 sx={{
                   fontWeight: 700,
                   mb: 1,
                   color: '#2d3748',
-                  fontSize: '1.15rem',
+                  fontSize: '1.05rem',
                 }}
               >
                 {job.title}
@@ -140,23 +162,25 @@ export default function JobCard({ job }) {
                     `linear-gradient(45deg, ${theme.palette.primary.main} 30%, #5A7A47 90%)`,
                   WebkitBackgroundClip: 'text',
                   WebkitTextFillColor: 'transparent',
-                  fontSize: '.85rem',
+                  fontSize: '.8rem',
                 }}
               >
                 {job.company.name}
               </Typography>
             </Box>
 
+            {/* <Box sx={{ flex: 1 }} /> */}
+
             <Box
               sx={{
                 display: 'flex',
                 flexWrap: 'wrap',
                 gap: 0.5,
-                mb: 1,
                 p: 1,
                 borderRadius: 2,
                 backgroundColor: 'rgba(102, 126, 234, 0.05)',
                 border: '1px solid rgba(102, 126, 234, 0.1)',
+                width: '100%',
               }}
             >
               <Box
@@ -239,7 +263,6 @@ export default function JobCard({ job }) {
               variant='h6'
               sx={{
                 fontWeight: 700,
-                mb: 1,
                 fontSize: '.75rem',
                 color: '#2d3748',
                 px: 3,
@@ -256,7 +279,6 @@ export default function JobCard({ job }) {
 
             <Box
               sx={{
-                mb: 2,
                 display: 'flex',
                 gap: 0.5,
                 flexWrap: 'wrap',
@@ -305,13 +327,16 @@ export default function JobCard({ job }) {
               )}
             </Box>
 
+            <Box sx={{ flex: 1 }} />
+
+            <Divider sx={{ my: 2, width: '100%' }} />
+
             <Box
               sx={{
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
-                pt: 2,
-                borderTop: '1px solid rgba(102, 126, 234, 0.1)',
+                width: '100%',
               }}
             >
               <Typography
@@ -329,6 +354,7 @@ export default function JobCard({ job }) {
                 component='span'
                 variant='outlined'
                 size='large'
+                className='details-button'
                 sx={{
                   textTransform: 'none',
                   fontWeight: 600,
@@ -336,13 +362,6 @@ export default function JobCard({ job }) {
                   py: 1,
                   borderRadius: 2,
                   boxShadow: '0 4px 20px rgba(110, 143, 89, 0.4)',
-                  '&:hover': {
-                    color: 'white',
-                    background:
-                      'linear-gradient(45deg, #5A7A47 30%, #4A6B39 90%)',
-                    boxShadow: '0 6px 25px rgba(110, 143, 89, 0.6)',
-                    transform: 'translateY(-2px)',
-                  },
                   transition: 'all 0.3s ease-in-out',
                   fontSize: '.8rem',
                 }}

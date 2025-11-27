@@ -72,13 +72,21 @@ export default function JobList({ openings: _openings }) {
   return (
     <>
       {openings.length > 0 ? (
-        <Grid container spacing={2}>
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: {
+              xs: '1fr',
+              sm: '1fr 1fr',
+              md: '1fr 1fr 1fr',
+            },
+            gap: 2,
+          }}
+        >
           {openings.map((job) => (
-            <Grid size={{ xs: 12, sm: 6, md: 4 }} key={job.id}>
-              <JobCard job={job} />
-            </Grid>
+            <JobCard key={job.id} job={job} />
           ))}
-        </Grid>
+        </Box>
       ) : (
         <Box
           sx={{

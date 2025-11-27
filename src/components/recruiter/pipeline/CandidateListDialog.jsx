@@ -14,21 +14,17 @@ import {
   Checkbox,
   Box,
   Typography,
-  IconButton,
-  Menu,
-  MenuItem as MenuItemComponent,
-  Badge,
   Stack,
   Chip,
 } from '@mui/material';
 import {
-  Close as CloseIcon,
-  MoreVert as MoreVertIcon,
   CheckCircle as CheckCircleIcon,
   Cancel as CancelIcon,
+  Add,
 } from '@mui/icons-material';
 import CandidateDetails from './CandidateDetails';
 import Dialog from '@/components/Dialog';
+import AddCandidateDialog from './AddCandidateDialog';
 
 export default function CandidateListDialog({
   open,
@@ -39,8 +35,8 @@ export default function CandidateListDialog({
   onAddCandidates,
 }) {
   const [selectedCandidates, setSelectedCandidates] = useState([]);
-  const [anchorEl, setAnchorEl] = useState(null);
   const [viewingCandidate, setViewingCandidate] = useState(null);
+  const [addCandidatesOpen, setAddCandidatesOpen] = useState(false);
   const [confirmDialog, setConfirmDialog] = useState({
     open: false,
     type: null,
@@ -71,22 +67,12 @@ export default function CandidateListDialog({
     }
   };
 
-  const handleActionMenuOpen = (event) => {
-    setAnchorEl(event.currentTarget);
-  };
-
-  const handleActionMenuClose = () => {
-    setAnchorEl(null);
-  };
-
   const handleAccept = () => {
     setConfirmDialog({ open: true, type: 'accept' });
-    handleActionMenuClose();
   };
 
   const handleReject = () => {
     setConfirmDialog({ open: true, type: 'reject' });
-    handleActionMenuClose();
   };
 
   const handleConfirm = () => {
@@ -112,15 +98,21 @@ export default function CandidateListDialog({
         }}
       >
         <DialogTitle>
-          <Stack
-            direction='row'
-            alignItems='center'
-            justifyContent='space-between'
-          >
-            <Stack direction='row' alignItems='center' spacing={1}>
-              <Typography variant='h6'>Candidates</Typography>
+          <Stack direction='row' alignItems='center' spacing={6} sx={{ pt: 2 }}>
+            <Stack direction='row' alignItems='center' spacing={2}>
               <Chip size='small' label={candidates.length} color='primary' />
+              <Typography variant='h6'>
+                Candidate{candidates.length !== 1 ? 's' : ''}
+              </Typography>
             </Stack>
+            <Button
+              variant='contained'
+              onClick={() => setAddCandidatesOpen(true)}
+              startIcon={<Add />}
+              sx={{ textTransform: 'none' }}
+            >
+              Add Candidates
+            </Button>
           </Stack>
         </DialogTitle>
         <DialogContent dividers>
@@ -131,122 +123,97 @@ export default function CandidateListDialog({
               </Typography>
             </Box>
           ) : (
-            <>
-              {selectedCandidates.length > 0 && (
-                <Box
-                  sx={{ mb: 2, display: 'flex', gap: 1, alignItems: 'center' }}
-                >
-                  <Typography variant='body2' color='primary' fontWeight={500}>
-                    {selectedCandidates.length} selected
-                  </Typography>
-                  <IconButton
-                    size='small'
-                    onClick={handleActionMenuOpen}
-                    sx={{ ml: 'auto' }}
-                  >
-                    <MoreVertIcon />
-                  </IconButton>
-                </Box>
-              )}
-
-              <List sx={{ pt: 0 }}>
+            <List sx={{ pt: 0 }}>
+              <ListItem
+                disablePadding
+                sx={{
+                  borderBottom: '1px solid',
+                  borderColor: 'divider',
+                  bgcolor: 'grey.50',
+                }}
+              >
+                <Checkbox
+                  checked={selectedCandidates.length === candidates.length}
+                  indeterminate={
+                    selectedCandidates.length > 0 &&
+                    selectedCandidates.length < candidates.length
+                  }
+                  onChange={handleSelectAll}
+                  sx={{ ml: 1 }}
+                />
+                <ListItemButton onClick={handleSelectAll} sx={{ flex: 1 }}>
+                  <ListItemText
+                    primary={
+                      <Typography variant='caption' fontWeight={600}>
+                        Select All
+                      </Typography>
+                    }
+                  />
+                </ListItemButton>
+              </ListItem>
+              {candidates.map((candidate) => (
                 <ListItem
+                  key={candidate.id}
                   disablePadding
                   sx={{
                     borderBottom: '1px solid',
                     borderColor: 'divider',
-                    bgcolor: 'grey.50',
                   }}
                 >
                   <Checkbox
-                    checked={selectedCandidates.length === candidates.length}
-                    indeterminate={
-                      selectedCandidates.length > 0 &&
-                      selectedCandidates.length < candidates.length
-                    }
-                    onChange={handleSelectAll}
+                    checked={selectedCandidates.includes(candidate.id)}
+                    onChange={() => handleToggleCandidate(candidate.id)}
                     sx={{ ml: 1 }}
                   />
-                  <ListItemButton onClick={handleSelectAll} sx={{ flex: 1 }}>
+                  <ListItemButton
+                    onClick={() => setViewingCandidate(candidate)}
+                    sx={{ flex: 1 }}
+                  >
                     <ListItemText
-                      primary={
-                        <Typography variant='caption' fontWeight={600}>
-                          Select All
-                        </Typography>
+                      primary={candidate.name}
+                      secondary={
+                        <Stack spacing={0.5}>
+                          <Typography variant='body2' color='text.secondary'>
+                            {candidate.email}
+                          </Typography>
+                          <Typography variant='caption' color='text.secondary'>
+                            Applied: {formatDate(candidate.appliedDate)}
+                          </Typography>
+                        </Stack>
                       }
                     />
                   </ListItemButton>
                 </ListItem>
-                {candidates.map((candidate) => (
-                  <ListItem
-                    key={candidate.id}
-                    disablePadding
-                    sx={{
-                      borderBottom: '1px solid',
-                      borderColor: 'divider',
-                    }}
-                  >
-                    <Checkbox
-                      checked={selectedCandidates.includes(candidate.id)}
-                      onChange={() => handleToggleCandidate(candidate.id)}
-                      sx={{ ml: 1 }}
-                    />
-                    <ListItemButton
-                      onClick={() => setViewingCandidate(candidate)}
-                      sx={{ flex: 1 }}
-                    >
-                      <ListItemText
-                        primary={candidate.name}
-                        secondary={
-                          <Stack spacing={0.5}>
-                            <Typography variant='body2' color='text.secondary'>
-                              {candidate.email}
-                            </Typography>
-                            <Typography
-                              variant='caption'
-                              color='text.secondary'
-                            >
-                              Applied: {formatDate(candidate.appliedDate)}
-                            </Typography>
-                          </Stack>
-                        }
-                      />
-                    </ListItemButton>
-                  </ListItem>
-                ))}
-              </List>
-            </>
+              ))}
+            </List>
           )}
         </DialogContent>
         <DialogActions sx={{ px: 3, py: 2 }}>
           <Button
+            disabled={selectedCandidates.length === 0}
             variant='outlined'
-            onClick={onAddCandidates}
-            sx={{ textTransform: 'none', mr: 'auto' }}
+            onClick={handleReject}
+            startIcon={<CancelIcon />}
+            color='error'
+            sx={{ textTransform: 'none' }}
           >
-            Add Candidates
+            Reject
+          </Button>
+          <Button
+            disabled={selectedCandidates.length === 0}
+            variant='outlined'
+            startIcon={<CheckCircleIcon />}
+            color='success'
+            onClick={handleAccept}
+            sx={{ textTransform: 'none' }}
+          >
+            Accept
           </Button>
           <Button onClick={onClose} sx={{ textTransform: 'none' }}>
             Close
           </Button>
         </DialogActions>
       </Dialog>
-
-      {/* Action Menu */}
-      <Menu
-        anchorEl={anchorEl}
-        open={Boolean(anchorEl)}
-        onClose={handleActionMenuClose}
-      >
-        <MenuItemComponent onClick={handleAccept}>
-          <CheckCircleIcon fontSize='small' sx={{ mr: 1 }} color='success' />
-          Accept Candidates
-        </MenuItemComponent>
-        <MenuItemComponent onClick={handleReject}>
-          <CancelIcon fontSize='small' sx={{ mr: 1 }} color='error' />
-          Reject Candidates
-        </MenuItemComponent>
-      </Menu>
 
       {/* Candidate Details Dialog */}
       <Dialog
@@ -320,6 +287,12 @@ export default function CandidateListDialog({
           </Button>
         </DialogActions>
       </MuiDialog>
+
+      {/* Add Candidates Dialog */}
+      <AddCandidateDialog
+        open={addCandidatesOpen}
+        onClose={() => setAddCandidatesOpen(false)}
+      />
     </>
   );
 }

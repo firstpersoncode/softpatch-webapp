@@ -23,6 +23,7 @@ import {
   Close as CloseIcon,
   People,
   Edit as EditIcon,
+  DoneAllOutlined,
 } from '@mui/icons-material';
 import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
 import { useRouter, useParams } from 'next/navigation';
@@ -1238,10 +1239,8 @@ export default function OpeningPipelinePage() {
   const params = useParams();
   const [filterLabels, setFilterLabels] = useState([]);
   const [filterGroups, setFilterGroups] = useState([]);
-  const [candidateListOpen, setCandidateListOpen] = useState(false);
   const [selectedCandidate, setSelectedCandidate] = useState(null);
   const [dialogType, setDialogType] = useState(null);
-  const [editPipelineDatesOpen, setEditPipelineDatesOpen] = useState(false);
   const [pipelineDates, setPipelineDates] = useState({
     startDate: null,
     endDate: null,
@@ -1282,12 +1281,12 @@ export default function OpeningPipelinePage() {
       startDate: new Date(MOCK_PIPELINE.startDate),
       endDate: new Date(MOCK_PIPELINE.endDate),
     });
-    setEditPipelineDatesOpen(true);
+    setDialogType('pipeline-dates');
   };
 
   const handleSavePipelineDates = () => {
     console.log('Save pipeline dates:', pipelineDates);
-    setEditPipelineDatesOpen(false);
+    setDialogType(null);
   };
 
   const acceptedCandidates = MOCK_CANDIDATES.filter(
@@ -1332,263 +1331,279 @@ export default function OpeningPipelinePage() {
   }, [openDialog]);
 
   return (
-    <Container maxWidth='xl' sx={{ pb: 4 }}>
-      <Header logoHref='/recruiter' onBack={handleBack} />
+    <>
+      <Container maxWidth='xl' sx={{ pb: 4 }}>
+        <Header logoHref='/recruiter' onBack={handleBack} />
 
-      {/* Page Title */}
-      <Typography
-        variant='h5'
-        fontWeight='600'
-        sx={{ fontSize: '1.5rem', mt: 3, mb: 1 }}
-      >
-        {MOCK_PIPELINE.jobTitle}
-      </Typography>
+        {/* Page Title */}
+        <Typography
+          variant='h5'
+          fontWeight='600'
+          sx={{ fontSize: '1.5rem', mt: 3, mb: 1 }}
+        >
+          {MOCK_PIPELINE.jobTitle}
+        </Typography>
 
-      {/* Pipeline Info */}
-      <Stack
-        direction={{ xs: 'column', sm: 'row' }}
-        spacing={2}
-        justifyContent='space-between'
-        alignItems={{ xs: 'flex-start', sm: 'center' }}
-        sx={{ mb: 3 }}
-      >
-        <Stack direction='row' spacing={2} alignItems='center'>
-          <Stack direction='row' spacing={1} alignItems='center'>
-            <Typography variant='body2' color='text.secondary'>
-              {formatDate(MOCK_PIPELINE.startDate)} -{' '}
-              {formatDate(MOCK_PIPELINE.endDate)}
-            </Typography>
-            <IconButton
-              size='small'
-              onClick={handleEditPipelineDates}
-              sx={{ color: 'text.secondary' }}
-            >
-              <EditIcon fontSize='small' />
-            </IconButton>
-          </Stack>
-          <Chip
-            label={MOCK_PIPELINE.status === 'active' ? 'Active' : 'Completed'}
-            color={MOCK_PIPELINE.status === 'active' ? 'success' : 'default'}
-            size='small'
-          />
-        </Stack>
-        <Badge badgeContent={MOCK_CANDIDATES.length} color='error'>
-          <Button
-            variant='contained'
-            onClick={() => setCandidateListOpen(true)}
-            sx={{ textTransform: 'none' }}
-            startIcon={<People />}
-          >
-            Candidates
-          </Button>
-        </Badge>
-      </Stack>
-
-      {/* Filter */}
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 3 }}>
-        <Box sx={{ minWidth: 250, maxWidth: 300 }}>
-          <LabelSelect
-            value={filterLabels}
-            onChange={(_, v) => setFilterLabels(v)}
-            placeholder='Filter by labels'
-            textFieldProps={{
-              size: 'small',
-            }}
-          />
-        </Box>
-        <Box sx={{ minWidth: 250, maxWidth: 300 }}>
-          <Autocomplete
-            multiple
-            limitTags={3}
-            options={MOCK_AVAILABLE_GROUPS}
-            getOptionLabel={(option) => option.name}
-            value={filterGroups}
-            disableClearable
-            onChange={(_, newValue) => setFilterGroups(newValue)}
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                placeholder='Filter by groups'
+        {/* Pipeline Info */}
+        <Stack
+          direction={{ xs: 'column', sm: 'row' }}
+          spacing={2}
+          justifyContent='space-between'
+          alignItems='flex-start'
+          sx={{ mb: 3 }}
+        >
+          <Stack direction='row' spacing={2} alignItems='center'>
+            <Stack direction='row' spacing={1} alignItems='center'>
+              <Typography variant='body2' color='text.secondary'>
+                {formatDate(MOCK_PIPELINE.startDate)} -{' '}
+                {formatDate(MOCK_PIPELINE.endDate)}
+              </Typography>
+              <IconButton
                 size='small'
-              />
-            )}
-            ChipProps={{ color: 'primary' }}
-          />
-        </Box>
-      </Stack>
+                onClick={handleEditPipelineDates}
+                sx={{ color: 'text.secondary' }}
+              >
+                <EditIcon fontSize='small' />
+              </IconButton>
+            </Stack>
+            <Chip
+              label={MOCK_PIPELINE.status === 'active' ? 'Active' : 'Completed'}
+              color={MOCK_PIPELINE.status === 'active' ? 'success' : 'default'}
+              size='small'
+            />
+          </Stack>
+          <Stack direction='column' spacing={1} alignItems='flex-end'>
+            <Badge badgeContent={MOCK_CANDIDATES.length} color='error'>
+              <Button
+                variant='outlined'
+                onClick={() => setDialogType('candidate-list')}
+                sx={{ textTransform: 'none' }}
+                startIcon={<People />}
+              >
+                Candidates
+              </Button>
+            </Badge>
+            <Button
+              variant='contained'
+              startIcon={<DoneAllOutlined />}
+              sx={{ textTransform: 'none' }}
+              onClick={() => setDialogType('finish-pipeline')}
+            >
+              Finish Pipeline
+            </Button>
+          </Stack>
+        </Stack>
 
-      {/* Pipeline Bars */}
-      <Box
-        sx={{
-          //   display: 'grid',
-          //   gridTemplateColumns: 'repeat(3, 1fr)',
-          gap: { xs: 2, sm: 0 },
-          display: 'flex',
-          justifyContent: 'space-between',
-          height: '100vh',
-          overflowX: 'auto',
-        }}
-      >
+        {/* Filter */}
+        <Stack
+          direction={{ xs: 'column', sm: 'row' }}
+          spacing={2}
+          sx={{ mb: 3 }}
+        >
+          <Box sx={{ minWidth: 250, maxWidth: 300 }}>
+            <LabelSelect
+              value={filterLabels}
+              onChange={(_, v) => setFilterLabels(v)}
+              placeholder='Filter by labels'
+              textFieldProps={{
+                size: 'small',
+              }}
+            />
+          </Box>
+          <Box sx={{ minWidth: 250, maxWidth: 300 }}>
+            <Autocomplete
+              multiple
+              limitTags={3}
+              options={MOCK_AVAILABLE_GROUPS}
+              getOptionLabel={(option) => option.name}
+              value={filterGroups}
+              disableClearable
+              onChange={(_, newValue) => setFilterGroups(newValue)}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  placeholder='Filter by groups'
+                  size='small'
+                />
+              )}
+              ChipProps={{ color: 'primary' }}
+            />
+          </Box>
+        </Stack>
+
+        {/* Pipeline Bars */}
         <Box
           sx={{
+            //   display: 'grid',
+            //   gridTemplateColumns: 'repeat(3, 1fr)',
+            gap: { xs: 2, sm: 0 },
             display: 'flex',
-            flexDirection: 'column',
-            bgcolor: 'divider',
-            borderRadius: 2,
-            overflow: 'hidden',
-            border: '1px solid',
-            borderColor: 'divider',
-            minWidth: { xs: '420px', sm: '33%' },
-            maxWidth: { xs: '420px', sm: '33%' },
+            justifyContent: 'space-between',
+            height: '100vh',
+            overflowX: 'auto',
           }}
         >
           <Box
             sx={{
-              bgcolor: 'warning.light',
-              color: 'white',
-              px: 2,
-              py: 1.5,
-              textAlign: 'center',
+              display: 'flex',
+              flexDirection: 'column',
+              bgcolor: 'divider',
+              borderRadius: 2,
+              overflow: 'hidden',
+              border: '1px solid',
+              borderColor: 'divider',
+              minWidth: { xs: '420px', sm: '33%' },
+              maxWidth: { xs: '420px', sm: '33%' },
             }}
           >
-            <Typography variant='subtitle1' fontWeight={600}>
-              Accepted ({acceptedCandidates.length})
-            </Typography>
+            <Box
+              sx={{
+                bgcolor: 'warning.light',
+                color: 'white',
+                px: 2,
+                py: 1.5,
+                textAlign: 'center',
+              }}
+            >
+              <Typography variant='subtitle1' fontWeight={600}>
+                Accepted ({acceptedCandidates.length})
+              </Typography>
+            </Box>
+            <Box
+              sx={{
+                flex: 1,
+                overflowY: 'auto',
+                p: 2,
+              }}
+            >
+              {acceptedCandidates.map((candidate) => (
+                <CandidateCard
+                  key={candidate.id}
+                  candidate={candidate}
+                  onMenuOpen={handleMenuOpen}
+                  onDetails={() => openDialog('details')}
+                  onNotes={() => openDialog('notes')}
+                  onLogs={() => openDialog('logs')}
+                  onSchedule={() => openDialog('schedule')}
+                  onChangeStatus={() => openDialog('changeStatus')}
+                  onGroup={() => openDialog('group')}
+                  onRemove={() => openDialog('remove')}
+                  onAddLabel={() => openDialog('addLabel')}
+                />
+              ))}
+            </Box>
           </Box>
-          <Box
-            sx={{
-              flex: 1,
-              overflowY: 'auto',
-              p: 2,
-            }}
-          >
-            {acceptedCandidates.map((candidate) => (
-              <CandidateCard
-                key={candidate.id}
-                candidate={candidate}
-                onMenuOpen={handleMenuOpen}
-                onDetails={() => openDialog('details')}
-                onNotes={() => openDialog('notes')}
-                onLogs={() => openDialog('logs')}
-                onSchedule={() => openDialog('schedule')}
-                onChangeStatus={() => openDialog('changeStatus')}
-                onGroup={() => openDialog('group')}
-                onRemove={() => openDialog('remove')}
-                onAddLabel={() => openDialog('addLabel')}
-              />
-            ))}
-          </Box>
-        </Box>
 
-        {/* Screening Bar */}
-        <Box
-          sx={{
-            display: 'flex',
-            flexDirection: 'column',
-            bgcolor: 'divider',
-            borderRadius: 2,
-            overflow: 'hidden',
-            border: '1px solid',
-            borderColor: 'divider',
-            minWidth: { xs: '420px', sm: '33%' },
-            maxWidth: { xs: '420px', sm: '33%' },
-          }}
-        >
+          {/* Screening Bar */}
           <Box
             sx={{
-              bgcolor: 'info.light',
-              color: 'white',
-              px: 2,
-              py: 1.5,
-              textAlign: 'center',
+              display: 'flex',
+              flexDirection: 'column',
+              bgcolor: 'divider',
+              borderRadius: 2,
+              overflow: 'hidden',
+              border: '1px solid',
+              borderColor: 'divider',
+              minWidth: { xs: '420px', sm: '33%' },
+              maxWidth: { xs: '420px', sm: '33%' },
             }}
           >
-            <Typography variant='subtitle1' fontWeight={600}>
-              Potential ({screeningCandidates.length})
-            </Typography>
+            <Box
+              sx={{
+                bgcolor: 'info.light',
+                color: 'white',
+                px: 2,
+                py: 1.5,
+                textAlign: 'center',
+              }}
+            >
+              <Typography variant='subtitle1' fontWeight={600}>
+                Potential ({screeningCandidates.length})
+              </Typography>
+            </Box>
+            <Box
+              sx={{
+                flex: 1,
+                overflowY: 'auto',
+                p: 2,
+              }}
+            >
+              {screeningCandidates.map((candidate) => (
+                <CandidateCard
+                  key={candidate.id}
+                  candidate={candidate}
+                  onMenuOpen={handleMenuOpen}
+                  onDetails={() => openDialog('details')}
+                  onNotes={() => openDialog('notes')}
+                  onLogs={() => openDialog('logs')}
+                  onSchedule={() => openDialog('schedule')}
+                  onChangeStatus={() => openDialog('changeStatus')}
+                  onGroup={() => openDialog('group')}
+                  onRemove={() => openDialog('remove')}
+                  onAddLabel={() => openDialog('addLabel')}
+                />
+              ))}
+            </Box>
           </Box>
-          <Box
-            sx={{
-              flex: 1,
-              overflowY: 'auto',
-              p: 2,
-            }}
-          >
-            {screeningCandidates.map((candidate) => (
-              <CandidateCard
-                key={candidate.id}
-                candidate={candidate}
-                onMenuOpen={handleMenuOpen}
-                onDetails={() => openDialog('details')}
-                onNotes={() => openDialog('notes')}
-                onLogs={() => openDialog('logs')}
-                onSchedule={() => openDialog('schedule')}
-                onChangeStatus={() => openDialog('changeStatus')}
-                onGroup={() => openDialog('group')}
-                onRemove={() => openDialog('remove')}
-                onAddLabel={() => openDialog('addLabel')}
-              />
-            ))}
-          </Box>
-        </Box>
 
-        {/* Shortlisted Bar */}
-        <Box
-          sx={{
-            display: 'flex',
-            flexDirection: 'column',
-            bgcolor: 'divider',
-            borderRadius: 2,
-            overflow: 'hidden',
-            border: '1px solid',
-            borderColor: 'divider',
-            minWidth: { xs: '420px', sm: '33%' },
-            maxWidth: { xs: '420px', sm: '33%' },
-          }}
-        >
+          {/* Shortlisted Bar */}
           <Box
             sx={{
-              bgcolor: 'success.light',
-              color: 'white',
-              px: 2,
-              py: 1.5,
-              textAlign: 'center',
+              display: 'flex',
+              flexDirection: 'column',
+              bgcolor: 'divider',
+              borderRadius: 2,
+              overflow: 'hidden',
+              border: '1px solid',
+              borderColor: 'divider',
+              minWidth: { xs: '420px', sm: '33%' },
+              maxWidth: { xs: '420px', sm: '33%' },
             }}
           >
-            <Typography variant='subtitle1' fontWeight={600}>
-              Shortlisted ({shortlistedCandidates.length})
-            </Typography>
-          </Box>
-          <Box
-            sx={{
-              flex: 1,
-              overflowY: 'auto',
-              p: 2,
-            }}
-          >
-            {shortlistedCandidates.map((candidate) => (
-              <CandidateCard
-                key={candidate.id}
-                candidate={candidate}
-                onMenuOpen={handleMenuOpen}
-                onDetails={() => openDialog('details')}
-                onNotes={() => openDialog('notes')}
-                onLogs={() => openDialog('logs')}
-                onSchedule={() => openDialog('schedule')}
-                onChangeStatus={() => openDialog('changeStatus')}
-                onGroup={() => openDialog('group')}
-                onRemove={() => openDialog('remove')}
-                onAddLabel={() => openDialog('addLabel')}
-              />
-            ))}
+            <Box
+              sx={{
+                bgcolor: 'success.light',
+                color: 'white',
+                px: 2,
+                py: 1.5,
+                textAlign: 'center',
+              }}
+            >
+              <Typography variant='subtitle1' fontWeight={600}>
+                Shortlisted ({shortlistedCandidates.length})
+              </Typography>
+            </Box>
+            <Box
+              sx={{
+                flex: 1,
+                overflowY: 'auto',
+                p: 2,
+              }}
+            >
+              {shortlistedCandidates.map((candidate) => (
+                <CandidateCard
+                  key={candidate.id}
+                  candidate={candidate}
+                  onMenuOpen={handleMenuOpen}
+                  onDetails={() => openDialog('details')}
+                  onNotes={() => openDialog('notes')}
+                  onLogs={() => openDialog('logs')}
+                  onSchedule={() => openDialog('schedule')}
+                  onChangeStatus={() => openDialog('changeStatus')}
+                  onGroup={() => openDialog('group')}
+                  onRemove={() => openDialog('remove')}
+                  onAddLabel={() => openDialog('addLabel')}
+                />
+              ))}
+            </Box>
           </Box>
         </Box>
-      </Box>
+      </Container>
 
       {/* Candidate List Dialog */}
       <CandidateListDialog
-        open={candidateListOpen}
-        onClose={() => setCandidateListOpen(false)}
+        open={dialogType === 'candidate-list'}
+        onClose={closeDialog}
         candidates={MOCK_CANDIDATES}
         onAccept={(ids) => console.log('Accept:', ids)}
         onReject={(ids) => console.log('Reject:', ids)}
@@ -1723,8 +1738,8 @@ export default function OpeningPipelinePage() {
 
       {/* Edit Pipeline Dates Dialog */}
       <MuiDialog
-        open={editPipelineDatesOpen}
-        onClose={() => setEditPipelineDatesOpen(false)}
+        open={dialogType === 'pipeline-dates'}
+        onClose={() => setDialogType(null)}
         maxWidth='xs'
         fullWidth
         PaperProps={{
@@ -1739,7 +1754,7 @@ export default function OpeningPipelinePage() {
           >
             <Typography variant='h6'>Edit Opening Dates</Typography>
             <IconButton
-              onClick={() => setEditPipelineDatesOpen(false)}
+              onClick={() => setDialogType(null)}
               size='small'
             >
               <CloseIcon />
@@ -1777,7 +1792,7 @@ export default function OpeningPipelinePage() {
         </DialogContent>
         <DialogActions sx={{ px: 3, py: 2 }}>
           <Button
-            onClick={() => setEditPipelineDatesOpen(false)}
+            onClick={() => setDialogType(null)}
             sx={{ textTransform: 'none' }}
           >
             Cancel
@@ -1792,6 +1807,39 @@ export default function OpeningPipelinePage() {
           </Button>
         </DialogActions>
       </MuiDialog>
-    </Container>
+
+
+      {/* Finish Confirmation Dialog */}
+      <MuiDialog
+        open={dialogType === 'finish-pipeline'}
+        onClose={closeDialog}
+        maxWidth='xs'
+        fullWidth
+        PaperProps={{
+          sx: { borderRadius: 2 },
+        }}
+      >
+        <DialogTitle>Finish this Opening Pipeline?</DialogTitle>
+        <DialogContent>
+          <Typography>
+            Are you sure you want to finish this opening pipeline? This action
+            cannot be undone.
+          </Typography>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, py: 2 }}>
+          <Button onClick={closeDialog} sx={{ textTransform: 'none' }}>
+            Cancel
+          </Button>
+          <Button
+            onClick={closeDialog}
+            variant='contained'
+            color='primary'
+            sx={{ textTransform: 'none' }}
+          >
+            Confirm
+          </Button>
+        </DialogActions>
+      </MuiDialog>
+    </>
   );
 }

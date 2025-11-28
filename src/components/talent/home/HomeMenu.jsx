@@ -382,9 +382,13 @@ export default function HomeMenu() {
           sx={{
             py: 1.2,
             borderRadius: '8px',
-            backgroundColor: 'transparent',
+            backgroundColor: isActive('applications')
+              ? 'primary.lighter'
+              : 'transparent',
             '&:hover': {
-              backgroundColor: 'grey.100',
+              backgroundColor: isActive('applications')
+                ? 'primary.lighter'
+                : 'grey.100',
             },
           }}
           onClick={smallScreen ? handleDrawerToggle : undefined}
@@ -396,7 +400,9 @@ export default function HomeMenu() {
               <Work
                 fontSize='small'
                 sx={{
-                  color: 'text.secondary',
+                  color: isActive('applications')
+                    ? 'primary.main'
+                    : 'text.secondary',
                 }}
               />
             )}
@@ -404,9 +410,9 @@ export default function HomeMenu() {
           <ListItemText
             primary='Applications'
             primaryTypographyProps={{
-              fontWeight: 500,
-              fontSize: '0.875rem',
-              color: 'text.primary',
+              fontWeight: isActive('applications') ? 600 : 500,
+              fontSize: '0.8rem',
+              color: isActive('applications') ? 'primary.main' : 'text.primary',
             }}
           />
         </ListItemButton>

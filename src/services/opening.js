@@ -192,6 +192,9 @@ export const useApplyToOpening = () => {
       queryClient.invalidateQueries({
         queryKey: ['opening', 'details', variables.slug],
       });
+      queryClient.invalidateQueries({
+        queryKey: ['talent', 'opening', 'list'],
+      });
     },
   });
 };

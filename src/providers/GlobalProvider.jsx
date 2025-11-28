@@ -12,12 +12,13 @@ import {
   dialogWithRouterStateDefaultContext,
   useDialogWithRouterStateProvider,
 } from './dialogWithRouterState';
-import { useOpeningProvider } from './opening';
+import { openingDefaultContext, useOpeningProvider } from './opening';
 
 const defaultContext = {
   session: sessionDefaultContext,
   urlHistory: urlHistoryDefaultContext,
   otpVerification: otpVerificationDefaultContext,
+  opening: openingDefaultContext,
   dialogWithRouterState: dialogWithRouterStateDefaultContext,
 };
 

@@ -532,7 +532,7 @@ export default function JobOpeningsTable() {
                       label={job.totalCandidates}
                       size='small'
                       color={
-                        job.totalCandidates.length > 0 ? 'info' : 'default'
+                        job.totalCandidates > 0 ? 'info' : 'default'
                       }
                     />
                   </TableCell>

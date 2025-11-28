@@ -11,6 +11,8 @@ import {
   Skeleton,
   Stack,
   Button,
+  CardActionArea,
+  TablePagination,
 } from '@mui/material';
 import Link from 'next/link';
 import { useMemo } from 'react';
@@ -21,10 +23,12 @@ const getStatus = (status) => {
       return { label: 'Pending', color: 'warning' };
     case 'review':
       return { label: 'Under Review', color: 'info' };
-    case 'screening':
-      return { label: 'Screening', color: 'info' };
     case 'interview':
       return { label: 'Interview', color: 'primary' };
+    case 'assessment':
+      return { label: 'Assessment', color: 'primary' };
+    case 'shortlisted':
+      return { label: 'Shortlisted', color: 'success' };
     case 'offered':
       return { label: 'Offered', color: 'success' };
     case 'rejected':
@@ -34,23 +38,40 @@ const getStatus = (status) => {
   }
 };
 
-const ActiveApplications = () => {
+const ActiveApplications = ({
+  maxLength = 0,
+  viewMore = true,
+  title = 'Your Active Applications',
+}) => {
   const {
     entity: { data: entity },
+    opening: {
+      data: _openings = [],
+      query: openingQuery,
+      count: { data: openingsCount, query: openingsCountQuery },
+      filters,
+      setFilters,
+    },
   } = useTalentProvider();
 
-  const applications = [
-    {
-      title: 'Frontend Developer',
-      company: { name: 'Tech Solutions Inc.' },
-      status: 'interview',
-    },
-    {
-      title: 'UI/UX Designer',
-      company: { name: 'Creative Minds LLC' },
-      status: 'review',
-    },
-  ];
+  const openings = useMemo(() => {
+    let res = _openings;
+    if (maxLength > 0) res = res.slice(0, maxLength);
+    return res.map((opening) => ({
+      ...opening,
+      title: opening.pipeline.opening.title,
+      company: opening.pipeline.opening.company,
+      status: opening.notes[0]?.data?.status ?? 'pending',
+    }));
+  }, [maxLength, _openings]);
+
+  const handleChangePage = (event, newPage) => {
+    setFilters({ page: newPage + 1 });
+  };
+
+  const handleChangeRowsPerPage = (event) => {
+    setFilters({ page: 1, limit: parseInt(event.target.value, 10) });
+  };
 
   return (
     <Stack
@@ -62,62 +83,105 @@ const ActiveApplications = () => {
       {!entity ? (
         <Skeleton variant='text' width={210} height={40} />
       ) : (
-        <>
+        <Box sx={{ textAlign: 'center' }}>
           <Typography
-            sx={{ textAlign: 'center', fontSize: '1.5rem', fontWeight: 'bold' }}
-            variant='h4'
-            gutterBottom
+            sx={{
+              textAlign: 'center',
+              fontSize: '1.5rem',
+              fontWeight: 'bold',
+              mb: 2,
+            }}
           >
-            Your Active Applications
+            {title}
           </Typography>
           <Typography
             variant='body1'
             color='text.secondary'
             sx={{ maxWidth: 600, textAlign: 'center', fontSize: '.85rem' }}
           >
-            {applications.length > 0
+            {openings.length > 0
               ? 'Here are your current active applications.'
               : 'You have no active applications at the moment.'}
           </Typography>
-        </>
+        </Box>
       )}
       <Box sx={{ width: '100%' }}>
-        {applications.length > 0 ? (
+        {openingQuery.status === 'pending' ? (
           <Stack spacing={2}>
-            {applications.map((application, index) => (
+            {[1, 2].map((skeleton) => (
+              <Skeleton
+                key={skeleton}
+                variant='rectangular'
+                height={80}
+                sx={{ borderRadius: 2 }}
+              />
+            ))}
+          </Stack>
+        ) : openings.length > 0 ? (
+          <Stack spacing={2}>
+            {openings.map((opening, index) => (
               <Card key={index} variant='outlined'>
-                <CardContent>
-                  <Grid container spacing={2} alignItems='center'>
-                    <Grid size={{ xs: 8 }}>
-                      <Typography variant='h6' fontWeight='600'>
-                        {application.title}
-                      </Typography>
-                      <Typography variant='body2' color='text.secondary'>
-                        {application.company.name}
-                      </Typography>
+                <CardActionArea
+                  // LinkComponent={Link}
+                  // href={`/talent/applications/${opening.id}`}
+                >
+                  <CardContent>
+                    <Grid container spacing={2} alignItems='center'>
+                      <Grid size={{ xs: 8 }}>
+                        <Typography variant='h6' fontWeight='600'>
+                          {opening.title}
+                        </Typography>
+                        <Typography variant='body2' color='text.secondary'>
+                          {opening.company.name}
+                        </Typography>
+                      </Grid>
+                      <Grid size={{ xs: 4 }} sx={{ textAlign: 'right' }}>
+                        <Chip
+                          label={getStatus(opening.status).label}
+                          color={getStatus(opening.status).color}
+                        />
+                      </Grid>
                     </Grid>
-                    <Grid size={{ xs: 4 }} sx={{ textAlign: 'right' }}>
-                      <Chip
-                        label={getStatus(application.status).label}
-                        color={getStatus(application.status).color}
-                      />
-                    </Grid>
-                  </Grid>
-                </CardContent>
+                  </CardContent>
+                </CardActionArea>
               </Card>
             ))}
 
-            <Box sx={{ textAlign: 'center', mt: 4 }}>
-              <Button
-                variant='contained'
-                color='primary'
-                href='/talent/applications'
-                LinkComponent={Link}
-                sx={{ textTransform: 'none' }}
-              >
-                View All Applications
-              </Button>
-            </Box>
+            {viewMore ? (
+              _openings.length > maxLength && (
+                <Box sx={{ textAlign: 'center', mt: 4 }}>
+                  <Button
+                    variant='contained'
+                    color='primary'
+                    href='/talent/applications'
+                    LinkComponent={Link}
+                    sx={{ textTransform: 'none' }}
+                  >
+                    View All Applications
+                  </Button>
+                </Box>
+              )
+            ) : (
+              <>
+                {!openingsCount || openingsCountQuery.status === 'pending' ? (
+                  <Box
+                    sx={{ mt: 1, display: 'flex', justifyContent: 'flex-end' }}
+                  >
+                    <Skeleton width={250} height={50} />
+                  </Box>
+                ) : (
+                  <TablePagination
+                    component='div'
+                    count={openingsCount}
+                    page={filters.page - 1}
+                    onPageChange={handleChangePage}
+                    rowsPerPage={filters.limit}
+                    onRowsPerPageChange={handleChangeRowsPerPage}
+                    rowsPerPageOptions={[5, 10, 25, 50]}
+                  />
+                )}
+              </>
+            )}
           </Stack>
         ) : (
           <Box sx={{ textAlign: 'center' }}>

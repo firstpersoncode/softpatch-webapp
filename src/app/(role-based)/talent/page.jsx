@@ -36,7 +36,7 @@ export default function TalentHome() {
       <Header logoHref='/openings' actions={<HomeMenu />} />
       <ProfileHeader />
       <ProfileCompleteness />
-      <ActiveApplications />
+      <ActiveApplications maxLength={3} />
       <SkillTestsRecommendation />
     </Container>
   );

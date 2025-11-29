@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { validateEmail } from '@/utils/helpers';
 
 export const otpVerificationDefaultContext = {
+  isReady: false,
   form: {
     email: '',
   },
@@ -122,6 +123,7 @@ export function useOTPVerificationProvider() {
   }, [countdownResend, setCountdownResend, mode]);
 
   return {
+    isReady,
     form,
     mode,
     countdownResend,

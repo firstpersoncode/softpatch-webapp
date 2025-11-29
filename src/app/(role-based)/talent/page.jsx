@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 import { Container } from '@mui/material';
 import ProfileHeader from '@/components/talent/home/ProfileHeader';
 import HomeMenu from '@/components/talent/home/HomeMenu';
-import SkillTestsRecommendation from '@/components/talent/home/SkillTestsRecommendation';
+// import SkillTestsRecommendation from '@/components/talent/home/SkillTestsRecommendation';
 import ProfileCompleteness from '@/components/talent/home/ProfileCompleteness';
 import Header from '@/components/Header';
 import ActiveApplications from '@/components/talent/home/ActiveApplications';
@@ -37,7 +37,7 @@ export default function TalentHome() {
       <ProfileHeader />
       <ProfileCompleteness />
       <ActiveApplications maxLength={3} />
-      <SkillTestsRecommendation />
+      {/* <SkillTestsRecommendation /> */}
     </Container>
   );
 }

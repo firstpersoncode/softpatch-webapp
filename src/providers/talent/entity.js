@@ -29,5 +29,5 @@ export function useEntityProvider() {
     }
   }, [isReady]);
 
-  return { data, query };
+  return { isReady, data, query };
 }

@@ -23,6 +23,7 @@ import {
   CircularProgress,
   TableSortLabel,
   Skeleton,
+  LinearProgress,
 } from '@mui/material';
 import {
   Edit as EditIcon,
@@ -227,7 +228,8 @@ export default function TalentGroupTable({ onCreate, onEdit, onDelete }) {
 
       {/* Table */}
       <TableContainer component={Paper} sx={{ borderRadius: 2 }}>
-        <Table>
+        {talentGroupsQuery.isFetching && <LinearProgress />}
+        <Table sx={{ opacity: talentGroupsQuery.isFetching ? 0.5 : 1 }}>
           <TableHead>
             <TableRow>
               <TableCell sx={{ fontSize: '.85rem', fontWeight: 600 }}>

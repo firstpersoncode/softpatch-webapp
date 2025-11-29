@@ -23,6 +23,7 @@ import {
   Menu,
   MenuItem as MenuItemComponent,
   ListItemIcon,
+  LinearProgress,
 } from '@mui/material';
 import {
   Search as SearchIcon,
@@ -44,7 +45,7 @@ export default function AssessmentTable() {
   const [anchorEl, setAnchorEl] = useState(null);
   const [selectedAssessment, setSelectedAssessment] = useState(null);
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
-  
+
   const router = useRouter();
 
   const {
@@ -96,7 +97,8 @@ export default function AssessmentTable() {
     });
   };
 
-  const hasActiveFilters = filters.labels?.length > 0 || filters.frameworks?.length > 0;
+  const hasActiveFilters =
+    filters.labels?.length > 0 || filters.frameworks?.length > 0;
 
   return (
     <>
@@ -253,7 +255,8 @@ export default function AssessmentTable() {
 
       {/* Table */}
       <TableContainer component={Paper} sx={{ borderRadius: 2 }}>
-        <Table>
+        {assessmentsQuery.isFetching && <LinearProgress />}
+        <Table sx={{ opacity: assessmentsQuery.isFetching ? 0.5 : 1 }}>
           <TableHead>
             <TableRow>
               <TableCell sx={{ fontSize: '.85rem', fontWeight: 600 }}>

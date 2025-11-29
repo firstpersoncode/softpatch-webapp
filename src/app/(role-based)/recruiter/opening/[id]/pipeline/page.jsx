@@ -17,6 +17,8 @@ import {
   MenuItem,
   TextField,
   Autocomplete,
+  CircularProgress,
+  Skeleton,
 } from '@mui/material';
 import {
   ArrowBack as ArrowBackIcon,
@@ -40,6 +42,8 @@ import ChangeStatusDialog from '@/components/recruiter/pipeline/ChangeStatusDial
 import ManageGroupsDialog from '@/components/recruiter/pipeline/ManageGroupsDialog';
 import LabelSelect from '@/components/recruiter/pipeline/LabelSelect';
 import Dialog from '@/components/Dialog';
+import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
+import { format } from 'date-fns';
 
 // Mock data
 const MOCK_PIPELINE = {
@@ -1237,8 +1241,6 @@ const MOCK_CANDIDATE_GROUPS = [
 export default function OpeningPipelinePage() {
   const router = useRouter();
   const params = useParams();
-  const [filterLabels, setFilterLabels] = useState([]);
-  const [filterGroups, setFilterGroups] = useState([]);
   const [selectedCandidate, setSelectedCandidate] = useState(null);
   const [dialogType, setDialogType] = useState(null);
   const [pipelineDates, setPipelineDates] = useState({
@@ -1250,18 +1252,28 @@ export default function OpeningPipelinePage() {
     session: { createCheckSession },
   } = useGlobalProvider();
 
+  const {
+    opening: {
+      openingDetails: { data: openingDetails, query: openingDetailsQuery },
+      setSelectedOpening,
+      setIsReady,
+    },
+    openingPipeline: {
+      data: pipeline,
+      query: pipelineQuery,
+      setIsInPipeline,
+      candidates: {
+        data: candidates = [],
+        query: candidatesQuery,
+        filters: filterCandidates,
+        setFilters: setFilterCandidates,
+      },
+    },
+  } = useRecruiterProvider();
+
   const handleBack = useCallback(() => {
     router.replace('/recruiter');
   }, [router]);
-
-  const formatDate = (dateString) => {
-    if (!dateString) return 'N/A';
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    });
-  };
 
   const handleMenuOpen = useCallback((candidate) => {
     setSelectedCandidate(candidate);
@@ -1300,6 +1312,25 @@ export default function OpeningPipelinePage() {
   );
 
   useEffect(() => {
+    setIsReady(true);
+    setIsInPipeline(true);
+    return () => {
+      setIsReady(false);
+      setIsInPipeline(false);
+    };
+  }, [setIsReady, setIsInPipeline]);
+
+  useEffect(() => {
+    if (params.id) {
+      setSelectedOpening(params.id);
+    }
+
+    return () => {
+      setSelectedOpening(null);
+    };
+  }, [params.id, setSelectedOpening]);
+
+  useEffect(() => {
     const checkSession = createCheckSession({
       role: 'recruiter',
       header: {
@@ -1330,19 +1361,72 @@ export default function OpeningPipelinePage() {
     }
   }, [openDialog]);
 
+  // Show loading state while fetching opening details
+  // if (
+  //   !(openingDetails && pipelineQuery) ||
+  //   openingDetailsQuery.status === 'pending' ||
+  //   pipelineQuery.status === 'pending'
+  // ) {
+  //   return (
+  //     <Container maxWidth='xl' sx={{ pb: 4 }}>
+  //       <Header logoHref='/recruiter' onBack={handleBack} />
+  //       <Box
+  //         sx={{
+  //           display: 'flex',
+  //           justifyContent: 'center',
+  //           alignItems: 'center',
+  //           minHeight: '400px',
+  //         }}
+  //       >
+  //         <CircularProgress />
+  //       </Box>
+  //     </Container>
+  //   );
+  // }
+
+  // Show error state if failed to load opening details
+  if (openingDetailsQuery.error || pipelineQuery.error) {
+    return (
+      <Container maxWidth='xl' sx={{ pb: 4 }}>
+        <Header logoHref='/recruiter' onBack={handleBack} />
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            minHeight: '400px',
+          }}
+        >
+          <Typography color='error'>
+            Failed to load opening pipeline. Please try again.
+          </Typography>
+        </Box>
+      </Container>
+    );
+  }
+
   return (
     <>
       <Container maxWidth='xl' sx={{ pb: 4 }}>
         <Header logoHref='/recruiter' onBack={handleBack} />
 
         {/* Page Title */}
-        <Typography
-          variant='h5'
-          fontWeight='600'
-          sx={{ fontSize: '1.5rem', mt: 3, mb: 1 }}
-        >
-          {MOCK_PIPELINE.jobTitle}
-        </Typography>
+        {openingDetailsQuery.status === 'pending' ? (
+          <Skeleton
+            variant='text'
+            width={300}
+            height={40}
+            sx={{ mt: 3, mb: 1 }}
+          />
+        ) : (
+          <Typography
+            variant='h5'
+            fontWeight='600'
+            sx={{ fontSize: '1.5rem', mt: 3, mb: 1 }}
+          >
+            {openingDetails?.title ?? 'Untitled'}
+          </Typography>
+        )}
 
         {/* Pipeline Info */}
         <Stack
@@ -1354,26 +1438,51 @@ export default function OpeningPipelinePage() {
         >
           <Stack direction='row' spacing={2} alignItems='center'>
             <Stack direction='row' spacing={1} alignItems='center'>
-              <Typography variant='body2' color='text.secondary'>
-                {formatDate(MOCK_PIPELINE.startDate)} -{' '}
-                {formatDate(MOCK_PIPELINE.endDate)}
-              </Typography>
-              <IconButton
-                size='small'
-                onClick={handleEditPipelineDates}
-                sx={{ color: 'text.secondary' }}
-              >
-                <EditIcon fontSize='small' />
-              </IconButton>
+              {pipelineQuery.status === 'pending' ? (
+                <Skeleton variant='text' width={150} height={30} />
+              ) : (
+                <>
+                  <Typography variant='body2' color='text.secondary'>
+                    Start:{' '}
+                    {format(new Date(pipeline.start_date), 'MMMM dd, yyyy')}
+                    {pipeline.end_date
+                      ? ` - End: ${format(
+                          new Date(pipeline.end_date),
+                          'MMMM dd, yyyy'
+                        )}`
+                      : ''}
+                  </Typography>
+                  <IconButton
+                    size='small'
+                    onClick={handleEditPipelineDates}
+                    sx={{ color: 'text.secondary' }}
+                  >
+                    <EditIcon fontSize='small' />
+                  </IconButton>
+                </>
+              )}
             </Stack>
-            <Chip
-              label={MOCK_PIPELINE.status === 'active' ? 'Active' : 'Completed'}
-              color={MOCK_PIPELINE.status === 'active' ? 'success' : 'default'}
-              size='small'
-            />
+            {pipelineQuery.status === 'pending' ? (
+              <Skeleton variant='text' width={100} height={30} />
+            ) : (
+              <Chip
+                label={!pipeline.finished_at ? 'Active' : 'Completed'}
+                color={!pipeline.finished_at ? 'success' : 'default'}
+                size='small'
+              />
+            )}
           </Stack>
           <Stack direction='column' spacing={1} alignItems='flex-end'>
-            <Badge badgeContent={MOCK_CANDIDATES.length} color='error'>
+            <Badge
+              badgeContent={
+                candidatesQuery.status === 'pending' ? (
+                  <CircularProgress size={10} color='white' />
+                ) : (
+                  candidates.length
+                )
+              }
+              color='error'
+            >
               <Button
                 variant='outlined'
                 onClick={() => setDialogType('candidate-list')}
@@ -1385,7 +1494,16 @@ export default function OpeningPipelinePage() {
             </Badge>
             <Button
               variant='contained'
-              startIcon={<DoneAllOutlined />}
+              disabled={
+                pipelineQuery.status === 'pending' || pipeline.finished_at
+              }
+              startIcon={
+                pipelineQuery.status === 'pending' ? (
+                  <CircularProgress size={20} />
+                ) : (
+                  <DoneAllOutlined />
+                )
+              }
               sx={{ textTransform: 'none' }}
               onClick={() => setDialogType('finish-pipeline')}
             >
@@ -1402,8 +1520,10 @@ export default function OpeningPipelinePage() {
         >
           <Box sx={{ minWidth: 250, maxWidth: 300 }}>
             <LabelSelect
-              value={filterLabels}
-              onChange={(_, v) => setFilterLabels(v)}
+              pipelineId={pipeline?.id}
+              isLoading={pipelineQuery.status === 'pending'}
+              value={filterCandidates.labels}
+              onChange={(_, v) => setFilterCandidates({ labels: v })}
               placeholder='Filter by labels'
               textFieldProps={{
                 size: 'small',
@@ -1414,11 +1534,13 @@ export default function OpeningPipelinePage() {
             <Autocomplete
               multiple
               limitTags={3}
-              options={MOCK_AVAILABLE_GROUPS}
+              options={[]}
               getOptionLabel={(option) => option.name}
-              value={filterGroups}
+              value={filterCandidates.groups}
               disableClearable
-              onChange={(_, newValue) => setFilterGroups(newValue)}
+              onChange={(_, newValue) =>
+                setFilterCandidates({ groups: newValue })
+              }
               renderInput={(params) => (
                 <TextField
                   {...params}
@@ -1466,7 +1588,12 @@ export default function OpeningPipelinePage() {
               }}
             >
               <Typography variant='subtitle1' fontWeight={600}>
-                Accepted ({acceptedCandidates.length})
+                Accepted{' '}
+                {candidatesQuery.status === 'pending' ? (
+                  <CircularProgress size={12} color='white' sx={{ ml: 1 }} />
+                ) : (
+                  `(${acceptedCandidates.length})`
+                )}
               </Typography>
             </Box>
             <Box
@@ -1518,7 +1645,12 @@ export default function OpeningPipelinePage() {
               }}
             >
               <Typography variant='subtitle1' fontWeight={600}>
-                Potential ({screeningCandidates.length})
+                Potential{' '}
+                {candidatesQuery.status === 'pending' ? (
+                  <CircularProgress size={12} color='white' sx={{ ml: 1 }} />
+                ) : (
+                  `(${screeningCandidates.length})`
+                )}
               </Typography>
             </Box>
             <Box
@@ -1570,7 +1702,12 @@ export default function OpeningPipelinePage() {
               }}
             >
               <Typography variant='subtitle1' fontWeight={600}>
-                Shortlisted ({shortlistedCandidates.length})
+                Shortlisted{' '}
+                {candidatesQuery.status === 'pending' ? (
+                  <CircularProgress size={12} color='white' sx={{ ml: 1 }} />
+                ) : (
+                  `(${shortlistedCandidates.length})`
+                )}
               </Typography>
             </Box>
             <Box
@@ -1753,10 +1890,7 @@ export default function OpeningPipelinePage() {
             justifyContent='space-between'
           >
             <Typography variant='h6'>Edit Opening Dates</Typography>
-            <IconButton
-              onClick={() => setDialogType(null)}
-              size='small'
-            >
+            <IconButton onClick={() => setDialogType(null)} size='small'>
               <CloseIcon />
             </IconButton>
           </Stack>
@@ -1807,7 +1941,6 @@ export default function OpeningPipelinePage() {
           </Button>
         </DialogActions>
       </MuiDialog>
-
 
       {/* Finish Confirmation Dialog */}
       <MuiDialog

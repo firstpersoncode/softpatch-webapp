@@ -27,5 +27,5 @@ export function useCompanyProvider({ entity }) {
     }
   }, [isReady]);
 
-  return { data, query, setIsReady };
+  return { isReady, data, query, setIsReady };
 }

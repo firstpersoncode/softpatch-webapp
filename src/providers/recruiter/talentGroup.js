@@ -116,6 +116,7 @@ export function useTalentGroupProvider() {
   // }, [isReady]);
 
   return {
+    isReady,
     data,
     query,
     filters,

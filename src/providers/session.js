@@ -13,6 +13,7 @@ import { LOCAL_STORAGE_KEY_PREFIX } from '@/utils/constants';
 import { useQueryClient } from '@tanstack/react-query';
 
 export const sessionDefaultContext = {
+  isReady: false,
   userQuery: {
     isFetching: false,
     isFetched: false,
@@ -257,6 +258,7 @@ export function useSessionProvider({ urlHistory, otpVerification }) {
   ]);
 
   return {
+    isReady,
     userQuery,
     user,
     modal,

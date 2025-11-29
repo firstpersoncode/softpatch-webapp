@@ -6,11 +6,14 @@ import {
 } from '@mui/material';
 import { forwardRef, useState } from 'react';
 import { useGetOpeningLabels } from '@/services/recruiter/opening';
+import { useGetOpeningPipelineLabels } from '@/services/recruiter/opening-pipeline';
 
 const filter = createFilterOptions();
 
 export default forwardRef(function LabelSelect(
   {
+    pipelineId,
+    isLoading,
     value,
     label,
     placeholder,
@@ -29,10 +32,10 @@ export default forwardRef(function LabelSelect(
     data: labels = [],
     status,
     error: _error,
-  } = useGetOpeningLabels({ enabled: open });
+  } = useGetOpeningPipelineLabels({ enabled: open, id: pipelineId });
 
   const loading = open && status === 'pending';
-  
+
   return (
     <Autocomplete
       limitTags={limitTags}
@@ -61,7 +64,7 @@ export default forwardRef(function LabelSelect(
 
         return filtered;
       }}
-      loading={loading}
+      loading={isLoading || loading}
       onChange={onChange}
       disableClearable
       disableCloseOnSelect={disableCloseOnSelect}
@@ -96,7 +99,7 @@ export default forwardRef(function LabelSelect(
             ...textFieldProps?.InputProps,
             endAdornment: (
               <>
-                {loading ? (
+                {isLoading || loading ? (
                   <CircularProgress color='inherit' size={20} />
                 ) : null}
                 {params.InputProps.endAdornment}

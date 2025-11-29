@@ -56,6 +56,7 @@ export function useOpeningProvider() {
   }, [isReady]);
 
   return {
+    isReady,
     data,
     query,
     filters,

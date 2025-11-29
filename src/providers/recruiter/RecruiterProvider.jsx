@@ -9,11 +9,13 @@ import {
   useTalentGroupProvider,
 } from './talentGroup';
 import { assessmentDefaultContext, useAssessmentProvider } from './assessment';
+import { openingPipelineDefaultContext, useOpeningPipelineProvider } from './openingPipeline';
 
 const defaultContext = {
   entity: entityDefaultContext,
   company: companyDefaultContext,
   opening: openingDefaultContext,
+  openingPipeline: openingPipelineDefaultContext,
   talentGroup: talentGroupDefaultContext,
   assessment: assessmentDefaultContext,
 };
@@ -28,6 +30,10 @@ export default function RecruiterProvider({ children }) {
   const openingContext = useOpeningProvider({
     company: companyContext,
   });
+  const openingPipelineContext = useOpeningPipelineProvider({
+    company: companyContext,
+    opening: openingContext,
+  });
   const talentGroupContext = useTalentGroupProvider();
   const assessmentContext = useAssessmentProvider();
 
@@ -37,6 +43,7 @@ export default function RecruiterProvider({ children }) {
         entity: entityContext,
         company: companyContext,
         opening: openingContext,
+        openingPipeline: openingPipelineContext,
         talentGroup: talentGroupContext,
         assessment: assessmentContext,
       }}

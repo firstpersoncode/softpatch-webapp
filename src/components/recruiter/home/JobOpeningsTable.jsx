@@ -31,6 +31,7 @@ import {
   useMediaQuery,
   useTheme,
   Badge,
+  LinearProgress,
 } from '@mui/material';
 import {
   Edit as EditIcon,
@@ -46,11 +47,11 @@ import {
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
+import { useDeleteOpening } from '@/services/recruiter/opening';
 import {
   useCreateOpeningPipeline,
-  useDeleteOpening,
   useFinishOpeningPipeline,
-} from '@/services/recruiter/opening';
+} from '@/services/recruiter/opening-pipeline';
 import FrameworkSelect from '@/components/FrameworkSelect';
 import { WORK_SETUP, JOB_ARRANGEMENTS } from '@/utils/constants';
 import { COUNTRIES } from '@/utils/countries';
@@ -61,10 +62,12 @@ import OpeningPipelineForm from './OpeningPipelineForm';
 export default function JobOpeningsTable() {
   const [searchTerm, setSearchTerm] = useState('');
   const [anchorEl, setAnchorEl] = useState(null);
-  const [selectedJobId, setSelectedJobId] = useState(null);
+  const [selectedOpeningId, setSelectedOpeningId] = useState(null);
   const [openCreateOpening, setOpenCreateOpening] = useState(false);
   const [openFilters, setOpenFilters] = useState(true);
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
+  const [openFinishPipelineDialog, setOpenFinishPipelineDialog] =
+    useState(false);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const router = useRouter();
@@ -99,6 +102,7 @@ export default function JobOpeningsTable() {
       const status = isActive ? 'Active' : 'Completed';
       return {
         ...opening,
+        pipelineId: currentPipeline ? currentPipeline.id : null,
         totalCandidates,
         pipelineStartedAt: currentPipeline ? currentPipeline.start_date : null,
         isActive,
@@ -106,6 +110,10 @@ export default function JobOpeningsTable() {
       };
     });
   }, [_openings]);
+
+  const selectedOpening = useMemo(() => {
+    return openings.find((job) => job.id === selectedOpeningId);
+  }, [openings, selectedOpeningId]);
 
   const handleChangePage = (event, newPage) => {
     setFilters({ page: newPage + 1 });
@@ -115,38 +123,38 @@ export default function JobOpeningsTable() {
     setFilters({ page: 1, limit: parseInt(event.target.value, 10) });
   };
 
-  const handleMenuOpen = (event, jobId) => {
+  const handleMenuOpen = (event, openingId) => {
     setAnchorEl(event.currentTarget);
-    setSelectedJobId(jobId);
+    setSelectedOpeningId(openingId);
   };
 
   const handleMenuClose = () => {
     setAnchorEl(null);
-    setSelectedJobId(null);
+    setSelectedOpeningId(null);
   };
 
-  const handleEditJob = (jobId) => {
-    router.push(`/recruiter/opening/${jobId}`);
+  const handleEditOpening = (openingId) => {
+    router.push(`/recruiter/opening/${openingId}`);
     handleMenuClose();
   };
 
-  const handleDeleteJob = () => {
+  const handleDeleteOpening = () => {
     setOpenDeleteDialog(true);
   };
 
-  const confirmDeleteJob = async (jobId) => {
-    await deleteOpening.mutateAsync(jobId);
+  const confirmDeleteOpening = async (openingId) => {
+    await deleteOpening.mutateAsync(openingId);
     setOpenDeleteDialog(false);
     handleMenuClose();
   };
 
-  const handleStartJob = () => {
+  const handleStartOpeningPipeline = () => {
     setOpenCreateOpening(true);
   };
 
-  const handleCreateOpening = async (form, jobId) => {
+  const handleCreateOpening = async (form, openingId) => {
     await createOpeningPipeline.mutateAsync({
-      id: jobId,
+      id: openingId,
       start_date: form.start_date,
       end_date: form.end_date,
     });
@@ -154,8 +162,13 @@ export default function JobOpeningsTable() {
     handleMenuClose();
   };
 
-  const handleFinishJob = async (jobId) => {
-    await finishOpeningPipeline.mutateAsync(jobId);
+  const handleFinishOpeningPipeline = () => {
+    setOpenFinishPipelineDialog(true);
+  };
+
+  const confirmFinishPipeline = async (pipelineId) => {
+    await finishOpeningPipeline.mutateAsync(pipelineId);
+    setOpenFinishPipelineDialog(false);
     handleMenuClose();
   };
 
@@ -401,7 +414,8 @@ export default function JobOpeningsTable() {
 
       {/* Table */}
       <TableContainer component={Paper}>
-        <Table>
+        {openingQuery.isFetching && <LinearProgress />}
+        <Table sx={{ opacity: openingQuery.isFetching ? 0.5 : 1 }}>
           <TableHead>
             <TableRow>
               <TableCell sx={{ fontSize: '.75rem' }}>
@@ -531,9 +545,7 @@ export default function JobOpeningsTable() {
                     <Chip
                       label={job.totalCandidates}
                       size='small'
-                      color={
-                        job.totalCandidates > 0 ? 'info' : 'default'
-                      }
+                      color={job.totalCandidates > 0 ? 'info' : 'default'}
                     />
                   </TableCell>
                   <TableCell>
@@ -669,16 +681,16 @@ export default function JobOpeningsTable() {
           horizontal: 'right',
         }}
       >
-        <MenuItemComponent onClick={() => handleEditJob(selectedJobId)}>
+        <MenuItemComponent onClick={() => handleEditOpening(selectedOpeningId)}>
           <ListItemIcon>
             <EditIcon fontSize='small' />
           </ListItemIcon>
           Edit Job
         </MenuItemComponent>
 
-        {openings.find((job) => job.id === selectedJobId)?.isActive ? (
+        {selectedOpening?.isActive ? (
           <>
-            <Link href={`/recruiter/opening/${selectedJobId}/pipeline`}>
+            <Link href={`/recruiter/opening/${selectedOpeningId}/pipeline`}>
               <MenuItemComponent>
                 <ListItemIcon>
                   <FilterList fontSize='small' />
@@ -688,8 +700,8 @@ export default function JobOpeningsTable() {
             </Link>
 
             <MenuItemComponent
-              onClick={() => handleFinishJob(selectedJobId)}
-              // disabled={!openings.find((job) => job.id === selectedJobId)?.isActive}
+              onClick={handleFinishOpeningPipeline}
+              // disabled={!openings.find((job) => job.id === selectedOpeningId)?.isActive}
             >
               <ListItemIcon>
                 <DoneAllOutlined fontSize='small' color='success' />
@@ -699,8 +711,8 @@ export default function JobOpeningsTable() {
           </>
         ) : (
           <MenuItemComponent
-            onClick={handleStartJob}
-            // disabled={!openings.find((job) => job.id === selectedJobId)?.isActive}
+            onClick={handleStartOpeningPipeline}
+            // disabled={!openings.find((job) => job.id === selectedOpeningId)?.isActive}
           >
             <ListItemIcon>
               <AddIcon fontSize='small' color='info' />
@@ -710,8 +722,8 @@ export default function JobOpeningsTable() {
         )}
 
         <MenuItemComponent
-          onClick={handleDeleteJob}
-          disabled={openings.find((job) => job.id === selectedJobId)?.isActive}
+          onClick={handleDeleteOpening}
+          disabled={selectedOpening?.isActive}
         >
           <ListItemIcon>
             <DeleteIcon fontSize='small' color='error' />
@@ -731,7 +743,7 @@ export default function JobOpeningsTable() {
         <DialogContent>
           <OpeningPipelineForm
             onSubmit={(form) => {
-              handleCreateOpening(form, selectedJobId);
+              handleCreateOpening(form, selectedOpeningId);
             }}
           />
         </DialogContent>
@@ -775,10 +787,56 @@ export default function JobOpeningsTable() {
             <Button
               variant='contained'
               color='error'
-              onClick={() => confirmDeleteJob(selectedJobId)}
+              onClick={() => confirmDeleteOpening(selectedOpeningId)}
               sx={{ textTransform: 'none' }}
             >
               Delete
+            </Button>
+          </Box>
+        </DialogContent>
+      </MuiDialog>
+
+      <MuiDialog
+        open={openFinishPipelineDialog}
+        onClose={() => setOpenFinishPipelineDialog(false)}
+        maxWidth='xs'
+        fullWidth
+        PaperProps={{
+          elevation: 2,
+          sx: { borderRadius: 2 },
+        }}
+      >
+        <DialogTitle>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Warning color='success' />
+            Confirm Finish Pipeline
+          </Box>
+        </DialogTitle>
+        <DialogContent sx={{ pt: 3, pb: 4 }}>
+          <Typography sx={{ mb: 3 }}>
+            Are you sure you want to finish this pipeline? This action cannot be
+            undone.
+          </Typography>
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'flex-end',
+              gap: 2,
+            }}
+          >
+            <Button
+              variant='outlined'
+              onClick={() => setOpenFinishPipelineDialog(false)}
+              sx={{ textTransform: 'none' }}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant='contained'
+              onClick={() => confirmFinishPipeline(selectedOpening.pipelineId)}
+              sx={{ textTransform: 'none' }}
+            >
+              Finish
             </Button>
           </Box>
         </DialogContent>

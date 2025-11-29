@@ -144,25 +144,6 @@ export const useCountOpenings = ({ enabled, filters }) => {
   });
 };
 
-async function getInactiveOpenings() {
-  const res = await axios.get(`${BASE_API_URL}/recruiter/opening/inactive`, {
-    withCredentials: true,
-  });
-
-  return res.data;
-}
-
-export const useGetInactiveOpenings = ({ enabled }) => {
-  return useQuery({
-    queryKey: ['recruiter', 'opening', 'list', 'inactive'],
-    queryFn: async () => {
-      return getInactiveOpenings();
-    },
-    placeholderData: (prev) => prev,
-    enabled,
-  });
-};
-
 async function createOpening(data) {
   const res = await axios.post(`${BASE_API_URL}/recruiter/opening`, data, {
     withCredentials: true,
@@ -183,57 +164,6 @@ export const useCreateOpening = () => {
       });
       queryClient.invalidateQueries({
         queryKey: ['recruiter', 'opening', 'labels'],
-      });
-    },
-  });
-};
-
-async function createOpeningPipeline(data) {
-  const res = await axios.post(
-    `${BASE_API_URL}/recruiter/opening/pipeline`,
-    data,
-    {
-      withCredentials: true,
-    }
-  );
-
-  return res.data;
-}
-
-export const useCreateOpeningPipeline = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (data) => {
-      return createOpeningPipeline(data);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ['recruiter', 'opening', 'list'],
-      });
-    },
-  });
-};
-
-async function finishOpeningPipeline(id) {
-  const res = await axios.get(
-    `${BASE_API_URL}/recruiter/opening/pipeline/${id}/finish`,
-    {
-      withCredentials: true,
-    }
-  );
-
-  return res.data;
-}
-
-export const useFinishOpeningPipeline = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (id) => {
-      return finishOpeningPipeline(id);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ['recruiter', 'opening', 'list'],
       });
     },
   });

@@ -4,6 +4,7 @@ import { LOCAL_STORAGE_KEY_PREFIX } from '@/utils/constants';
 import { useEffect, useMemo, useState } from 'react';
 
 export const urlHistoryDefaultContext = {
+  isReady: false,
   currentUrl: null,
   lastUrl: null,
 };
@@ -69,5 +70,5 @@ export function useUrlHistoryProvider() {
     handleRouteChange(fullPath);
   }, [isReady, fullPath]);
 
-  return { currentUrl, lastUrl };
+  return { isReady, currentUrl, lastUrl };
 }

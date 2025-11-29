@@ -138,7 +138,7 @@ export default function JobCard({ job }) {
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'flex-start',
-              gap: 2,
+              gap: 1,
               height: '100%',
             }}
           >
@@ -149,7 +149,7 @@ export default function JobCard({ job }) {
                   fontWeight: 700,
                   mb: 1,
                   color: '#2d3748',
-                  fontSize: '1.05rem',
+                  fontSize: '1.25rem',
                 }}
               >
                 {job.title}
@@ -329,7 +329,7 @@ export default function JobCard({ job }) {
 
             <Box sx={{ flex: 1 }} />
 
-            <Divider sx={{ my: 2, width: '100%' }} />
+            <Divider sx={{ my: 1, width: '100%' }} />
 
             <Box
               sx={{

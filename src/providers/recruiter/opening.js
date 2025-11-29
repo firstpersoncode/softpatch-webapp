@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import {
   useCountOpenings,
-  useGetInactiveOpenings,
   useGetOpeningById,
   useGetOpenings,
 } from '@/services/recruiter/opening';
@@ -11,15 +10,6 @@ import {
 export const openingDefaultContext = {
   isReady: false,
   count: {
-    query: {
-      isFetching: false,
-      isFetched: false,
-      error: null,
-      status: 'pending',
-    },
-    data: null,
-  },
-  inactive: {
     query: {
       isFetching: false,
       isFetched: false,
@@ -76,10 +66,6 @@ export function useOpeningProvider({ company }) {
     filters,
   });
 
-  const { data: inactive, ...inactiveQuery } = useGetInactiveOpenings({
-    enabled: false, // DISABLE FOR NOW (NOT NEEDED YET)
-  });
-
   const { data: openingDetails, ...openingDetailsQuery } = useGetOpeningById({
     enabled: isReady && !!selectedOpening,
     id: selectedOpening,
@@ -90,26 +76,19 @@ export function useOpeningProvider({ company }) {
   };
 
   const setIsReady = (value) => {
-    _setIsReady(v => {
+    _setIsReady((v) => {
       if (v === value) return v;
       return value;
     });
   };
 
-  // useEffect(() => {
-  //   if (!isReady) {
-  //     // eslint-disable-next-line react-hooks/set-state-in-effect
-  //     setIsReady(true);
-  //   }
-  // }, [isReady]);
-
   return {
+    isReady,
     data,
     query,
     filters,
     setFilters,
     count: { data: count, query: countQuery },
-    inactive: { data: inactive, query: inactiveQuery },
     openingDetails: { data: openingDetails, query: openingDetailsQuery },
     selectedOpening,
     setSelectedOpening,

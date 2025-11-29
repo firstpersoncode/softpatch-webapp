@@ -88,6 +88,7 @@ export function useAssessmentProvider() {
   // }, [isReady]);
 
   return {
+    isReady,
     data,
     query,
     filters,

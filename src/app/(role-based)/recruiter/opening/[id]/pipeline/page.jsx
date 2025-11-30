@@ -44,6 +44,8 @@ import LabelSelect from '@/components/recruiter/pipeline/LabelSelect';
 import Dialog from '@/components/Dialog';
 import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
 import { format } from 'date-fns';
+import { DatePicker } from '@mui/x-date-pickers';
+import PipelineDatesDialog from '@/components/recruiter/pipeline/PipelineDatesDialog';
 
 // Mock data
 const MOCK_PIPELINE = {
@@ -1296,11 +1298,6 @@ export default function OpeningPipelinePage() {
     setDialogType('pipeline-dates');
   };
 
-  const handleSavePipelineDates = () => {
-    console.log('Save pipeline dates:', pipelineDates);
-    setDialogType(null);
-  };
-
   const acceptedCandidates = MOCK_CANDIDATES.filter(
     (c) => c.status === 'accepted'
   );
@@ -1361,33 +1358,9 @@ export default function OpeningPipelinePage() {
     }
   }, [openDialog]);
 
-  // Show loading state while fetching opening details
-  // if (
-  //   !(openingDetails && pipelineQuery) ||
-  //   openingDetailsQuery.status === 'pending' ||
-  //   pipelineQuery.status === 'pending'
-  // ) {
-  //   return (
-  //     <Container maxWidth='xl' sx={{ pb: 4 }}>
-  //       <Header logoHref='/recruiter' onBack={handleBack} />
-  //       <Box
-  //         sx={{
-  //           display: 'flex',
-  //           justifyContent: 'center',
-  //           alignItems: 'center',
-  //           minHeight: '400px',
-  //         }}
-  //       >
-  //         <CircularProgress />
-  //       </Box>
-  //     </Container>
-  //   );
-  // }
-
-  // Show error state if failed to load opening details
   if (openingDetailsQuery.error || pipelineQuery.error) {
     return (
-      <Container maxWidth='xl' sx={{ pb: 4 }}>
+      <Container maxWidth='md' sx={{ pb: 4 }}>
         <Header logoHref='/recruiter' onBack={handleBack} />
         <Box
           sx={{
@@ -1874,73 +1847,10 @@ export default function OpeningPipelinePage() {
       </MuiDialog>
 
       {/* Edit Pipeline Dates Dialog */}
-      <MuiDialog
+      <PipelineDatesDialog
         open={dialogType === 'pipeline-dates'}
         onClose={() => setDialogType(null)}
-        maxWidth='xs'
-        fullWidth
-        PaperProps={{
-          sx: { borderRadius: 2 },
-        }}
-      >
-        <DialogTitle>
-          <Stack
-            direction='row'
-            alignItems='center'
-            justifyContent='space-between'
-          >
-            <Typography variant='h6'>Edit Opening Dates</Typography>
-            <IconButton onClick={() => setDialogType(null)} size='small'>
-              <CloseIcon />
-            </IconButton>
-          </Stack>
-        </DialogTitle>
-        <DialogContent>
-          <Stack spacing={2} sx={{ mt: 1 }}>
-            <DateTimePicker
-              label='Start Date'
-              value={pipelineDates.startDate}
-              onChange={(newValue) =>
-                setPipelineDates({ ...pipelineDates, startDate: newValue })
-              }
-              slotProps={{
-                textField: {
-                  fullWidth: true,
-                },
-              }}
-            />
-            <DateTimePicker
-              label='End Date'
-              value={pipelineDates.endDate}
-              onChange={(newValue) =>
-                setPipelineDates({ ...pipelineDates, endDate: newValue })
-              }
-              slotProps={{
-                textField: {
-                  fullWidth: true,
-                },
-              }}
-              minDateTime={pipelineDates.startDate || undefined}
-            />
-          </Stack>
-        </DialogContent>
-        <DialogActions sx={{ px: 3, py: 2 }}>
-          <Button
-            onClick={() => setDialogType(null)}
-            sx={{ textTransform: 'none' }}
-          >
-            Cancel
-          </Button>
-          <Button
-            onClick={handleSavePipelineDates}
-            variant='contained'
-            disabled={!pipelineDates.startDate || !pipelineDates.endDate}
-            sx={{ textTransform: 'none' }}
-          >
-            Save
-          </Button>
-        </DialogActions>
-      </MuiDialog>
+      />
 
       {/* Finish Confirmation Dialog */}
       <MuiDialog

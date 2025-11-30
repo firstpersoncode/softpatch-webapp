@@ -190,6 +190,40 @@ export const useFinishOpeningPipeline = () => {
   });
 };
 
+export const updateOpeningPipelineDates = async (id, startDate, endDate) => {
+  const res = await axios.put(
+    `${BASE_API_URL}/recruiter/opening-pipeline/${id}/dates`,
+    { start_date: startDate, end_date: endDate },
+    {
+      withCredentials: true,
+    }
+  );
+
+  return res.data;
+};
+
+export const useUpdateOpeningPipelineDates = (id, openingId) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ start_date, end_date }) => {
+      return updateOpeningPipelineDates(id, start_date, end_date);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ['recruiter', 'opening-pipeline', 'opening', openingId],
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: ['recruiter', 'opening', 'list'],
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: ['recruiter', 'opening', openingId],
+      });
+    },
+  });
+};
+
 // Add Talents as candidates in pipeline, then refresh candidates list
 async function addTalentsAsCandidatePipeline(id, talentIds) {
   const res = await axios.post(

@@ -238,7 +238,7 @@ export default async function JobPage({ params }) {
 
     return (
       <Box sx={{ overflow: 'auto', height: '100vh' }}>
-        <Container maxWidth='md' sx={{ pb: 4 }}>
+        <Container maxWidth='lg' sx={{ pb: 4 }}>
           <Header />
 
           <Paper
@@ -266,7 +266,7 @@ export default async function JobPage({ params }) {
                   <Typography
                     variant='h4'
                     sx={{
-                      fontSize: { xs: '.85rem', sm: '1rem' },
+                      fontSize: { xs: '.85rem', sm: '1.5rem' },
                       fontWeight: '600',
                       color: 'grey.900',
                       mb: 1,
@@ -330,7 +330,7 @@ export default async function JobPage({ params }) {
           </Paper>
 
           <Grid container spacing={3} sx={{}}>
-            <Grid size={{ xs: 12, sm: 7 }}>
+            <Grid size={{ xs: 12, sm: 7.5 }}>
               {/* Job Description (left column) */}
               <Section title='Job Description' icon={<Work fontSize='small' />}>
                 <Box
@@ -371,7 +371,7 @@ export default async function JobPage({ params }) {
               </Section>
             </Grid>
 
-            <Grid size={{ xs: 12, sm: 5 }}>
+            <Grid size={{ xs: 12, sm: 4.5 }}>
               {/* Right column: stacked blocks for all other info */}
 
               {/* Job Requirements */}

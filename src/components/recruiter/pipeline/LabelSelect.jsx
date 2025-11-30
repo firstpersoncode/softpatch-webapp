@@ -1,3 +1,5 @@
+'use client';
+
 import {
   Autocomplete,
   CircularProgress,
@@ -5,15 +7,13 @@ import {
   createFilterOptions,
 } from '@mui/material';
 import { forwardRef, useState } from 'react';
-import { useGetOpeningLabels } from '@/services/recruiter/opening';
 import { useGetOpeningPipelineLabels } from '@/services/recruiter/opening-pipeline';
+import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
 
 const filter = createFilterOptions();
 
 export default forwardRef(function LabelSelect(
   {
-    pipelineId,
-    isLoading,
     value,
     label,
     placeholder,
@@ -29,10 +29,16 @@ export default forwardRef(function LabelSelect(
 ) {
   const [open, setOpen] = useState(false);
   const {
+    openingPipeline: { data: pipeline, query: pipelineQuery },
+  } = useRecruiterProvider();
+  const {
     data: labels = [],
     status,
     error: _error,
-  } = useGetOpeningPipelineLabels({ enabled: open, id: pipelineId });
+  } = useGetOpeningPipelineLabels({
+    enabled: open && !!pipeline,
+    id: pipeline?.id,
+  });
 
   const loading = open && status === 'pending';
 
@@ -64,7 +70,7 @@ export default forwardRef(function LabelSelect(
 
         return filtered;
       }}
-      loading={isLoading || loading}
+      loading={pipelineQuery.isFetching || loading}
       onChange={onChange}
       disableClearable
       disableCloseOnSelect={disableCloseOnSelect}
@@ -99,7 +105,7 @@ export default forwardRef(function LabelSelect(
             ...textFieldProps?.InputProps,
             endAdornment: (
               <>
-                {isLoading || loading ? (
+                {pipelineQuery.isFetching || loading ? (
                   <CircularProgress color='inherit' size={20} />
                 ) : null}
                 {params.InputProps.endAdornment}

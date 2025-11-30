@@ -9,6 +9,8 @@ import {
   Chip,
   IconButton,
   useTheme,
+  CardActionArea,
+  Checkbox,
 } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { useMemo } from 'react';
@@ -30,6 +32,7 @@ export default function TalentCard({
   onToggleSelect,
   onRemove,
   showLastActive = true,
+  onClick,
 }) {
   const yearsOfExperience = useMemo(() => {
     if (!talent?.experiences) return undefined;
@@ -54,100 +57,115 @@ export default function TalentCard({
   return (
     <Paper
       sx={{
-        p: 2,
         display: 'flex',
         gap: 2,
-        alignItems: 'flex-start',
+        alignItems: 'center',
         width: '100%',
       }}
     >
       {allowSelection && (
-        <Box sx={{ display: 'flex', alignItems: 'center' }}>
-          <input
+        <Box sx={{ display: 'flex', alignItems: 'center', p: 2, }}>
+          {/* <input
             type='checkbox'
             checked={checked}
             onChange={onToggleSelect}
             aria-label={`select-${talent.id}`}
+          /> */}
+          <Checkbox
+            checked={checked}
+            onChange={onToggleSelect}
+            inputProps={{ 'aria-label': `select-${talent.id}` }}
           />
         </Box>
       )}
 
-      <Avatar sx={{ bgcolor: (theme) => theme.palette.primary.main }}>
-        {talent?.profile?.name?.charAt(0) ??
-          talent?.user?.email?.charAt(0) ??
-          '?'}
-      </Avatar>
+      <CardActionArea onClick={onClick} sx={{ flex: 1, p: 2, }}>
+        <Stack direction='row' spacing={2} alignItems='center'>
+          <Avatar sx={{ bgcolor: (theme) => theme.palette.primary.main }}>
+            {talent?.profile?.name?.charAt(0) ??
+              talent?.user?.email?.charAt(0) ??
+              '?'}
+          </Avatar>
 
-      <Box sx={{ flex: 1 }}>
-        <Stack
-          direction='row'
-          justifyContent='space-between'
-          alignItems='center'
-        >
-          <Box>
-            <Typography fontWeight={600}>
-              {talent?.profile?.name ?? talent?.user?.email ?? 'Unknown'}
-            </Typography>
-            {talent?.profile?.name && talent?.user?.email && (
-              <Typography variant='body2' color='text.secondary'>
-                {talent.user.email}
-              </Typography>
+          <Box sx={{ flex: 1 }}>
+            <Stack
+              direction='row'
+              justifyContent='space-between'
+              alignItems='center'
+            >
+              <Box>
+                <Typography fontWeight={600}>
+                  {talent?.profile?.name ?? talent?.user?.email ?? 'Unknown'}
+                </Typography>
+                {talent?.profile?.name && talent?.user?.email && (
+                  <Typography variant='body2' color='text.secondary'>
+                    {talent.user.email}
+                  </Typography>
+                )}
+              </Box>
+
+              {showLastActive && talent?.user?.last_login_at && (
+                <Box sx={{ textAlign: 'right' }}>
+                  <Typography variant='body2'>Last active</Typography>
+                  <Typography variant='body2' fontWeight={600}>
+                    {new Date(talent.user.last_login_at).toLocaleDateString()}
+                  </Typography>
+                </Box>
+              )}
+            </Stack>
+
+            <Box
+              sx={{
+                mt: 1,
+                display: 'flex',
+                gap: 1,
+                alignItems: 'center',
+                flexWrap: 'wrap',
+              }}
+            >
+              {typeof yearsOfExperience !== 'undefined' && (
+                <Typography variant='body2' color='text.secondary'>
+                  Exp: {yearsOfExperience} yrs
+                </Typography>
+              )}
+              {talent?.profile?.country && (
+                <>
+                  <Typography variant='body2' color='text.secondary'>
+                    •
+                  </Typography>
+                  <Typography variant='body2' color='text.secondary'>
+                    {talent.profile.country}
+                  </Typography>
+                </>
+              )}
+            </Box>
+
+            {talent.skills?.length > 0 && (
+              <Box sx={{ mt: 1, display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
+                {talent.skills.slice(0, 3).map((skill, i) => (
+                  <SkillChip key={i} skill={skill} />
+                ))}
+                {talent.skills.length > 3 && (
+                  <Chip
+                    label={`+${talent.skills.length - 3} more`}
+                    size='small'
+                  />
+                )}
+              </Box>
             )}
           </Box>
 
-          {showLastActive && talent?.user?.last_login_at && (
-            <Box sx={{ textAlign: 'right' }}>
-              <Typography variant='body2'>Last active</Typography>
-              <Typography variant='body2' fontWeight={600}>
-                {new Date(talent.user.last_login_at).toLocaleDateString()}
-              </Typography>
-            </Box>
+          {onRemove && (
+            <IconButton
+              onClick={onRemove}
+              size='small'
+              aria-label='remove-talent'
+            >
+              <DeleteIcon />
+            </IconButton>
           )}
         </Stack>
-
-        <Box
-          sx={{
-            mt: 1,
-            display: 'flex',
-            gap: 1,
-            alignItems: 'center',
-            flexWrap: 'wrap',
-          }}
-        >
-          {typeof yearsOfExperience !== 'undefined' && (
-            <Typography variant='body2' color='text.secondary'>
-              Exp: {yearsOfExperience} yrs
-            </Typography>
-          )}
-          {talent?.profile?.country && (
-            <>
-              <Typography variant='body2' color='text.secondary'>
-                •
-              </Typography>
-              <Typography variant='body2' color='text.secondary'>
-                {talent.profile.country}
-              </Typography>
-            </>
-          )}
-        </Box>
-
-        {talent.skills?.length > 0 && (
-          <Box sx={{ mt: 1, display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
-            {talent.skills.slice(0, 3).map((skill, i) => (
-              <SkillChip key={i} skill={skill} />
-            ))}
-            {talent.skills.length > 3 && (
-              <Chip label={`+${talent.skills.length - 3} more`} size='small' />
-            )}
-          </Box>
-        )}
-      </Box>
-
-      {onRemove && (
-        <IconButton onClick={onRemove} size='small' aria-label='remove-talent'>
-          <DeleteIcon />
-        </IconButton>
-      )}
+      </CardActionArea>
     </Paper>
   );
 }

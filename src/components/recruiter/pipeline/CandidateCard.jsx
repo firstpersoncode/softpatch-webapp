@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Card,
   CardContent,
@@ -21,7 +21,6 @@ import {
   Info as InfoIcon,
   NoteAlt as NoteAltIcon,
   Event as EventIcon,
-  SwapVert as SwapVertIcon,
   Delete as DeleteIcon,
   Add as AddIcon,
   AccessTime as AccessTimeIcon,
@@ -70,6 +69,40 @@ export default function CandidateCard({
     });
   };
 
+  const latestSchedule = useMemo(() => {
+    if (!candidate.schedules?.length) return null;
+    const pendingSchedules = candidate.schedules.filter(
+      (s) => s.status === 'pending'
+    );
+    if (pendingSchedules.length === 0) return null;
+    const latest = pendingSchedules.reduce((latest, current) => {
+      return new Date(current.start_date) > new Date(latest.start_date)
+        ? current
+        : latest;
+    });
+    return latest;
+  }, [candidate]);
+
+  const latestNote = useMemo(() => {
+    if (!candidate.notes?.length) return null;
+    const latest = candidate.notes
+      .filter((n) => n.type === 'note')
+      .reduce((latest, current) => {
+        return new Date(current.created_at) > new Date(latest.created_at)
+          ? current
+          : latest;
+      });
+    return latest;
+  }, [candidate]);
+
+  const user = useMemo(() => {
+    return candidate.talent?.user || {};
+  }, [candidate]);
+
+  const profile = useMemo(() => {
+    return candidate.talent?.profile || {};
+  }, [candidate]);
+
   return (
     <>
       <Card
@@ -83,7 +116,7 @@ export default function CandidateCard({
         }}
       >
         {/* Latest Schedule */}
-        {candidate.latestSchedule && (
+        {latestSchedule && (
           <CardActionArea
             onClick={onSchedule}
             sx={{
@@ -101,7 +134,7 @@ export default function CandidateCard({
             <Stack direction='row' spacing={0.5} alignItems='center'>
               <EventIcon sx={{ fontSize: 14, color: '#fff' }} />
               <Typography variant='body2' fontWeight={600} color='#fff'>
-                {candidate.latestSchedule.type}
+                {latestSchedule.type}
               </Typography>
             </Stack>
             <Divider
@@ -113,7 +146,7 @@ export default function CandidateCard({
               color='#fff'
               sx={{ fontWeight: 600, lineHeight: 1 }}
             >
-              {formatDate(candidate.latestSchedule.date)}
+              {formatDate(latestSchedule.start_date)}
             </Typography>
           </CardActionArea>
         )}
@@ -128,10 +161,10 @@ export default function CandidateCard({
           >
             <Box sx={{ flex: 1 }}>
               <Typography variant='subtitle2' fontWeight={600} noWrap>
-                {candidate.name}
+                {profile.name}
               </Typography>
               <Typography variant='caption' color='text.secondary' noWrap>
-                {candidate.email}
+                {user.email}
               </Typography>
             </Box>
             <IconButton size='small' onClick={handleMenuOpen}>
@@ -140,13 +173,13 @@ export default function CandidateCard({
           </Stack>
 
           {/* Job Title */}
-          {candidate.jobTitle && (
+          {profile.title && (
             <Typography
               variant='caption'
               color='text.secondary'
               sx={{ mb: 1, display: 'block' }}
             >
-              {candidate.jobTitle}
+              {profile.title}
             </Typography>
           )}
 
@@ -159,7 +192,7 @@ export default function CandidateCard({
           >
             <AccessTimeIcon sx={{ fontSize: 12, color: 'text.secondary' }} />
             <Typography variant='caption' color='text.secondary'>
-              Applied: {formatDate(candidate.appliedDate)}
+              Applied: {formatDate(candidate.created_at)}
             </Typography>
           </Stack>
 
@@ -204,7 +237,7 @@ export default function CandidateCard({
         </CardContent>
 
         {/* Latest Note */}
-        {candidate.latestNote && (
+        {latestNote && (
           <CardActionArea
             onClick={onNotes}
             sx={{
@@ -243,21 +276,26 @@ export default function CandidateCard({
                   color='text.secondary'
                   sx={{ display: 'block', lineHeight: 1 }}
                 >
-                  {formatDate(candidate.latestNote.date)}
+                  {formatDate(latestNote.created_at)}
                 </Typography>
               </Box>
-              <Typography
-                variant='caption'
-                color='text.secondary'
-                sx={{
-                  display: '-webkit-box',
-                  WebkitLineClamp: 2,
-                  WebkitBoxOrient: 'vertical',
-                  overflow: 'hidden',
-                }}
-              >
-                {candidate.latestNote.content}
-              </Typography>
+              {latestNote.data?.message && (
+                <Typography
+                  variant='caption'
+                  color='text.secondary'
+                  sx={{
+                    display: '-webkit-box',
+                    WebkitLineClamp: 2,
+                    WebkitBoxOrient: 'vertical',
+                    overflow: 'hidden',
+                  }}
+                >
+                  {latestNote.data.message.slice(0, 100)}
+                  {latestNote.data.message.slice(0, 100).length > 0
+                    ? '...'
+                    : ''}
+                </Typography>
+              )}
             </Box>
           </CardActionArea>
         )}

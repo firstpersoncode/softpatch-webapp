@@ -15,6 +15,7 @@ import {
   TablePagination,
   CircularProgress,
   LinearProgress,
+  CardActionArea,
 } from '@mui/material';
 import { Search as SearchIcon, Clear } from '@mui/icons-material';
 import TalentCard from './TalentCard';
@@ -22,6 +23,7 @@ import Dialog from '@/components/Dialog';
 import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
 import FrameworkSelect from '@/components/FrameworkSelect';
 import { COUNTRIES } from '@/utils/countries';
+import TalentDetails from '../TalentDetails';
 
 export default function ManageTalentsDialog({
   open,
@@ -47,7 +49,10 @@ export default function ManageTalentsDialog({
 
   const isLoading = talentsQuery.status === 'pending';
   const [selectedTalents, setSelectedTalents] = useState([]);
-  // const [selectedIds, setSelectedIds] = useState([]);
+
+  // for talent details dialog
+  const [openTalentDetails, setOpenTalentDetails] = useState(false);
+  const [selectedTalent, setSelectedTalent] = useState(null);
 
   // Set selected group when dialog opens
   useEffect(() => {
@@ -87,165 +92,196 @@ export default function ManageTalentsDialog({
     onClose();
   };
   return (
-    <Dialog
-      id='manage-talents-dialog'
-      open={open}
-      onClose={onClose}
-      fullWidth
-      maxWidth='lg'
-    >
-      <DialogTitle>Add Talents</DialogTitle>
-      <DialogContent sx={{ pt: 2, pb: 0 }}>
-        {/* Search and filter UI (visual-only, no backend/client filtering) */}
-        <Box
-          sx={{
-            position: 'sticky',
-            top: 0,
-            zIndex: 10,
-            backgroundColor: 'background.paper',
-            pb: 1,
-          }}
-        >
-          <Box sx={{ display: 'flex', gap: 2, mb: 1 }}>
-            <TextField
-              placeholder='Search by name or email'
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              onKeyPress={(e) => {
-                if (e.key === 'Enter') {
-                  setFilters({ search: searchInput });
-                }
-              }}
-              size='small'
-              sx={{ minWidth: 220, flex: 1 }}
-              InputProps={{
-                endAdornment: searchInput ? (
-                  <IconButton
-                    onClick={() => {
-                      setSearchInput('');
-                      setFilters({ search: '' });
-                    }}
-                  >
-                    <Clear />
-                  </IconButton>
-                ) : undefined,
-              }}
-            />
-
-            <Button
-              disabled={isLoading || !searchInput}
-              variant='contained'
-              size='small'
-              startIcon={<SearchIcon />}
-              onClick={() => setFilters({ search: searchInput })}
-              sx={{ textTransform: 'none' }}
-            >
-              Search
-            </Button>
-          </Box>
-
-          <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', mb: 1 }}>
-            <Box sx={{ minWidth: 180 }}>
-              <FrameworkSelect
-                limitTags={3}
-                value={filters.skills}
-                placeholder='Skills'
-                disableCloseOnSelect
-                onChange={(_, v) => setFilters({ skills: v })}
-                textFieldProps={{
-                  size: 'small',
-                  placeholder: 'Skills',
+    <>
+      <Dialog
+        id='manage-talents-dialog'
+        open={open}
+        onClose={onClose}
+        fullWidth
+        maxWidth='lg'
+      >
+        <DialogTitle>Add Talents</DialogTitle>
+        <DialogContent sx={{ pt: 2, pb: 0 }}>
+          {/* Search and filter UI (visual-only, no backend/client filtering) */}
+          <Box
+            sx={{
+              position: 'sticky',
+              top: 0,
+              zIndex: 10,
+              backgroundColor: 'background.paper',
+              pb: 1,
+            }}
+          >
+            <Box sx={{ display: 'flex', gap: 2, mb: 1 }}>
+              <TextField
+                placeholder='Search by name or email'
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                onKeyPress={(e) => {
+                  if (e.key === 'Enter') {
+                    setFilters({ search: searchInput });
+                  }
+                }}
+                size='small'
+                sx={{ minWidth: 220, flex: 1 }}
+                InputProps={{
+                  endAdornment: searchInput ? (
+                    <IconButton
+                      onClick={() => {
+                        setSearchInput('');
+                        setFilters({ search: '' });
+                      }}
+                    >
+                      <Clear />
+                    </IconButton>
+                  ) : undefined,
                 }}
               />
+
+              <Button
+                disabled={isLoading || !searchInput}
+                variant='contained'
+                size='small'
+                startIcon={<SearchIcon />}
+                onClick={() => setFilters({ search: searchInput })}
+                sx={{ textTransform: 'none' }}
+              >
+                Search
+              </Button>
             </Box>
 
-            <Box sx={{ minWidth: 180 }}>
-              <Autocomplete
-                multiple
-                limitTags={3}
-                options={COUNTRIES}
-                disableClearable
-                value={filters.location}
-                onChange={(_, v) => setFilters({ location: v })}
-                getOptionLabel={(option) => option.label || option}
-                isOptionEqualToValue={(option, value) =>
-                  option.label === value.label
-                }
-                disableCloseOnSelect
-                renderInput={(params) => (
-                  <TextField {...params} placeholder='Location' size='small' />
-                )}
-                ChipProps={{ color: 'primary' }}
-              />
+            <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', mb: 1 }}>
+              <Box sx={{ minWidth: 180 }}>
+                <FrameworkSelect
+                  limitTags={3}
+                  value={filters.skills}
+                  placeholder='Skills'
+                  disableCloseOnSelect
+                  onChange={(_, v) => setFilters({ skills: v })}
+                  textFieldProps={{
+                    size: 'small',
+                    placeholder: 'Skills',
+                  }}
+                />
+              </Box>
+
+              <Box sx={{ minWidth: 180 }}>
+                <Autocomplete
+                  multiple
+                  limitTags={3}
+                  options={COUNTRIES}
+                  disableClearable
+                  value={filters.location}
+                  onChange={(_, v) => setFilters({ location: v })}
+                  getOptionLabel={(option) => option.label || option}
+                  isOptionEqualToValue={(option, value) =>
+                    option.label === value.label
+                  }
+                  disableCloseOnSelect
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      placeholder='Location'
+                      size='small'
+                    />
+                  )}
+                  ChipProps={{ color: 'primary' }}
+                />
+              </Box>
             </Box>
+
+            {talentsCountQuery.status === 'pending' && <LinearProgress />}
           </Box>
 
-          {talentsCountQuery.status === 'pending' && <LinearProgress />}
-        </Box>
+          {/* Results (scrollable) */}
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
+            {isLoading ? (
+              <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
+                <CircularProgress />
+              </Box>
+            ) : talents.length === 0 ? (
+              <Paper sx={{ p: 3, textAlign: 'center' }}>
+                <Typography>No talents found</Typography>
+              </Paper>
+            ) : (
+              talents.map((t) => (
+                <TalentCard
+                  key={t.id}
+                  talent={t}
+                  allowSelection={allowSelection}
+                  checked={selectedTalents.map((t) => t.id).includes(t.id)}
+                  onToggleSelect={(e) => {
+                    e.stopPropagation();
+                    toggleSelect(t);
+                  }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedTalent(t);
+                    setOpenTalentDetails(true);
+                  }}
+                />
+              ))
+            )}
+          </Box>
+        </DialogContent>
+        <DialogActions
+          sx={{
+            pr: 2,
+            pb: 1,
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: { xs: 'flex-end', sm: 'center' },
+            flexDirection: { xs: 'column', sm: 'row' },
+          }}
+        >
+          <TablePagination
+            component='div'
+            count={talentsCount || 0}
+            page={filters.page - 1}
+            onPageChange={handleChangePage}
+            rowsPerPage={filters.limit}
+            onRowsPerPageChange={handleChangeRowsPerPage}
+            rowsPerPageOptions={[5, 10, 25]}
+          />
 
-        {/* Results (scrollable) */}
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
-          {isLoading ? (
-            <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
-              <CircularProgress />
-            </Box>
-          ) : talents.length === 0 ? (
-            <Paper sx={{ p: 3, textAlign: 'center' }}>
-              <Typography>No talents found</Typography>
-            </Paper>
-          ) : (
-            talents.map((t) => (
-              <TalentCard
-                key={t.id}
-                talent={t}
-                allowSelection={allowSelection}
-                checked={selectedTalents.map((t) => t.id).includes(t.id)}
-                onToggleSelect={() => toggleSelect(t)}
-              />
-            ))
-          )}
-        </Box>
-      </DialogContent>
-      <DialogActions
-        sx={{
-          pr: 2,
-          pb: 1,
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: { xs: 'flex-end', sm: 'center' },
-          flexDirection: { xs: 'column', sm: 'row' },
-        }}
-      >
-        <TablePagination
-          component='div'
-          count={talentsCount || 0}
-          page={filters.page - 1}
-          onPageChange={handleChangePage}
-          rowsPerPage={filters.limit}
-          onRowsPerPageChange={handleChangeRowsPerPage}
-          rowsPerPageOptions={[5, 10, 25]}
-        />
-
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          <Button
-            onClick={onClose}
-            variant='outlined'
-            sx={{ textTransform: 'none' }}
-          >
-            Close
-          </Button>
-          {allowSelection && (
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
             <Button
-              onClick={handleAddSelected}
-              variant='contained'
-              disabled={selectedTalents.length === 0}
+              onClick={onClose}
+              variant='outlined'
               sx={{ textTransform: 'none' }}
             >
-              Add Selected
+              Close
             </Button>
-          )}
-        </Box>
-      </DialogActions>
-    </Dialog>
+            {allowSelection && (
+              <Button
+                onClick={handleAddSelected}
+                variant='contained'
+                disabled={selectedTalents.length === 0}
+                sx={{ textTransform: 'none' }}
+              >
+                Add Selected
+              </Button>
+            )}
+          </Box>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog
+        id='talent-details-dialog'
+        open={openTalentDetails}
+        onClose={() => {
+          setOpenTalentDetails(false);
+          setSelectedTalent(null);
+        }}
+        maxWidth='md'
+        fullWidth
+        PaperProps={{ sx: { borderRadius: 2 } }}
+      >
+        <DialogTitle>Talent Details</DialogTitle>
+        <DialogContent>
+          {selectedTalent && <TalentDetails talent={selectedTalent} />}
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

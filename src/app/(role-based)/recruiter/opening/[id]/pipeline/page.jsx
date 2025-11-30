@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   Container,
   Typography,
@@ -46,484 +46,9 @@ import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
 import { format } from 'date-fns';
 import { DatePicker } from '@mui/x-date-pickers';
 import PipelineDatesDialog from '@/components/recruiter/pipeline/PipelineDatesDialog';
-
-// Mock data
-const MOCK_PIPELINE = {
-  id: '1',
-  jobTitle: 'Senior Full Stack Developer',
-  startDate: '2024-01-15T00:00:00Z',
-  endDate: '2024-06-15T00:00:00Z',
-  status: 'active', // 'active' or 'completed'
-};
-
-const MOCK_CANDIDATES = [
-  {
-    id: '1',
-    name: 'John Doe',
-    email: 'john.doe@example.com',
-    dob: '1990-05-15',
-    country: 'United States',
-    nationality: 'American',
-    jobTitle: 'Senior Software Engineer',
-    about:
-      'Experienced full-stack developer with 8 years of experience in building scalable web applications.',
-    resume: { name: 'john_doe_resume.pdf', url: '#' },
-    appliedDate: '2024-01-20T10:30:00Z',
-    status: 'accepted',
-    labels: [
-      { id: '1', name: 'React' },
-      { id: '2', name: 'Node.js' },
-      { id: '3', name: 'Senior' },
-    ],
-    skills: [
-      {
-        name: 'React',
-        frameworks: [{ name: 'React' }],
-        assessments: [{ score: 8 }, { score: 9 }],
-      },
-      {
-        name: 'Node.js',
-        frameworks: [{ name: 'Node.js' }],
-        assessments: [{ score: 7 }, { score: 8 }],
-      },
-      {
-        name: 'TypeScript',
-        frameworks: [{ name: 'TypeScript' }],
-        assessments: [{ score: 9 }],
-      },
-      {
-        name: 'PostgreSQL',
-        frameworks: [{ name: 'PostgreSQL' }],
-        assessments: [{ score: 6 }],
-      },
-    ],
-    experiences: [
-      {
-        company: 'Tech Corp',
-        position: 'Senior Software Engineer',
-        start_year: '2020',
-        end_year: null,
-        frameworks: [{ name: 'React' }, { name: 'Node.js' }, { name: 'AWS' }],
-        description:
-          'Leading a team of 5 developers in building enterprise-level applications. Implemented microservices architecture and improved system performance by 40%.',
-      },
-      {
-        company: 'StartupXYZ',
-        position: 'Full Stack Developer',
-        start_year: '2017',
-        end_year: '2020',
-        frameworks: [
-          { name: 'React' },
-          { name: 'Express' },
-          { name: 'MongoDB' },
-        ],
-        description:
-          'Built and maintained multiple client-facing applications. Developed RESTful APIs and integrated third-party services.',
-      },
-      {
-        company: 'Digital Agency',
-        position: 'Junior Developer',
-        start_year: '2015',
-        end_year: '2017',
-        frameworks: [
-          { name: 'JavaScript' },
-          { name: 'jQuery' },
-          { name: 'PHP' },
-        ],
-        description:
-          'Developed responsive websites and web applications for various clients.',
-      },
-    ],
-    projects: [
-      {
-        name: 'E-commerce Platform',
-        start_year: '2022',
-        end_year: '2023',
-        frameworks: [
-          { name: 'Next.js' },
-          { name: 'PostgreSQL' },
-          { name: 'Stripe' },
-        ],
-        description:
-          'Built a complete e-commerce platform with payment integration, inventory management, and admin dashboard.',
-      },
-      {
-        name: 'Task Management App',
-        start_year: '2021',
-        end_year: '2022',
-        frameworks: [{ name: 'React' }, { name: 'Firebase' }],
-        description:
-          'Created a real-time collaborative task management application with chat functionality.',
-      },
-    ],
-    latestSchedule: {
-      type: 'Interview',
-      date: '2024-02-10T14:00:00Z',
-    },
-    latestNote: {
-      content: 'Great technical skills, good communication.',
-      date: '2024-02-05T09:00:00Z',
-    },
-  },
-  {
-    id: '2',
-    name: 'Jane Smith',
-    email: 'jane.smith@example.com',
-    dob: '1992-08-22',
-    country: 'Canada',
-    nationality: 'Canadian',
-    jobTitle: 'Frontend Developer',
-    about: 'Passionate about creating beautiful and intuitive user interfaces.',
-    resume: { name: 'jane_smith_resume.pdf', url: '#' },
-    appliedDate: '2024-01-22T15:45:00Z',
-    status: 'screening',
-    labels: [
-      { id: '1', name: 'React' },
-      { id: '4', name: 'UI/UX' },
-    ],
-    skills: [
-      {
-        name: 'React',
-        frameworks: [{ name: 'React' }],
-        assessments: [{ score: 9 }],
-      },
-      {
-        name: 'CSS',
-        frameworks: [{ name: 'CSS' }],
-        assessments: [{ score: 8 }, { score: 9 }],
-      },
-      {
-        name: 'Figma',
-        frameworks: [{ name: 'Figma' }],
-        assessments: [{ score: 7 }],
-      },
-    ],
-    experiences: [
-      {
-        company: 'Design Studio',
-        position: 'Frontend Developer',
-        start_year: '2019',
-        end_year: null,
-        frameworks: [
-          { name: 'React' },
-          { name: 'Styled Components' },
-          { name: 'Storybook' },
-        ],
-        description:
-          'Creating responsive and accessible user interfaces. Collaborating with designers to implement pixel-perfect designs.',
-      },
-      {
-        company: 'Web Agency',
-        position: 'Junior Frontend Developer',
-        start_year: '2017',
-        end_year: '2019',
-        frameworks: [{ name: 'HTML' }, { name: 'CSS' }, { name: 'JavaScript' }],
-        description:
-          'Developed landing pages and marketing websites for various clients.',
-      },
-    ],
-    projects: [
-      {
-        name: 'Design System',
-        start_year: '2022',
-        end_year: null,
-        frameworks: [
-          { name: 'React' },
-          { name: 'TypeScript' },
-          { name: 'Storybook' },
-        ],
-        description:
-          'Building and maintaining a comprehensive design system used across multiple products.',
-      },
-    ],
-    latestSchedule: {
-      type: 'Test Deadline',
-      date: '2024-02-08T23:59:00Z',
-    },
-  },
-  {
-    id: '3',
-    name: 'Mike Johnson',
-    email: 'mike.johnson@example.com',
-    dob: '1988-03-10',
-    country: 'United Kingdom',
-    nationality: 'British',
-    jobTitle: 'Backend Engineer',
-    about: 'Specialized in building robust and scalable backend systems.',
-    resume: { name: 'mike_johnson_resume.pdf', url: '#' },
-    appliedDate: '2024-01-18T08:20:00Z',
-    status: 'screening',
-    labels: [
-      { id: '2', name: 'Node.js' },
-      { id: '5', name: 'Database' },
-    ],
-    skills: [
-      {
-        name: 'Node.js',
-        frameworks: [{ name: 'Node.js' }],
-        assessments: [{ score: 8 }, { score: 9 }],
-      },
-      {
-        name: 'PostgreSQL',
-        frameworks: [{ name: 'PostgreSQL' }],
-        assessments: [{ score: 7 }, { score: 8 }],
-      },
-      {
-        name: 'Redis',
-        frameworks: [{ name: 'Redis' }],
-        assessments: [{ score: 6 }],
-      },
-    ],
-    experiences: [
-      {
-        company: 'FinTech Company',
-        position: 'Backend Engineer',
-        start_year: '2018',
-        end_year: null,
-        frameworks: [
-          { name: 'Node.js' },
-          { name: 'PostgreSQL' },
-          { name: 'Redis' },
-        ],
-        description:
-          'Building high-performance APIs for financial transactions. Ensuring data security and compliance.',
-      },
-    ],
-    projects: [
-      {
-        name: 'Payment Gateway',
-        start_year: '2020',
-        end_year: '2021',
-        frameworks: [{ name: 'Node.js' }, { name: 'MySQL' }],
-        description:
-          'Developed a secure payment gateway handling thousands of transactions per day.',
-      },
-    ],
-  },
-  {
-    id: '4',
-    name: 'Sarah Williams',
-    email: 'sarah.williams@example.com',
-    dob: '1995-11-30',
-    country: 'Australia',
-    nationality: 'Australian',
-    jobTitle: 'Full Stack Developer',
-    about:
-      'Young and enthusiastic developer with a passion for learning new technologies.',
-    resume: { name: 'sarah_williams_resume.pdf', url: '#' },
-    appliedDate: '2024-01-25T11:10:00Z',
-    status: 'shortlisted',
-    labels: [
-      { id: '1', name: 'React' },
-      { id: '2', name: 'Node.js' },
-    ],
-    skills: [
-      {
-        name: 'React',
-        frameworks: [{ name: 'React' }],
-        assessments: [{ score: 7 }],
-      },
-      {
-        name: 'Node.js',
-        frameworks: [{ name: 'Node.js' }],
-        assessments: [{ score: 6 }],
-      },
-      {
-        name: 'MongoDB',
-        frameworks: [{ name: 'MongoDB' }],
-        assessments: [{ score: 5 }],
-      },
-    ],
-    experiences: [
-      {
-        company: 'Tech Startup',
-        position: 'Full Stack Developer',
-        start_year: '2021',
-        end_year: null,
-        frameworks: [
-          { name: 'React' },
-          { name: 'Node.js' },
-          { name: 'MongoDB' },
-        ],
-        description:
-          'Building features for a SaaS product. Working on both frontend and backend development.',
-      },
-      {
-        company: 'Internship at Web Company',
-        position: 'Developer Intern',
-        start_year: '2020',
-        end_year: '2021',
-        frameworks: [{ name: 'JavaScript' }, { name: 'React' }],
-        description:
-          'Learned web development fundamentals and contributed to various projects.',
-      },
-    ],
-    projects: [
-      {
-        name: 'Social Media App',
-        start_year: '2023',
-        end_year: null,
-        frameworks: [{ name: 'React Native' }, { name: 'Firebase' }],
-        description:
-          'Developing a mobile social media application with real-time features.',
-      },
-    ],
-    latestNote: {
-      content:
-        'Strong potential, needs more experience with large-scale systems.',
-      date: '2024-02-06T16:30:00Z',
-    },
-  },
-  {
-    id: '5',
-    name: 'David Brown',
-    email: 'david.brown@example.com',
-    dob: '1985-07-18',
-    country: 'Germany',
-    nationality: 'German',
-    jobTitle: 'DevOps Engineer',
-    about: 'Experienced in cloud infrastructure and CI/CD pipelines.',
-    resume: { name: 'david_brown_resume.pdf', url: '#' },
-    appliedDate: '2024-01-19T13:55:00Z',
-    status: 'accepted',
-    labels: [
-      { id: '6', name: 'AWS' },
-      { id: '7', name: 'Docker' },
-    ],
-    skills: [
-      {
-        name: 'AWS',
-        frameworks: [{ name: 'AWS' }],
-        assessments: [{ score: 8 }, { score: 9 }],
-      },
-      {
-        name: 'Docker',
-        frameworks: [{ name: 'Docker' }],
-        assessments: [{ score: 9 }],
-      },
-      {
-        name: 'Kubernetes',
-        frameworks: [{ name: 'Kubernetes' }],
-        assessments: [{ score: 7 }, { score: 8 }],
-      },
-      {
-        name: 'Terraform',
-        frameworks: [{ name: 'Terraform' }],
-        assessments: [{ score: 6 }],
-      },
-    ],
-    experiences: [
-      {
-        company: 'Cloud Services Inc',
-        position: 'Senior DevOps Engineer',
-        start_year: '2019',
-        end_year: null,
-        frameworks: [
-          { name: 'AWS' },
-          { name: 'Docker' },
-          { name: 'Kubernetes' },
-        ],
-        description:
-          'Managing cloud infrastructure for enterprise clients. Implementing automated deployment pipelines and monitoring solutions.',
-      },
-      {
-        company: 'IT Consulting',
-        position: 'DevOps Engineer',
-        start_year: '2016',
-        end_year: '2019',
-        frameworks: [{ name: 'AWS' }, { name: 'Jenkins' }, { name: 'Ansible' }],
-        description:
-          'Automated infrastructure provisioning and application deployment for various clients.',
-      },
-    ],
-    projects: [
-      {
-        name: 'Infrastructure as Code',
-        start_year: '2021',
-        end_year: '2022',
-        frameworks: [{ name: 'Terraform' }, { name: 'AWS' }],
-        description:
-          'Developed reusable Terraform modules for provisioning cloud infrastructure.',
-      },
-    ],
-  },
-  {
-    id: '6',
-    name: 'Emily Davis',
-    email: 'emily.davis@example.com',
-    dob: '1993-09-25',
-    country: 'France',
-    nationality: 'French',
-    jobTitle: 'QA Engineer',
-    about: 'Detail-oriented QA engineer with expertise in automated testing.',
-    resume: { name: 'emily_davis_resume.pdf', url: '#' },
-    appliedDate: '2024-01-21T09:40:00Z',
-    status: 'shortlisted',
-    labels: [
-      { id: '8', name: 'Testing' },
-      { id: '9', name: 'Automation' },
-    ],
-    skills: [
-      {
-        name: 'Selenium',
-        frameworks: [{ name: 'Selenium' }],
-        assessments: [{ score: 8 }],
-      },
-      {
-        name: 'Jest',
-        frameworks: [{ name: 'Jest' }],
-        assessments: [{ score: 7 }],
-      },
-      {
-        name: 'Cypress',
-        frameworks: [{ name: 'Cypress' }],
-        assessments: [{ score: 9 }],
-      },
-    ],
-    experiences: [
-      {
-        company: 'Software Company',
-        position: 'QA Engineer',
-        start_year: '2018',
-        end_year: null,
-        frameworks: [
-          { name: 'Selenium' },
-          { name: 'Jest' },
-          { name: 'Cypress' },
-        ],
-        description:
-          'Developing and maintaining automated test suites. Ensuring product quality through comprehensive testing.',
-      },
-      {
-        company: 'Tech Startup',
-        position: 'Junior QA',
-        start_year: '2016',
-        end_year: '2018',
-        frameworks: [{ name: 'Manual Testing' }, { name: 'Selenium' }],
-        description:
-          'Performed manual and automated testing for web applications.',
-      },
-    ],
-    projects: [
-      {
-        name: 'Test Automation Framework',
-        start_year: '2020',
-        end_year: '2021',
-        frameworks: [{ name: 'Cypress' }, { name: 'TypeScript' }],
-        description:
-          'Built a comprehensive test automation framework used across multiple projects.',
-      },
-    ],
-    latestSchedule: {
-      type: 'Interview',
-      date: '2024-02-12T10:00:00Z',
-    },
-    latestNote: {
-      content: 'Very thorough in testing approach, good attention to detail.',
-      date: '2024-02-07T14:20:00Z',
-    },
-  },
-];
+import TalentDetails from '@/components/recruiter/TalentDetails';
+import { useUpdateCandidateStatus } from '@/services/recruiter/opening-pipeline';
+import RemoveCandidateDialog from '@/components/recruiter/pipeline/RemoveCandidateDialog';
 
 const MOCK_NOTES = [
   {
@@ -1245,10 +770,6 @@ export default function OpeningPipelinePage() {
   const params = useParams();
   const [selectedCandidate, setSelectedCandidate] = useState(null);
   const [dialogType, setDialogType] = useState(null);
-  const [pipelineDates, setPipelineDates] = useState({
-    startDate: null,
-    endDate: null,
-  });
 
   const {
     session: { createCheckSession },
@@ -1289,23 +810,18 @@ export default function OpeningPipelinePage() {
     setDialogType(null);
     setTimeout(() => setSelectedCandidate(null), 200);
   }, []);
-
-  const handleEditPipelineDates = () => {
-    setPipelineDates({
-      startDate: new Date(MOCK_PIPELINE.startDate),
-      endDate: new Date(MOCK_PIPELINE.endDate),
-    });
-    setDialogType('pipeline-dates');
-  };
-
-  const acceptedCandidates = MOCK_CANDIDATES.filter(
-    (c) => c.status === 'accepted'
+  
+  const acceptedCandidates = useMemo(
+    () => candidates.filter((c) => c.status === 'accepted'),
+    [candidates]
   );
-  const screeningCandidates = MOCK_CANDIDATES.filter(
-    (c) => c.status === 'screening'
+  const screeningCandidates = useMemo(
+    () => candidates.filter((c) => c.status === 'screening'),
+    [candidates]
   );
-  const shortlistedCandidates = MOCK_CANDIDATES.filter(
-    (c) => c.status === 'shortlisted'
+  const shortlistedCandidates = useMemo(
+    () => candidates.filter((c) => c.status === 'shortlisted'),
+    [candidates]
   );
 
   useEffect(() => {
@@ -1350,13 +866,13 @@ export default function OpeningPipelinePage() {
     if (candidateId && scheduleId) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setSelectedCandidate(
-        MOCK_CANDIDATES.find((c) => c.id === candidateId) || null
+        candidates.find((c) => c.id === candidateId) || null
       );
       setTimeout(() => {
         openDialog('schedule');
       }, 500);
     }
-  }, [openDialog]);
+  }, [openDialog, candidates]);
 
   if (openingDetailsQuery.error || pipelineQuery.error) {
     return (
@@ -1427,7 +943,7 @@ export default function OpeningPipelinePage() {
                   </Typography>
                   <IconButton
                     size='small'
-                    onClick={handleEditPipelineDates}
+                    onClick={() => setDialogType('pipeline-dates')}
                     sx={{ color: 'text.secondary' }}
                   >
                     <EditIcon fontSize='small' />
@@ -1493,8 +1009,6 @@ export default function OpeningPipelinePage() {
         >
           <Box sx={{ minWidth: 250, maxWidth: 300 }}>
             <LabelSelect
-              pipelineId={pipeline?.id}
-              isLoading={pipelineQuery.status === 'pending'}
               value={filterCandidates.labels}
               onChange={(_, v) => setFilterCandidates({ labels: v })}
               placeholder='Filter by labels'
@@ -1714,10 +1228,6 @@ export default function OpeningPipelinePage() {
       <CandidateListDialog
         open={dialogType === 'candidate-list'}
         onClose={closeDialog}
-        candidates={MOCK_CANDIDATES}
-        onAccept={(ids) => console.log('Accept:', ids)}
-        onReject={(ids) => console.log('Reject:', ids)}
-        onAddCandidates={() => console.log('Add candidates')}
       />
 
       {/* Candidate Details Dialog */}
@@ -1741,8 +1251,8 @@ export default function OpeningPipelinePage() {
           </Stack>
         </DialogTitle>
         <DialogContent dividers>
-          {selectedCandidate && (
-            <CandidateDetails candidate={selectedCandidate} />
+          {selectedCandidate?.talent && (
+            <TalentDetails talent={selectedCandidate.talent} />
           )}
         </DialogContent>
         <DialogActions sx={{ px: 3, py: 2 }}>
@@ -1814,37 +1324,11 @@ export default function OpeningPipelinePage() {
         }}
       />
 
-      {/* Remove Confirmation Dialog */}
-      <MuiDialog
+      <RemoveCandidateDialog
         open={dialogType === 'remove'}
         onClose={closeDialog}
-        maxWidth='xs'
-        fullWidth
-        PaperProps={{
-          sx: { borderRadius: 2 },
-        }}
-      >
-        <DialogTitle>Confirm Remove</DialogTitle>
-        <DialogContent>
-          <Typography>
-            Are you sure you want to remove {selectedCandidate?.name || ''} from
-            the pipeline?
-          </Typography>
-        </DialogContent>
-        <DialogActions sx={{ px: 3, py: 2 }}>
-          <Button onClick={closeDialog} sx={{ textTransform: 'none' }}>
-            Cancel
-          </Button>
-          <Button
-            onClick={closeDialog}
-            variant='contained'
-            color='error'
-            sx={{ textTransform: 'none' }}
-          >
-            Confirm
-          </Button>
-        </DialogActions>
-      </MuiDialog>
+        candidate={selectedCandidate}
+      />
 
       {/* Edit Pipeline Dates Dialog */}
       <PipelineDatesDialog

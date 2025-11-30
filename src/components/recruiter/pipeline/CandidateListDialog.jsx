@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Dialog as MuiDialog,
   DialogTitle,
@@ -16,24 +16,26 @@ import {
   Typography,
   Stack,
   Chip,
+  CircularProgress,
+  LinearProgress,
 } from '@mui/material';
 import {
   CheckCircle as CheckCircleIcon,
   Cancel as CancelIcon,
   Add,
 } from '@mui/icons-material';
-import CandidateDetails from './CandidateDetails';
 import Dialog from '@/components/Dialog';
 import AddCandidateDialog from './AddCandidateDialog';
+import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
+import TalentDetails from '../TalentDetails';
+import {
+  useAcceptCandidatesPipeline,
+  useRejectCandidatesPipeline,
+} from '@/services/recruiter/opening-pipeline';
+import { useSnackbar } from 'notistack';
 
-export default function CandidateListDialog({
-  open,
-  onClose,
-  candidates = [],
-  onAccept,
-  onReject,
-  onAddCandidates,
-}) {
+export default function CandidateListDialog({ open, onClose }) {
+  const { enqueueSnackbar } = useSnackbar();
   const [selectedCandidates, setSelectedCandidates] = useState([]);
   const [viewingCandidate, setViewingCandidate] = useState(null);
   const [addCandidatesOpen, setAddCandidatesOpen] = useState(false);
@@ -41,6 +43,21 @@ export default function CandidateListDialog({
     open: false,
     type: null,
   });
+  const [submitting, setSubmitting] = useState(false);
+
+  const {
+    openingPipeline: {
+      data: pipeline,
+      candidates: { data: _candidates = [], query: candidatesQuery },
+    },
+  } = useRecruiterProvider();
+
+  const acceptCandidatesPipeline = useAcceptCandidatesPipeline(pipeline?.id);
+  const rejectCandidatesPipeline = useRejectCandidatesPipeline(pipeline?.id);
+
+  const candidates = useMemo(() => {
+    return _candidates.filter((c) => c.status === 'candidate');
+  }, [_candidates]);
 
   const formatDate = (dateString) => {
     if (!dateString) return 'N/A';
@@ -49,6 +66,11 @@ export default function CandidateListDialog({
       month: 'short',
       day: 'numeric',
     });
+  };
+
+  const handleClose = () => {
+    setSelectedCandidates([]);
+    onClose?.();
   };
 
   const handleToggleCandidate = (candidateId) => {
@@ -75,22 +97,68 @@ export default function CandidateListDialog({
     setConfirmDialog({ open: true, type: 'reject' });
   };
 
-  const handleConfirm = () => {
+  const onAccept = async () => {
+    try {
+      setSubmitting(true);
+      await acceptCandidatesPipeline.mutateAsync(selectedCandidates);
+    } catch (error) {
+      const errorMessage = err.response?.data || err.data || err.message || err;
+      console.error(errorMessage);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const onReject = async () => {
+    try {
+      setSubmitting(true);
+      await rejectCandidatesPipeline.mutateAsync(selectedCandidates);
+    } catch (error) {
+      const errorMessage = err.response?.data || err.data || err.message || err;
+      console.error(errorMessage);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleConfirm = async () => {
     if (confirmDialog.type === 'accept') {
-      onAccept?.(selectedCandidates);
+      // onAccept?.(selectedCandidates);
+      await onAccept();
     } else if (confirmDialog.type === 'reject') {
-      onReject?.(selectedCandidates);
+      // onReject?.(selectedCandidates);
+      await onReject();
     }
     setConfirmDialog({ open: false, type: null });
-    setSelectedCandidates([]);
+    handleClose();
   };
+
+  useEffect(() => {
+    if (acceptCandidatesPipeline.error || rejectCandidatesPipeline.error) {
+      const serviceError =
+        acceptCandidatesPipeline.error || rejectCandidatesPipeline.error;
+      const errorMessage =
+        serviceError.response?.data?.message ||
+        serviceError.data?.message ||
+        serviceError.message ||
+        serviceError;
+      enqueueSnackbar(errorMessage, { variant: 'error' });
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (submitting) setSubmitting(false);
+    }
+  }, [
+    acceptCandidatesPipeline.error,
+    rejectCandidatesPipeline.error,
+    submitting,
+    enqueueSnackbar,
+  ]);
 
   return (
     <>
       <Dialog
         id='candidate-list-dialog'
         open={open}
-        onClose={onClose}
+        onClose={handleClose}
         maxWidth='md'
         fullWidth
         PaperProps={{
@@ -100,7 +168,11 @@ export default function CandidateListDialog({
         <DialogTitle>
           <Stack direction='row' alignItems='center' spacing={6} sx={{ pt: 2 }}>
             <Stack direction='row' alignItems='center' spacing={2}>
-              <Chip size='small' label={candidates.length} color='primary' />
+              {candidatesQuery.isFetching ? (
+                <CircularProgress size={20} color='primary' />
+              ) : (
+                <Chip size='small' label={candidates.length} color='primary' />
+              )}
               <Typography variant='h6'>
                 Candidate{candidates.length !== 1 ? 's' : ''}
               </Typography>
@@ -115,6 +187,7 @@ export default function CandidateListDialog({
             </Button>
           </Stack>
         </DialogTitle>
+        {candidatesQuery.isFetching && <LinearProgress />}
         <DialogContent dividers>
           {candidates.length === 0 ? (
             <Box sx={{ py: 4, textAlign: 'center' }}>
@@ -166,18 +239,18 @@ export default function CandidateListDialog({
                     sx={{ ml: 1 }}
                   />
                   <ListItemButton
-                    onClick={() => setViewingCandidate(candidate)}
+                    onClick={() => setViewingCandidate(candidate.talent)}
                     sx={{ flex: 1 }}
                   >
                     <ListItemText
-                      primary={candidate.name}
+                      primary={candidate.talent.profile.name}
                       secondary={
                         <Stack spacing={0.5}>
                           <Typography variant='body2' color='text.secondary'>
-                            {candidate.email}
+                            {candidate.talent.user.email}
                           </Typography>
                           <Typography variant='caption' color='text.secondary'>
-                            Applied: {formatDate(candidate.appliedDate)}
+                            Applied: {formatDate(candidate.created_at)}
                           </Typography>
                         </Stack>
                       }
@@ -190,7 +263,11 @@ export default function CandidateListDialog({
         </DialogContent>
         <DialogActions sx={{ px: 3, py: 2 }}>
           <Button
-            disabled={selectedCandidates.length === 0}
+            disabled={
+              submitting ||
+              candidatesQuery.isFetching ||
+              selectedCandidates.length === 0
+            }
             variant='outlined'
             onClick={handleReject}
             startIcon={<CancelIcon />}
@@ -200,7 +277,11 @@ export default function CandidateListDialog({
             Reject
           </Button>
           <Button
-            disabled={selectedCandidates.length === 0}
+            disabled={
+              submitting ||
+              candidatesQuery.isFetching ||
+              selectedCandidates.length === 0
+            }
             variant='outlined'
             startIcon={<CheckCircleIcon />}
             color='success'
@@ -209,7 +290,7 @@ export default function CandidateListDialog({
           >
             Accept
           </Button>
-          <Button onClick={onClose} sx={{ textTransform: 'none' }}>
+          <Button onClick={handleClose} sx={{ textTransform: 'none' }}>
             Close
           </Button>
         </DialogActions>
@@ -236,9 +317,7 @@ export default function CandidateListDialog({
           </Stack>
         </DialogTitle>
         <DialogContent dividers>
-          {viewingCandidate && (
-            <CandidateDetails candidate={viewingCandidate} />
-          )}
+          {viewingCandidate && <TalentDetails talent={viewingCandidate} />}
         </DialogContent>
         <DialogActions sx={{ px: 3, py: 2 }}>
           <Button
@@ -260,8 +339,8 @@ export default function CandidateListDialog({
           sx: { borderRadius: 2 },
         }}
       >
-        <DialogTitle>
-          Confirm {confirmDialog.type === 'accept' ? 'Accept' : 'Reject'}
+        <DialogTitle sx={{ textTransform: 'capitalize' }}>
+          Confirm {confirmDialog.type}
         </DialogTitle>
         <DialogContent>
           <Typography>

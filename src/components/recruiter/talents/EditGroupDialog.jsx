@@ -8,8 +8,6 @@ import {
   Button,
   TextField,
   Box,
-  Autocomplete,
-  Chip,
 } from '@mui/material';
 import ManageTalentsDialog from './ManageTalentsDialog';
 import TalentCard from './TalentCard';
@@ -17,6 +15,7 @@ import Dialog from '@/components/Dialog';
 import LabelSelect from './LabelSelect';
 import { useUpdateTalentGroup } from '@/services/recruiter/talent-group';
 import { useSnackbar } from 'notistack';
+import TalentDetails from '../TalentDetails';
 
 export default function EditGroupDialog({ open, group, onClose }) {
   const { enqueueSnackbar } = useSnackbar();
@@ -29,6 +28,8 @@ export default function EditGroupDialog({ open, group, onClose }) {
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [openManageTalents, setOpenManageTalents] = useState(false);
+  const [openTalentDetails, setOpenTalentDetails] = useState(false);
+  const [selectedTalent, setSelectedTalent] = useState(null);
 
   const updateTalentGroup = useUpdateTalentGroup();
 
@@ -71,7 +72,7 @@ export default function EditGroupDialog({ open, group, onClose }) {
   }, [validation, group, updateTalentGroup, form, enqueueSnackbar, onClose]);
 
   useEffect(() => {
-    if (group) {
+    if (open && group) {
       setForm({
         name: group.name || '',
         labels: group.labels || [],
@@ -79,7 +80,7 @@ export default function EditGroupDialog({ open, group, onClose }) {
           group.talents?.length > 0 ? group.talents.map((t) => t.talent) : [],
       });
     }
-  }, [group]);
+  }, [open, group]);
 
   useEffect(() => {
     if (updateTalentGroup.error) {
@@ -172,8 +173,14 @@ export default function EditGroupDialog({ open, group, onClose }) {
               {form.talents.map((t) => (
                 <TalentCard
                   key={t.id}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedTalent(t);
+                    setOpenTalentDetails(true);
+                  }}
                   talent={t}
-                  onRemove={() => {
+                  onRemove={(e) => {
+                    e.stopPropagation();
                     setForm((prev) => ({
                       ...prev,
                       talents: prev.talents.filter((x) => x.id !== t.id),
@@ -232,6 +239,23 @@ export default function EditGroupDialog({ open, group, onClose }) {
           setErrors((prev) => ({ ...prev, talents: undefined }));
         }}
       />
+
+      <Dialog
+        id='talent-details-dialog'
+        open={openTalentDetails}
+        onClose={() => {
+          setOpenTalentDetails(false);
+          setSelectedTalent(null);
+        }}
+        maxWidth='md'
+        fullWidth
+        PaperProps={{ sx: { borderRadius: 2 } }}
+      >
+        <DialogTitle>Talent Details</DialogTitle>
+        <DialogContent>
+          {selectedTalent && <TalentDetails talent={selectedTalent} />}
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

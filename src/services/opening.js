@@ -188,6 +188,9 @@ export const useApplyToOpening = () => {
       return applyToOpening(application);
     },
     onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: ['session'],
+      });
       queryClient.invalidateQueries({ queryKey: ['opening', 'list'] });
       queryClient.invalidateQueries({
         queryKey: ['opening', 'details', variables.slug],
@@ -195,6 +198,7 @@ export const useApplyToOpening = () => {
       queryClient.invalidateQueries({
         queryKey: ['talent', 'opening', 'list'],
       });
+      
     },
   });
 };

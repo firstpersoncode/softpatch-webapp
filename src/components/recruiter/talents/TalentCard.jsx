@@ -43,7 +43,11 @@ export default function TalentCard({
       );
       const endYears = new Set(
         talent.experiences
-          .map((exp) => exp.end_year ?? new Date().getFullYear())
+          .map((exp) =>
+            exp.end_year && !isNaN(exp.end_year) && Number(exp.end_year) > 0
+              ? exp.end_year
+              : new Date().getFullYear()
+          )
           .map(Number)
       );
       const latestEndYear = Math.max(...endYears);
@@ -64,7 +68,7 @@ export default function TalentCard({
       }}
     >
       {allowSelection && (
-        <Box sx={{ display: 'flex', alignItems: 'center', p: 2, }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', p: 2 }}>
           {/* <input
             type='checkbox'
             checked={checked}
@@ -79,7 +83,7 @@ export default function TalentCard({
         </Box>
       )}
 
-      <CardActionArea onClick={onClick} sx={{ flex: 1, p: 2, }}>
+      <CardActionArea onClick={onClick} sx={{ flex: 1, p: 2 }}>
         <Stack direction='row' spacing={2} alignItems='center'>
           <Avatar sx={{ bgcolor: (theme) => theme.palette.primary.main }}>
             {talent?.profile?.name?.charAt(0) ??

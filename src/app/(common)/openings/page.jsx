@@ -9,6 +9,7 @@ const withCacheGetOpenings = cache(getOpenings);
 const withCacheCountOpenings = cache(countOpenings)
 
 export async function generateMetadata(_, parent) {
+  // v 2.0.0
   try {
     const openings = await withCacheCountOpenings({});
     const previousImages = (await parent).openGraph?.images || [];

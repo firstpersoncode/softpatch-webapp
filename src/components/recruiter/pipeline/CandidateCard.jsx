@@ -85,8 +85,9 @@ export default function CandidateCard({
 
   const latestNote = useMemo(() => {
     if (!candidate.notes?.length) return null;
-    const latest = candidate.notes
-      .filter((n) => n.type === 'note')
+    const notes = candidate.notes.filter((n) => n.type === 'note');
+    if (notes.length === 0) return null;
+    const latest = notes
       .reduce((latest, current) => {
         return new Date(current.created_at) > new Date(latest.created_at)
           ? current

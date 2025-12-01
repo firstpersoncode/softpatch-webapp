@@ -203,10 +203,8 @@ export default function CreateGroupDialog({ open, onClose }) {
 
       <ManageTalentsDialog
         open={openManageTalents}
-        group={null}
         onClose={() => setOpenManageTalents(false)}
         allowSelection
-        initialSelectedIds={form.talents.map((t) => t.id)}
         selected={form.talents}
         onSelect={(selected) => {
           setForm((prev) => {

@@ -68,7 +68,7 @@ export default function TalentCard({
       }}
     >
       {allowSelection && (
-        <Box sx={{ display: 'flex', alignItems: 'center', p: 2 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center' }}>
           {/* <input
             type='checkbox'
             checked={checked}
@@ -161,6 +161,7 @@ export default function TalentCard({
 
           {onRemove && (
             <IconButton
+              component='span'
               onClick={onRemove}
               size='small'
               aria-label='remove-talent'

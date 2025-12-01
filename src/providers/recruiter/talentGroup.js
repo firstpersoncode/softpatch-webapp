@@ -64,7 +64,6 @@ export const talentGroupDefaultContext = {
 
 export function useTalentGroupProvider() {
   const [isReady, _setIsReady] = useState(talentGroupDefaultContext.isReady);
-  const [isSearching, setIsSearching] = useState(false);
   const [filters, _setFilters] = useState(talentGroupDefaultContext.filters);
   const [searchFilters, _setSearchFilters] = useState(
     talentGroupDefaultContext.search.filters
@@ -84,12 +83,24 @@ export function useTalentGroupProvider() {
   });
 
   const { data: searchResults, ...searchQuery } = useSearchTalents({
-    enabled: isReady && isSearching,
+    enabled:
+      isReady &&
+      Boolean(
+        searchFilters.search ||
+          (searchFilters.skills && searchFilters.skills.length) ||
+          (searchFilters.location && searchFilters.location.length)
+      ),
     filters: searchFilters,
   });
 
   const { data: countSearch, ...countSearchQuery } = useCountSearchTalents({
-    enabled: isReady && isSearching,
+    enabled:
+      isReady &&
+      Boolean(
+        searchFilters.search ||
+          (searchFilters.skills && searchFilters.skills.length) ||
+          (searchFilters.location && searchFilters.location.length)
+      ),
     filters: searchFilters,
   });
 
@@ -102,7 +113,7 @@ export function useTalentGroupProvider() {
   };
 
   const setIsReady = (value) => {
-    _setIsReady(v => {
+    _setIsReady((v) => {
       if (v === value) return v;
       return value;
     });
@@ -128,8 +139,6 @@ export function useTalentGroupProvider() {
       filters: searchFilters,
       setFilters: setSearchFilters,
       count: { data: countSearch, query: countSearchQuery },
-      isSearching,
-      setIsSearching,
     },
 
     selectedGroup,

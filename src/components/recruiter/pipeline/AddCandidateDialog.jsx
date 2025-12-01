@@ -1,34 +1,33 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
-  Dialog as MuiDialog,
   DialogTitle,
   DialogContent,
   DialogActions,
   Button,
-  List,
-  ListItem,
-  ListItemButton,
-  ListItemText,
-  Checkbox,
-  Box,
   Typography,
   Stack,
-  Chip,
 } from '@mui/material';
-import {
-  CheckCircle as CheckCircleIcon,
-  Cancel as CancelIcon,
-  Add,
-} from '@mui/icons-material';
-import CandidateDetails from './CandidateDetails';
 import Dialog from '@/components/Dialog';
+import TalentGroupList from './TalentGroupList';
+import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
+import TalentGroupDialog from './TalentGroupDialog';
 
-export default function AddCandidateDialog({
-  open,
-  onClose,
-}) {
+export default function AddCandidateDialog({ open, onClose }) {
+  const [selectedGroup, setSelectedGroup] = useState(null);
+
+  const {
+    talentGroup: { setIsReady },
+  } = useRecruiterProvider();
+
+  useEffect(() => {
+    setIsReady(open);
+
+    return () => {
+      setIsReady(false);
+    };
+  }, [setIsReady, open]);
 
   return (
     <>
@@ -49,29 +48,40 @@ export default function AddCandidateDialog({
             alignItems='center'
             justifyContent='space-between'
           >
-            <Typography variant='h6'>Add Candidates</Typography>
+            <Typography variant='h6' sx={{
+              fontSize: '1.05rem',
+            }}>Add Candidates from Group</Typography>
           </Stack>
         </DialogTitle>
         <DialogContent dividers>
-          {/* Placeholder content for adding candidates */}
-          <Typography>Candidate addition functionality goes here.</Typography>
+          <TalentGroupList
+            onClickGroup={(group) => {
+              setSelectedGroup(group);
+            }}
+          />
         </DialogContent>
         <DialogActions sx={{ px: 3, py: 2 }}>
-          <Button
-            onClick={onClose}
-            sx={{ textTransform: 'none' }}
-          >
+          <Button onClick={onClose} sx={{ textTransform: 'none' }}>
             Cancel
           </Button>
-          <Button
+          {/* <Button
             onClick={onClose}
             variant='contained'
             sx={{ textTransform: 'none' }}
           >
             Add Candidates
-          </Button>
+          </Button> */}
         </DialogActions>
       </Dialog>
+
+      <TalentGroupDialog
+        open={!!selectedGroup}
+        group={selectedGroup}
+        onClose={() => {
+          setSelectedGroup(null);
+        }}
+        onSubmit={onClose}
+      />
     </>
   );
 }

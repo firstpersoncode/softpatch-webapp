@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {
   DialogTitle,
   DialogContent,
@@ -15,7 +15,6 @@ import {
   TablePagination,
   CircularProgress,
   LinearProgress,
-  CardActionArea,
 } from '@mui/material';
 import { Search as SearchIcon, Clear } from '@mui/icons-material';
 import TalentCard from './TalentCard';
@@ -40,34 +39,21 @@ export default function ManageTalentsDialog({
         filters,
         setFilters,
         count: { data: talentsCount, query: talentsCountQuery },
-        setIsSearching,
       },
     },
   } = useRecruiterProvider();
 
   const [searchInput, setSearchInput] = useState('');
-
-  const isLoading = talentsQuery.status === 'pending';
   const [selectedTalents, setSelectedTalents] = useState([]);
 
   // for talent details dialog
   const [openTalentDetails, setOpenTalentDetails] = useState(false);
   const [selectedTalent, setSelectedTalent] = useState(null);
 
-  // Set selected group when dialog opens
   useEffect(() => {
-    if (open) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setSelectedTalents(selected?.length > 0 ? selected : []);
-      setIsSearching(true);
-    } else {
-      setIsSearching(false);
-    }
-
-    return () => {
-      setIsSearching(false);
-    };
-  }, [open, setIsSearching, selected]);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSelectedTalents(selected?.length > 0 ? selected : []);
+  }, [selected]);
 
   const handleChangePage = (event, newPage) => {
     setFilters({ page: newPage + 1 });
@@ -139,7 +125,7 @@ export default function ManageTalentsDialog({
               />
 
               <Button
-                disabled={isLoading || !searchInput}
+                disabled={talentsQuery.isFetching || !searchInput}
                 variant='contained'
                 size='small'
                 startIcon={<SearchIcon />}
@@ -195,7 +181,7 @@ export default function ManageTalentsDialog({
 
           {/* Results (scrollable) */}
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
-            {isLoading ? (
+            {talentsQuery.isFetching ? (
               <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
                 <CircularProgress />
               </Box>

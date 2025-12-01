@@ -148,7 +148,7 @@ async function countSearchTalents(filters) {
   }
 
   if (filters.location && filters.location.length) {
-    qs.append('location', filters.location.join(','));
+    qs.append('location', filters.location.map((f) => f.label).join(','));
   }
 
   const res = await axios.get(
@@ -170,7 +170,7 @@ export const useCountSearchTalents = ({ enabled, filters }) => {
       'count',
       filters.search,
       filters.skills.map((f) => f.id).join(','),
-      filters.location.join(','),
+      filters.location.map((f) => f.label).join(','),
     ],
     queryFn: async () => countSearchTalents(filters),
     placeholderData: (prev) => prev,

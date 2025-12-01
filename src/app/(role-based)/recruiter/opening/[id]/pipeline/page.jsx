@@ -14,26 +14,21 @@ import {
   DialogContent,
   DialogActions,
   IconButton,
-  MenuItem,
   TextField,
   Autocomplete,
   CircularProgress,
   Skeleton,
 } from '@mui/material';
 import {
-  ArrowBack as ArrowBackIcon,
-  Close as CloseIcon,
   People,
   Edit as EditIcon,
   DoneAllOutlined,
 } from '@mui/icons-material';
-import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
 import { useRouter, useParams } from 'next/navigation';
 import { useGlobalProvider } from '@/providers/GlobalProvider';
 import Header from '@/components/Header';
 import CandidateListDialog from '@/components/recruiter/pipeline/CandidateListDialog';
 import CandidateCard from '@/components/recruiter/pipeline/CandidateCard';
-import CandidateDetails from '@/components/recruiter/pipeline/CandidateDetails';
 import NotesDialog from '@/components/recruiter/pipeline/NotesDialog';
 import LogsDialog from '@/components/recruiter/pipeline/LogsDialog';
 import ScheduleDialog from '@/components/recruiter/pipeline/ScheduleDialog';
@@ -44,10 +39,8 @@ import LabelSelect from '@/components/recruiter/pipeline/LabelSelect';
 import Dialog from '@/components/Dialog';
 import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
 import { format } from 'date-fns';
-import { DatePicker } from '@mui/x-date-pickers';
 import PipelineDatesDialog from '@/components/recruiter/pipeline/PipelineDatesDialog';
 import TalentDetails from '@/components/recruiter/TalentDetails';
-import { useUpdateCandidateStatus } from '@/services/recruiter/opening-pipeline';
 import RemoveCandidateDialog from '@/components/recruiter/pipeline/RemoveCandidateDialog';
 
 const MOCK_NOTES = [
@@ -811,6 +804,10 @@ export default function OpeningPipelinePage() {
     setTimeout(() => setSelectedCandidate(null), 200);
   }, []);
   
+  const unacceptedCandidates = useMemo(
+    () => candidates.filter((c) => c.status === 'candidate' || c.status === 'rejected'),
+    [candidates]
+  );
   const acceptedCandidates = useMemo(
     () => candidates.filter((c) => c.status === 'accepted'),
     [candidates]
@@ -967,7 +964,7 @@ export default function OpeningPipelinePage() {
                 candidatesQuery.status === 'pending' ? (
                   <CircularProgress size={10} color='white' />
                 ) : (
-                  candidates.length
+                  unacceptedCandidates.length
                 )
               }
               color='error'

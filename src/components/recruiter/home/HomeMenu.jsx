@@ -32,10 +32,8 @@ import {
 } from '@mui/material';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { signOut } from '@/services/session';
 import { useRouter } from 'next/navigation';
 import { useGlobalProvider } from '@/providers/GlobalProvider';
-import { useQueryClient } from '@tanstack/react-query';
 import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
 import {
   useCreateCompany,
@@ -44,9 +42,9 @@ import {
 import LabeledInput from '@/components/LabeledInput';
 import { validateEmail } from '@/utils/helpers';
 import Dialog from '@/components/Dialog';
+import { useSignOut } from '@/services/session';
 
 export default function HomeMenu() {
-  const queryClient = useQueryClient();
   const {
     session: { setUser, setForRole },
   } = useGlobalProvider();
@@ -64,6 +62,7 @@ export default function HomeMenu() {
   const router = useRouter();
   const switchCompany = useSwitchCompany();
   const createCompany = useCreateCompany();
+  const signOut = useSignOut();
 
   const smallScreen = isTablet || isMobile;
 
@@ -507,16 +506,10 @@ export default function HomeMenu() {
           borderRadius: '8px',
           backgroundColor: 'transparent',
         }}
-        onClick={() => {
+        onClick={async () => {
           if (smallScreen) handleDrawerToggle();
           setProfileMenuRef(null);
-          signOut();
-          const keys = ['session', 'recruiter', 'entity'];
-          for (const key of keys) {
-            queryClient.invalidateQueries({ queryKey: [key] });
-            queryClient.removeQueries({ queryKey: [key] });
-          }
-
+          await signOut.mutateAsync();
           setUser(null);
           setForRole(null);
 

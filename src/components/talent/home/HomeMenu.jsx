@@ -30,13 +30,11 @@ import {
 import Link from 'next/link';
 import { useState } from 'react';
 import { useTalentProvider } from '@/providers/talent/TalentProvider';
-import { signOut } from '@/services/session';
+import { signOut, useSignOut } from '@/services/session';
 import { usePathname, useRouter } from 'next/navigation';
 import { useGlobalProvider } from '@/providers/GlobalProvider';
-import { useQueryClient } from '@tanstack/react-query';
 
 export default function HomeMenu() {
-  const queryClient = useQueryClient();
   const {
     session: { setUser, setForRole },
   } = useGlobalProvider();
@@ -50,6 +48,8 @@ export default function HomeMenu() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profileMenuRef, setProfileMenuRef] = useState(null);
   const router = useRouter();
+
+  const signOut = useSignOut();
 
   const smallScreen = isTablet || isMobile;
   const isActive = (path) =>
@@ -496,16 +496,10 @@ export default function HomeMenu() {
           borderRadius: '8px',
           backgroundColor: 'transparent',
         }}
-        onClick={() => {
+        onClick={async () => {
           if (smallScreen) handleDrawerToggle();
           setProfileMenuRef(null);
-          signOut();
-          const keys = ['session', 'talent', 'entity'];
-          for (const key of keys) {
-            queryClient.invalidateQueries({ queryKey: [key] });
-            queryClient.removeQueries({ queryKey: [key] });
-          }
-
+          await signOut.mutateAsync();
           setUser(null);
           setForRole(null);
 

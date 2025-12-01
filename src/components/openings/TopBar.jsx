@@ -32,6 +32,8 @@ export default function TopBar() {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const {
+    displayAlert: _displayAlert,
+    setDisplayAlert,
     session: {
       user,
       userQuery,
@@ -47,11 +49,10 @@ export default function TopBar() {
   } = useGlobalProvider();
 
   const [anchorEl, setAnchorEl] = useState(null);
-  const [alert, setAlert] = useState(true);
 
   const displayAlert = useMemo(() => {
-    return userQuery.status !== 'pending' && alert && !user;
-  }, [userQuery.status, alert, user]);
+    return userQuery.status !== 'pending' && _displayAlert && !user;
+  }, [userQuery.status, _displayAlert, user]);
 
   return (
     <>
@@ -91,7 +92,7 @@ export default function TopBar() {
               }}
             >
               <IconButton
-                onClick={() => setAlert(false)}
+                onClick={() => setDisplayAlert(false)}
                 size='small'
                 sx={{ position: 'absolute', right: '18px', top: 5 }}
               >

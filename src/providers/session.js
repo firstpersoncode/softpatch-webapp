@@ -90,7 +90,7 @@ export function useSessionProvider({ urlHistory, otpVerification }) {
             const onSignOut = async () => {
               await signOut();
               setUser(null);
-              const keys = ['session', data.entity_role, 'entity'];
+              const keys = ['session', 'talent', 'recruiter'];
               for (const key of keys) {
                 queryClient.invalidateQueries({ queryKey: [key] });
                 queryClient.removeQueries({ queryKey: [key] });
@@ -224,38 +224,38 @@ export function useSessionProvider({ urlHistory, otpVerification }) {
     // otpVerification,
   ]);
 
-  useEffect(() => {
-    if (
-      !(
-        isReady &&
-        emailVerifiedChecked &&
-        user?.entity_role &&
-        user?.email_verified &&
-        !!oauthCallbackParams?.token
-      )
-    )
-      return;
+  // useEffect(() => {
+  //   if (
+  //     !(
+  //       isReady &&
+  //       emailVerifiedChecked &&
+  //       user?.entity_role &&
+  //       user?.email_verified &&
+  //       !!oauthCallbackParams?.token
+  //     )
+  //   )
+  //     return;
 
-    const otoken = oauthCallbackParams?.token;
-    const isNewUser = oauthCallbackParams?.isNewUser || false;
+  //   const otoken = oauthCallbackParams?.token;
+  //   const isNewUser = oauthCallbackParams?.isNewUser || false;
 
-    if (!!otoken && isNewUser) {
-      if (user.entity_role === 'talent')
-        router.replace('/talent/profile/get-started');
-      else if (user.entity_role === 'recruiter')
-        router.replace('/recruiter/profile');
-    }
+  //   if (!!otoken && isNewUser) {
+  //     if (user.entity_role === 'talent')
+  //       router.replace('/talent/profile/get-started');
+  //     else if (user.entity_role === 'recruiter')
+  //       router.replace('/recruiter/profile');
+  //   }
 
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setOauthCallbackParams(null);
-  }, [
-    isReady,
-    oauthCallbackParams,
-    user?.entity_role,
-    router,
-    emailVerifiedChecked,
-    user?.email_verified,
-  ]);
+  //   // eslint-disable-next-line react-hooks/set-state-in-effect
+  //   setOauthCallbackParams(null);
+  // }, [
+  //   isReady,
+  //   oauthCallbackParams,
+  //   user?.entity_role,
+  //   router,
+  //   emailVerifiedChecked,
+  //   user?.email_verified,
+  // ]);
 
   return {
     isReady,

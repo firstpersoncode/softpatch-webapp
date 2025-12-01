@@ -15,7 +15,7 @@ import {
   InputAdornment,
 } from '@mui/material';
 import { Search as SearchIcon, Close, Tune } from '@mui/icons-material';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Logo from '@/components/Logo';
 import Link from 'next/link';
 import { COUNTRIES } from '@/utils/countries';
@@ -28,12 +28,18 @@ const DRAWER_WIDTH = 320;
 
 export default function SideBar() {
   const {
+    displayAlert: _displayAlert,
     opening: { filters, setFilters },
+    session: { user, userQuery },
   } = useGlobalProvider();
   const [open, setOpen] = useState(false);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const [searchQuery, setSearchQuery] = useState('');
+
+  const displayAlert = useMemo(() => {
+    return userQuery.status !== 'pending' && _displayAlert && !user;
+  }, [userQuery.status, _displayAlert, user]);
 
   const onFilterChange = useCallback(
     (name, value) => {
@@ -74,9 +80,10 @@ export default function SideBar() {
         <IconButton
           sx={{
             position: 'fixed',
-            top: 16,
+            top: displayAlert ? "calc(76px + 16px)" : 16,
             left: 16,
             zIndex: theme.zIndex.drawer + 1,
+            transition: '.3s all ease-in-out',
           }}
           color='inherit'
           onClick={() => setOpen(true)}

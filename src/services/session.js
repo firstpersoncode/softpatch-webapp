@@ -38,6 +38,12 @@ export const useSignIn = () => {
       queryClient.invalidateQueries({
         queryKey: ['session'],
       });
+      queryClient.invalidateQueries({
+        queryKey: ['talent'],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ['recruiter'],
+      });
     },
   });
 };
@@ -59,6 +65,12 @@ export const useSignUp = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ['session'],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ['talent'],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ['recruiter'],
       });
     },
   });
@@ -127,3 +139,23 @@ export async function signOut() {
     withCredentials: true,
   });
 }
+
+export const useSignOut = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      return signOut();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ['session'],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ['talent'],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ['recruiter'],
+      });
+    },
+  });
+};

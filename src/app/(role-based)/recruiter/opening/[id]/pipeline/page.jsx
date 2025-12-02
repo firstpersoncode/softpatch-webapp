@@ -805,7 +805,7 @@ export default function OpeningPipelinePage() {
   }, []);
   
   const unacceptedCandidates = useMemo(
-    () => candidates.filter((c) => c.status === 'candidate' || c.status === 'rejected'),
+    () => candidates.filter((c) => c.status === 'candidate'),
     [candidates]
   );
   const acceptedCandidates = useMemo(

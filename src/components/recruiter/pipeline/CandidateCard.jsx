@@ -87,12 +87,11 @@ export default function CandidateCard({
     if (!candidate.notes?.length) return null;
     const notes = candidate.notes.filter((n) => n.type === 'note');
     if (notes.length === 0) return null;
-    const latest = notes
-      .reduce((latest, current) => {
-        return new Date(current.created_at) > new Date(latest.created_at)
-          ? current
-          : latest;
-      });
+    const latest = notes.reduce((latest, current) => {
+      return new Date(current.created_at) > new Date(latest.created_at)
+        ? current
+        : latest;
+    });
     return latest;
   }, [candidate]);
 
@@ -161,9 +160,19 @@ export default function CandidateCard({
             mb={1}
           >
             <Box sx={{ flex: 1 }}>
-              <Typography variant='subtitle2' fontWeight={600} noWrap>
-                {profile.name}
-              </Typography>
+              <Stack direction='row' spacing={1} alignItems='center'>
+                <Typography variant='subtitle2' fontWeight={600} noWrap>
+                  {profile.name}
+                </Typography>
+                {candidate.self_apply && (
+                  <Chip
+                    label='Self-applied'
+                    size='small'
+                    color='info'
+                    sx={{ height: 20, fontSize: '0.7rem' }}
+                  />
+                )}
+              </Stack>
               <Typography variant='caption' color='text.secondary' noWrap>
                 {user.email}
               </Typography>
@@ -193,7 +202,8 @@ export default function CandidateCard({
           >
             <AccessTimeIcon sx={{ fontSize: 12, color: 'text.secondary' }} />
             <Typography variant='caption' color='text.secondary'>
-              Applied: {formatDate(candidate.created_at)}
+              {candidate.self_apply ? 'Applied' : 'Added'}:{' '}
+              {formatDate(candidate.created_at)}
             </Typography>
           </Stack>
 

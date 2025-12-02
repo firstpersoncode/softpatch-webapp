@@ -13,6 +13,7 @@ import {
   useMediaQuery,
   useTheme,
   InputAdornment,
+  Fab,
 } from '@mui/material';
 import { Search as SearchIcon, Close, Tune } from '@mui/icons-material';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -28,18 +29,12 @@ const DRAWER_WIDTH = 320;
 
 export default function SideBar() {
   const {
-    displayAlert: _displayAlert,
     opening: { filters, setFilters },
-    session: { user, userQuery },
   } = useGlobalProvider();
   const [open, setOpen] = useState(false);
   const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const [searchQuery, setSearchQuery] = useState('');
-
-  const displayAlert = useMemo(() => {
-    return userQuery.status !== 'pending' && _displayAlert && !user;
-  }, [userQuery.status, _displayAlert, user]);
 
   const onFilterChange = useCallback(
     (name, value) => {
@@ -71,25 +66,33 @@ export default function SideBar() {
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (!isMobile) setOpen(true);
+    setOpen(!isMobile);
+    return () => {
+      setOpen(false);
+    };
   }, [isMobile]);
 
   return (
     <>
       {isMobile && !open && (
-        <IconButton
+        <Fab
           sx={{
             position: 'fixed',
-            top: displayAlert ? "calc(76px + 16px)" : 16,
+            bottom: 50,
             left: 16,
             zIndex: theme.zIndex.drawer + 1,
             transition: '.3s all ease-in-out',
+            bgcolor: 'primary.main',
+            color: 'white',
+            boxShadow: '0 4px 20px rgba(0,0,0,0.2)',
+            '&:hover': {
+              bgcolor: 'primary.dark',
+            },
           }}
-          color='inherit'
           onClick={() => setOpen(true)}
         >
-          <Tune />
-        </IconButton>
+          <Tune color='white' />
+        </Fab>
       )}
 
       <Drawer

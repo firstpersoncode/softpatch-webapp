@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext } from 'react';
 import SessionModal from '@/components/SessionModal';
 import { sessionDefaultContext, useSessionProvider } from './session';
 import { urlHistoryDefaultContext, useUrlHistoryProvider } from './urlHistory';
@@ -25,7 +25,6 @@ const defaultContext = {
 const GlobalContext = createContext(defaultContext);
 
 export default function GlobalProvider({ children }) {
-  const [displayAlert, setDisplayAlert] = useState(true);
   const urlHistoryContext = useUrlHistoryProvider();
   const otpVerificationContext = useOTPVerificationProvider();
   const sessionContext = useSessionProvider({
@@ -38,8 +37,6 @@ export default function GlobalProvider({ children }) {
   return (
     <GlobalContext.Provider
       value={{
-        displayAlert,
-        setDisplayAlert,
         session: sessionContext,
         urlHistory: urlHistoryContext,
         otpVerification: otpVerificationContext,

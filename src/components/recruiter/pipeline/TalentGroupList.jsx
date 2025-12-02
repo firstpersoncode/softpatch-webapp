@@ -17,10 +17,7 @@ import {
   CardActionArea,
   CardContent,
 } from '@mui/material';
-import {
-  Search as SearchIcon,
-  Clear,
-} from '@mui/icons-material';
+import { Search as SearchIcon, Clear } from '@mui/icons-material';
 import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
 import LabelSelect from './LabelSelect';
 
@@ -167,7 +164,11 @@ export default function TalentGroupList({ onClickGroup }) {
         </Box>
       ) : (
         talentGroups.map((group) => (
-          <Card key={group.id} sx={{ mb: 2 }}>
+          <Card
+            variant='outlined'
+            key={group.id}
+            sx={{ mb: 1, borderBottomWidth: 4, borderColor: 'primary.main' }}
+          >
             <CardActionArea onClick={() => onClickGroup(group)}>
               <CardContent sx={{ p: 2 }}>
                 <Stack
@@ -179,7 +180,9 @@ export default function TalentGroupList({ onClickGroup }) {
                 >
                   <Typography variant='h6'>{group.name}</Typography>
                   <Chip
-                    label={`${group.talents.length} Talent${group.talents.length !== 1 ? 's' : ''}`}
+                    label={`${group.talents.length} Talent${
+                      group.talents.length !== 1 ? 's' : ''
+                    }`}
                     color='primary'
                     variant='filled'
                   />

@@ -22,7 +22,6 @@ import {
   AccountCircleOutlined,
   InfoOutlined,
   Close,
-  Tune,
 } from '@mui/icons-material';
 import { useMemo, useState } from 'react';
 import { useGlobalProvider } from '@/providers/GlobalProvider';
@@ -30,10 +29,7 @@ import Link from 'next/link';
 
 export default function TopBar() {
   const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const {
-    displayAlert: _displayAlert,
-    setDisplayAlert,
     session: {
       user,
       userQuery,
@@ -48,6 +44,7 @@ export default function TopBar() {
     },
   } = useGlobalProvider();
 
+  const [_displayAlert, setDisplayAlert] = useState(true);
   const [anchorEl, setAnchorEl] = useState(null);
 
   const displayAlert = useMemo(() => {
@@ -144,13 +141,6 @@ export default function TopBar() {
             }}
           >
             <Stack direction='row' alignItems='center' spacing={2}>
-              {isMobile && (
-                // <IconButton color='inherit' onClick={() => onOpenSidebar()}>
-                //   <Tune />
-                // </IconButton>
-                <Box sx={{ width: 40, height: 40 }} />
-              )}
-
               {countOpeningsQuery.isFetching ? (
                 <Skeleton width={100} />
               ) : (

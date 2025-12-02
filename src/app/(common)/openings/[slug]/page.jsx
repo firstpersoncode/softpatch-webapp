@@ -3,12 +3,14 @@ import ApplyButton from '@/components/openings/details/ApplyButton';
 import BackButton from '@/components/openings/details/BackButton';
 import { getOpeningBySlug, getOpenings } from '@/services/opening';
 import {
+  AccessTime,
   AttachMoney,
   Business,
   Code,
   Email,
   Language,
   LocationOn,
+  LockClock,
   Schedule,
   Work,
 } from '@mui/icons-material';
@@ -132,6 +134,7 @@ const Section = ({ title, icon, children }) => {
         <Box sx={{ color: 'primary.main', display: 'flex' }}>{icon}</Box>
         <Typography
           variant='h6'
+          component='h3'
           sx={{
             fontSize: '0.875rem',
             fontWeight: '600',
@@ -237,8 +240,8 @@ export default async function JobPage({ params }) {
     };
 
     return (
-      <Box sx={{ overflow: 'auto', height: '100vh' }}>
-        <Container maxWidth='lg' sx={{ pb: 4 }}>
+      <Box sx={{ overflow: 'auto', height: '100vh', pb: { xs: 12, sm: 4 } }}>
+        <Container maxWidth='lg'>
           <Header />
 
           <Paper
@@ -265,6 +268,7 @@ export default async function JobPage({ params }) {
                 <Box sx={{ flex: 1, minWidth: 0 }}>
                   <Typography
                     variant='h4'
+                    component='h1'
                     sx={{
                       fontSize: { xs: '.85rem', sm: '1.5rem' },
                       fontWeight: '600',
@@ -279,6 +283,7 @@ export default async function JobPage({ params }) {
                   {job.company?.name && (
                     <Typography
                       variant='h6'
+                      component='h2'
                       sx={{
                         fontSize: '.8rem',
                         color: 'grey.600',
@@ -331,6 +336,142 @@ export default async function JobPage({ params }) {
 
           <Grid container spacing={3} sx={{}}>
             <Grid size={{ xs: 12, sm: 7.5 }}>
+              <Chip
+                sx={{ mb: 2, display: { xs: 'inline-flex', sm: 'none' } }}
+                label={
+                  <Stack direction='row' alignItems='center'>
+                    <Typography variant='body2' sx={{ fontWeight: 600 }}>
+                      {formatSalary()}
+                    </Typography>
+                    <Typography
+                      variant='caption'
+                      sx={{ ml: 1, color: 'grey.500', lineHeight: 1 }}
+                    >
+                      ({job.salary_frequency})
+                    </Typography>
+                  </Stack>
+                }
+              />
+
+              <Stack
+                direction='row'
+                alignItems='center'
+                gap={2}
+                sx={{
+                  mb: 3,
+                  flexWrap: 'wrap',
+                  display: { xs: 'flex', sm: 'none' },
+                }}
+              >
+                <Chip
+                  label={job.years_of_experience + '+ years of experience'}
+                  size='small'
+                />
+                <Chip icon={<LocationOn />} label={job.location} size='small' />
+                <Chip icon={<AccessTime />} label={job.timezone} size='small' />
+                <Chip icon={<Business />} label={job.work_setup} size='small' />
+                <Chip
+                  icon={<Work />}
+                  label={job.job_arrangement}
+                  size='small'
+                />
+              </Stack>
+
+              {/* Required Stacks */}
+              {getAllFrameworks().length > 0 && (
+                <Box sx={{ display: { xs: 'block', sm: 'none' }, mb: 3 }}>
+                  <Stack
+                    direction='row'
+                    alignItems='center'
+                    gap={1}
+                    sx={{ mb: 1 }}
+                  >
+                    <Code fontSize='small' sx={{ color: 'primary.main' }} />
+                    <Typography
+                      variant='subtitle2'
+                      sx={{
+                        fontSize: '0.75rem',
+                        fontWeight: '600',
+                        color: 'grey.700',
+                      }}
+                    >
+                      Required Stacks
+                    </Typography>
+                  </Stack>
+                  <Stack
+                    direction='row'
+                    alignItems='center'
+                    spacing={2}
+                    sx={{ flexWrap: 'wrap' }}
+                  >
+                    {getAllFrameworks().map((framework, index) => (
+                      <Chip
+                        key={index}
+                        label={framework.name || framework}
+                        size='small'
+                        sx={{
+                          height: '24px',
+                          fontSize: '0.7rem',
+                          fontWeight: '500',
+                          bgcolor: 'primary.50',
+                          color: 'primary.700',
+                          border: '1px solid',
+                          borderColor: 'primary.200',
+                          '& .MuiChip-label': { px: 1 },
+                        }}
+                      />
+                    ))}
+                  </Stack>
+                </Box>
+              )}
+
+              {getAllOptionalFrameworks().length > 0 && (
+                <Box sx={{ display: { xs: 'block', sm: 'none' }, mb: 3 }}>
+                  <Stack
+                    direction='row'
+                    alignItems='center'
+                    gap={1}
+                    sx={{ mb: 1 }}
+                  >
+                    <Code fontSize='small' sx={{ color: 'text.secondary' }} />
+                    <Typography
+                      variant='subtitle2'
+                      sx={{
+                        fontSize: '0.75rem',
+                        fontWeight: '600',
+                        color: 'grey.700',
+                      }}
+                    >
+                      Nice to Have
+                    </Typography>
+                  </Stack>
+                  <Stack
+                    direction='row'
+                    alignItems='center'
+                    spacing={2}
+                    sx={{ flexWrap: 'wrap' }}
+                  >
+                    {getAllOptionalFrameworks().map((framework, index) => (
+                      <Chip
+                        key={index}
+                        label={framework.name || framework}
+                        size='small'
+                        sx={{
+                          height: '24px',
+                          fontSize: '0.7rem',
+                          fontWeight: '500',
+                          bgcolor: 'primary.50',
+                          color: 'primary.700',
+                          border: '1px solid',
+                          borderColor: 'primary.200',
+                          '& .MuiChip-label': { px: 1 },
+                        }}
+                      />
+                    ))}
+                  </Stack>
+                </Box>
+              )}
+
               {/* Job Description (left column) */}
               <Section title='Job Description' icon={<Work fontSize='small' />}>
                 <Box
@@ -372,39 +513,120 @@ export default async function JobPage({ params }) {
             </Grid>
 
             <Grid size={{ xs: 12, sm: 4.5 }}>
-              {/* Right column: stacked blocks for all other info */}
+              <Box sx={{ display: { xs: 'none', sm: 'block' } }}>
+                <Section
+                  title='Compensation'
+                  icon={<AttachMoney fontSize='small' />}
+                >
+                  <InfoItem
+                    label='Salary Range'
+                    value={formatSalary()}
+                    // icon={<AttachMoney fontSize='small' />}
+                  />
+                  {/* <InfoItem label='Currency' value={job.salary_currency} /> */}
+                  <InfoItem
+                    label='Payment Frequency'
+                    value={job.salary_frequency}
+                  />
+                </Section>
 
-              {/* Job Requirements */}
-              <Section
-                title='Requirements'
-                icon={<Language fontSize='small' />}
-              >
-                <InfoItem
-                  label='Years of Experience'
-                  value={`${job.years_of_experience} years`}
-                  icon={<Work fontSize='small' />}
-                />
-                <InfoItem
-                  label='Location'
-                  value={job.location}
-                  icon={<LocationOn fontSize='small' />}
-                />
-                <InfoItem
-                  label='Timezone'
-                  value={job.timezone}
-                  icon={<Schedule fontSize='small' />}
-                />
-                <InfoItem
-                  label='Work Setup'
-                  value={job.work_setup}
-                  icon={<Business fontSize='small' />}
-                />
-                <InfoItem
-                  label='Job Arrangement'
-                  value={job.job_arrangement}
-                  icon={<Work fontSize='small' />}
-                />
-              </Section>
+                <Section
+                  title='Requirements'
+                  icon={<Language fontSize='small' />}
+                >
+                  <InfoItem
+                    label='Years of Experience'
+                    value={`${job.years_of_experience} years`}
+                    icon={<Work fontSize='small' />}
+                  />
+                  <InfoItem
+                    label='Location'
+                    value={job.location}
+                    icon={<LocationOn fontSize='small' />}
+                  />
+                  <InfoItem
+                    label='Timezone'
+                    value={job.timezone}
+                    icon={<Schedule fontSize='small' />}
+                  />
+                  <InfoItem
+                    label='Work Setup'
+                    value={job.work_setup}
+                    icon={<Business fontSize='small' />}
+                  />
+                  <InfoItem
+                    label='Job Arrangement'
+                    value={job.job_arrangement}
+                    icon={<Work fontSize='small' />}
+                  />
+                </Section>
+
+                {/* Required Stacks */}
+                {getAllFrameworks().length > 0 && (
+                  <Section
+                    title='Required Stacks'
+                    icon={<Code fontSize='small' />}
+                  >
+                    <Stack
+                      direction='row'
+                      spacing={1}
+                      flexWrap='wrap'
+                      useFlexGap
+                    >
+                      {getAllFrameworks().map((framework, index) => (
+                        <Chip
+                          key={index}
+                          label={framework.name || framework}
+                          size='small'
+                          sx={{
+                            height: '24px',
+                            fontSize: '0.7rem',
+                            fontWeight: '500',
+                            bgcolor: 'primary.50',
+                            color: 'primary.700',
+                            border: '1px solid',
+                            borderColor: 'primary.200',
+                            '& .MuiChip-label': { px: 1 },
+                          }}
+                        />
+                      ))}
+                    </Stack>
+                  </Section>
+                )}
+
+                {/* Nice to Have Stacks */}
+                {getAllOptionalFrameworks().length > 0 && (
+                  <Section
+                    title='Nice to Have Stacks'
+                    icon={<Code fontSize='small' color='disabled' />}
+                  >
+                    <Stack
+                      direction='row'
+                      spacing={1}
+                      flexWrap='wrap'
+                      useFlexGap
+                    >
+                      {getAllOptionalFrameworks().map((framework, index) => (
+                        <Chip
+                          key={index}
+                          label={framework.name || framework}
+                          size='small'
+                          sx={{
+                            height: '24px',
+                            fontSize: '0.7rem',
+                            fontWeight: '500',
+                            bgcolor: 'grey.50',
+                            color: 'grey.700',
+                            border: '1px solid',
+                            borderColor: 'grey.200',
+                            '& .MuiChip-label': { px: 1 },
+                          }}
+                        />
+                      ))}
+                    </Stack>
+                  </Section>
+                )}
+              </Box>
 
               {/* Company Information (stacked, not side-by-side) */}
               {job.company && (
@@ -475,78 +697,6 @@ export default async function JobPage({ params }) {
                   />
                 </Section>
               )}
-
-              {/* Required Stacks */}
-              {getAllFrameworks().length > 0 && (
-                <Section
-                  title='Required Stacks'
-                  icon={<Code fontSize='small' />}
-                >
-                  <Stack direction='row' spacing={1} flexWrap='wrap' useFlexGap>
-                    {getAllFrameworks().map((framework, index) => (
-                      <Chip
-                        key={index}
-                        label={framework.name || framework}
-                        size='small'
-                        sx={{
-                          height: '24px',
-                          fontSize: '0.7rem',
-                          fontWeight: '500',
-                          bgcolor: 'primary.50',
-                          color: 'primary.700',
-                          border: '1px solid',
-                          borderColor: 'primary.200',
-                          '& .MuiChip-label': { px: 1 },
-                        }}
-                      />
-                    ))}
-                  </Stack>
-                </Section>
-              )}
-
-              {/* Nice to Have Stacks */}
-              {getAllOptionalFrameworks().length > 0 && (
-                <Section
-                  title='Nice to Have Stacks'
-                  icon={<Code fontSize='small' color='disabled' />}
-                >
-                  <Stack direction='row' spacing={1} flexWrap='wrap' useFlexGap>
-                    {getAllOptionalFrameworks().map((framework, index) => (
-                      <Chip
-                        key={index}
-                        label={framework.name || framework}
-                        size='small'
-                        sx={{
-                          height: '24px',
-                          fontSize: '0.7rem',
-                          fontWeight: '500',
-                          bgcolor: 'grey.50',
-                          color: 'grey.700',
-                          border: '1px solid',
-                          borderColor: 'grey.200',
-                          '& .MuiChip-label': { px: 1 },
-                        }}
-                      />
-                    ))}
-                  </Stack>
-                </Section>
-              )}
-
-              <Section
-                title='Compensation'
-                icon={<AttachMoney fontSize='small' />}
-              >
-                <InfoItem
-                  label='Salary Range'
-                  value={formatSalary()}
-                  // icon={<AttachMoney fontSize='small' />}
-                />
-                {/* <InfoItem label='Currency' value={job.salary_currency} /> */}
-                <InfoItem
-                  label='Payment Frequency'
-                  value={job.salary_frequency}
-                />
-              </Section>
             </Grid>
           </Grid>
 

@@ -11,6 +11,7 @@ import {
   Stack,
   Checkbox,
   Typography,
+  CardActionArea,
 } from '@mui/material';
 import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
 import Dialog from '@/components/Dialog';
@@ -42,17 +43,22 @@ export default function TalentGroupDialog({ open, onClose, onSubmit, group }) {
     return group?.talents || [];
   }, [group]);
 
-  const excludeCandidates = useMemo(() => {
+  const nonRejectedCandidates = useMemo(() => {
+    return candidates.filter((c) => c.status !== 'rejected');
+  }, [candidates]);
+
+  const availableTalents = useMemo(() => {
     return talents.filter(
-      ({ talent }) => !candidates.map((c) => c.talent.id).includes(talent.id)
+      ({ talent }) =>
+        !nonRejectedCandidates.map((c) => c.talent.id).includes(talent.id)
     );
-  }, [talents, candidates]);
+  }, [talents, nonRejectedCandidates]);
 
   const handleSelectAll = () => {
-    if (selectedTalents.length === excludeCandidates.length) {
+    if (selectedTalents.length === availableTalents.length) {
       setSelectedTalents([]);
     } else {
-      setSelectedTalents(excludeCandidates.map((t) => t.talent.id));
+      setSelectedTalents(availableTalents.map((t) => t.talent.id));
     }
   };
 
@@ -93,7 +99,7 @@ export default function TalentGroupDialog({ open, onClose, onSubmit, group }) {
         id='select-talents-dialog'
         open={open}
         onClose={onClose}
-        maxWidth='sm'
+        maxWidth='md'
         fullWidth
       >
         <DialogTitle>{group?.name}</DialogTitle>
@@ -101,33 +107,44 @@ export default function TalentGroupDialog({ open, onClose, onSubmit, group }) {
           <LinearProgress />
         )}
         <DialogContent>
-          {excludeCandidates.length > 0 && (
-            <Stack
-              direction='row'
-              alignItems='center'
-              spacing={3}
-              sx={{ borderBottom: '1px solid', borderColor: 'divider' }}
+          {availableTalents.length > 0 && (
+            <CardActionArea
+              onClick={handleSelectAll}
+              sx={{
+                borderBottom: '1px solid',
+                borderColor: 'divider',
+                display: 'flex',
+                justifyContent: 'flex-start',
+                alignItems: 'center',
+                gap: 3,
+                mb: 2,
+                px: 0,
+                pb: 1,
+              }}
             >
               <Checkbox
-                checked={selectedTalents.length === excludeCandidates.length}
+                checked={selectedTalents.length === availableTalents.length}
                 indeterminate={
                   selectedTalents.length > 0 &&
-                  selectedTalents.length < excludeCandidates.length
+                  selectedTalents.length < availableTalents.length
                 }
-                onChange={handleSelectAll}
-                sx={{ ml: 1 }}
+                // onChange={handleSelectAll}
               />
               <Typography variant='caption'>Select All</Typography>
-            </Stack>
+            </CardActionArea>
           )}
           {talents.map(({ talent }) => (
             <Box
               key={talent.id}
               sx={{
-                opacity: candidates.find((c) => c.talent.id === talent.id)
+                opacity: nonRejectedCandidates.find(
+                  (c) => c.talent.id === talent.id
+                )
                   ? 0.5
                   : 1,
-                pointerEvents: candidates.find((c) => c.talent.id === talent.id)
+                pointerEvents: nonRejectedCandidates.find(
+                  (c) => c.talent.id === talent.id
+                )
                   ? 'none'
                   : 'auto',
               }}
@@ -135,12 +152,16 @@ export default function TalentGroupDialog({ open, onClose, onSubmit, group }) {
               <TalentCard
                 allowSelection
                 checked={
-                  !!candidates.find((c) => c.talent.id === talent.id) ||
-                  selectedTalents.includes(talent.id)
+                  !!nonRejectedCandidates.find(
+                    (c) => c.talent.id === talent.id
+                  ) || selectedTalents.includes(talent.id)
                 }
                 onToggleSelect={(e) => {
                   e.stopPropagation();
-                  if (candidates.find((c) => c.talent.id === talent.id)) return;
+                  if (
+                    nonRejectedCandidates.find((c) => c.talent.id === talent.id)
+                  )
+                    return;
                   if (selectedTalents.includes(talent.id)) {
                     setSelectedTalents((prev) =>
                       prev.filter((id) => id !== talent.id)

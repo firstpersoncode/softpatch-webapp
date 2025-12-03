@@ -161,7 +161,7 @@ export default function HeroSection() {
               spacing={3}
               sx={{ mt: 4 }}
             >
-              <Link href='/openings'>
+              <Link href='/talent'>
                 <Button
                   variant='contained'
                   size='large'

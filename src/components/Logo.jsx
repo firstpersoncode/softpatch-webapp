@@ -1,3 +1,4 @@
+import { APP_NAME } from '@/utils/constants';
 import { Box, Typography } from '@mui/material';
 import Image from 'next/image';
 
@@ -10,11 +11,17 @@ export default function Logo({ textColor = 'text.primary' }) {
         alignItems: 'center',
       }}
     >
-      <Image unoptimized src='/logo.png' alt='Softpatch' width={30} height={30} />
+      <Image
+        unoptimized
+        src='/logo.png'
+        alt={APP_NAME}
+        width={30}
+        height={30}
+      />
       <Typography
         sx={{ fontSize: 14, ml: 0.5, fontWeight: 600, color: textColor }}
       >
-        Softpatch
+        {APP_NAME}
       </Typography>
     </Box>
   );

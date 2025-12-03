@@ -120,7 +120,7 @@ export default function DualPlatformSection() {
                   </Box>
                 </Stack>
 
-                <Link href='/openings'>
+                <Link href='/talent'>
                   <Button
                     variant='contained'
                     size='large'

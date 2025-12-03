@@ -217,7 +217,7 @@ export default function WhyChooseUsSection() {
               spacing={3}
               sx={{ justifyContent: 'center', alignItems: 'center' }}
             >
-              <Link href='/openings'>
+              <Link href='/talent'>
                 <Button
                   variant='contained'
                   size='large'

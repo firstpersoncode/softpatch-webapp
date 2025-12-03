@@ -54,7 +54,7 @@ export default function HomeMenu() {
   const smallScreen = isTablet || isMobile;
   const isActive = (path) =>
     path === 'home'
-      ? pathname === '/talent'
+      ? pathname === '/talent/home'
       : pathname.split('/').includes(path);
 
   const handleDrawerToggle = () => {

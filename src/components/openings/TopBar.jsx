@@ -104,7 +104,7 @@ export default function TopBar() {
               >
                 <InfoOutlined sx={{ color: 'info.main' }} />
                 <Typography>
-                  <Link href='/talent'>
+                  <Link href='/talent/profile'>
                     <Typography
                       component='span'
                       sx={{

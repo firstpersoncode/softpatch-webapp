@@ -3,6 +3,7 @@ import 'react-quill-new/dist/quill.snow.css';
 import './globals.css';
 import Providers from '@/providers/Providers';
 import GlobalProvider from '@/providers/GlobalProvider';
+import { APP_NAME } from '@/utils/constants';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -15,7 +16,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: 'Softpatch - Intelligent Talent Sourcing & Screening Platform',
+  title: `${APP_NAME} - Intelligent Talent Sourcing & Screening Platform`,
   description:
     'Transform your hiring process with our all-in-one platform for sourcing, screening, and matching top talent. Featuring verified skill assessments, automated workflows, and intelligent job matching.',
 };

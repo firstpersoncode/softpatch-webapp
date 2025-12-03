@@ -7,21 +7,39 @@ import {
   IconButton,
   Stack,
 } from '@mui/material';
-import { MailOutline, Twitter, Instagram, Facebook } from '@mui/icons-material';
+import {
+  MailOutline,
+  Instagram,
+  Facebook,
+  X,
+} from '@mui/icons-material';
 import Logo from '@/components/Logo';
-import { THEME_PRIMARY_COLOR } from '@/utils/constants';
+import { APP_NAME, THEME_PRIMARY_COLOR } from '@/utils/constants';
+import Link from 'next/link';
 
 export default function Footer() {
   const footerLinks = {
     Platform: [
-      'For Job Seekers',
-      'For Companies',
-      'Skill Assessments',
-      'How It Works',
+      { label: 'For Job Seekers', href: '/talent' },
+      { label: 'For Recruiters', href: '/recruiter' },
     ],
-    Resources: ['Help Center', 'Blog', 'Case Studies', 'API Documentation'],
-    Company: ['About Us', 'Careers', 'Press', 'Partners'],
-    Legal: ['Privacy Policy', 'Terms of Service', 'Cookie Policy', 'GDPR'],
+    Resources: [
+      { label: 'Help Center', href: '/help' },
+      { label: 'Blog', href: '/blog' },
+      { label: 'Case Studies', href: '/case-studies' },
+      // { label: 'API Documentation', href: '/api-docs' },
+    ],
+    Company: [
+      { label: 'About Us', href: '/about' },
+      { label: 'Careers', href: '/careers' },
+      { label: 'Press', href: '/press' },
+      { label: 'Partners', href: '/partners' },
+    ],
+    Legal: [
+      { label: 'Privacy Policy', href: '/privacy-policy' },
+      { label: 'Terms of Service', href: '/terms-of-service' },
+      { label: 'GDPR', href: '/gdpr' },
+    ],
   };
 
   return (
@@ -31,11 +49,13 @@ export default function Footer() {
           {/* Company Info */}
           <Grid size={{ xs: 12, md: 4 }}>
             <Box sx={{ mb: 4 }}>
-              <Logo textColor='white' />
+              <Link href='/'>
+                <Logo textColor='white' />
+              </Link>
               <Typography
                 variant='body1'
                 sx={{
-                  mt: 3,
+                  mt: 2,
                   mb: 3,
                   color: 'rgba(255,255,255,0.8)',
                   lineHeight: 1.6,
@@ -47,50 +67,63 @@ export default function Footer() {
               </Typography>
 
               <Stack direction='row' spacing={2}>
-                <IconButton
-                  sx={{
-                    bgcolor: 'rgba(255,255,255,0.1)',
-                    color: 'white',
-                    '&:hover': {
-                      bgcolor: 'rgba(255,255,255,0.2)',
-                    },
-                  }}
+                <Link href={`mailto:${process.env.NEXT_PUBLIC_SUPPORT_EMAIL}`}>
+                  <IconButton
+                    sx={{
+                      bgcolor: 'rgba(255,255,255,0.1)',
+                      color: 'white',
+                      '&:hover': {
+                        bgcolor: 'rgba(255,255,255,0.2)',
+                      },
+                    }}
+                  >
+                    <MailOutline />
+                  </IconButton>
+                </Link>
+                <Link href='https://twitter.com' target='_blank'>
+                  <IconButton
+                    sx={{
+                      bgcolor: 'rgba(255,255,255,0.1)',
+                      color: 'white',
+                      '&:hover': {
+                        bgcolor: 'rgba(255,255,255,0.2)',
+                      },
+                    }}
+                  >
+                    <X />
+                  </IconButton>
+                </Link>
+
+                <Link href='https://facebook.com' target='_blank'>
+                  <IconButton
+                    sx={{
+                      bgcolor: 'rgba(255,255,255,0.1)',
+                      color: 'white',
+                      '&:hover': {
+                        bgcolor: 'rgba(255,255,255,0.2)',
+                      },
+                    }}
+                  >
+                    <Facebook />
+                  </IconButton>
+                </Link>
+
+                <Link
+                  href='https://instagram.com'
+                  target='_blank'
                 >
-                  <MailOutline />
-                </IconButton>
-                <IconButton
-                  sx={{
-                    bgcolor: 'rgba(255,255,255,0.1)',
-                    color: 'white',
-                    '&:hover': {
-                      bgcolor: 'rgba(255,255,255,0.2)',
-                    },
-                  }}
-                >
-                  <Twitter />
-                </IconButton>
-                <IconButton
-                  sx={{
-                    bgcolor: 'rgba(255,255,255,0.1)',
-                    color: 'white',
-                    '&:hover': {
-                      bgcolor: 'rgba(255,255,255,0.2)',
-                    },
-                  }}
-                >
-                  <Facebook />
-                </IconButton>
-                <IconButton
-                  sx={{
-                    bgcolor: 'rgba(255,255,255,0.1)',
-                    color: 'white',
-                    '&:hover': {
-                      bgcolor: 'rgba(255,255,255,0.2)',
-                    },
-                  }}
-                >
-                  <Instagram />
-                </IconButton>
+                  <IconButton
+                    sx={{
+                      bgcolor: 'rgba(255,255,255,0.1)',
+                      color: 'white',
+                      '&:hover': {
+                        bgcolor: 'rgba(255,255,255,0.2)',
+                      },
+                    }}
+                  >
+                    <Instagram />
+                  </IconButton>
+                </Link>
               </Stack>
             </Box>
           </Grid>
@@ -110,20 +143,21 @@ export default function Footer() {
               </Typography>
               <Stack spacing={1}>
                 {links.map((link) => (
-                  <Typography
-                    key={link}
-                    variant='body2'
-                    sx={{
-                      color: 'rgba(255,255,255,0.7)',
-                      cursor: 'pointer',
-                      '&:hover': {
-                        color: 'white',
-                      },
-                      transition: 'color 0.2s ease',
-                    }}
-                  >
-                    {link}
-                  </Typography>
+                  <Link key={link.href} href={link.href}>
+                    <Typography
+                      variant='body2'
+                      sx={{
+                        color: 'rgba(255,255,255,0.7)',
+                        cursor: 'pointer',
+                        '&:hover': {
+                          color: 'white',
+                        },
+                        transition: 'color 0.2s ease',
+                      }}
+                    >
+                      {link.label}
+                    </Typography>
+                  </Link>
                 ))}
               </Stack>
             </Grid>
@@ -138,7 +172,7 @@ export default function Footer() {
             borderTop: '1px solid rgba(255,255,255,0.1)',
           }}
         >
-          <Grid container spacing={4} alignItems='center'>
+          <Grid container spacing={4} alignItems='flex-end'>
             <Grid size={{ xs: 12, md: 6 }}>
               <Typography
                 variant='h6'
@@ -200,8 +234,9 @@ export default function Footer() {
               color: 'rgba(255,255,255,0.6)',
             }}
           >
-            © 2025 Softpatch. All rights reserved. | Made with ❤️ for better
-            hiring experiences.
+            © 2025 <Link href='/'>{APP_NAME}</Link>. All rights reserved.
+            <br />
+            Made with ❤️ for better hiring experiences.
           </Typography>
         </Box>
       </Container>

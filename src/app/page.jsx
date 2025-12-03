@@ -1,14 +1,8 @@
 import { Box } from '@mui/material';
 import HeroSection from '@/components/home/HeroSection';
-import RatingSection from '@/components/home/RatingSection';
-import AntiCheatingSection from '@/components/home/AntiCheatingSection';
 import StatsSection from '@/components/home/StatsSection';
 import PartnersSection from '@/components/home/PartnersSection';
 import DualPlatformSection from '@/components/home/DualPlatformSection';
-import AutomatedHiringSection from '@/components/home/AutomatedHiringSection';
-import JobSeekerBenefitsSection from '@/components/home/JobSeekerBenefitsSection';
-import ProfileMatchingSection from '@/components/home/ProfileMatchingSection';
-import AssessmentSection from '@/components/home/AssessmentSection';
 import ReviewsSection from '@/components/home/ReviewsSection';
 import WhyChooseUsSection from '@/components/home/WhyChooseUsSection';
 import Footer from '@/components/home/Footer';
@@ -19,12 +13,6 @@ export default function Home() {
       {/* Hero Section */}
       <HeroSection />
 
-      {/* Rating Section */}
-      <RatingSection />
-
-      {/* Anti-Cheating Section */}
-      <AntiCheatingSection />
-
       {/* Stats Section */}
       <StatsSection />
 
@@ -33,18 +21,6 @@ export default function Home() {
 
       {/* Dual User Platform Section */}
       <DualPlatformSection />
-
-      {/* Automated Hiring Section */}
-      <AutomatedHiringSection />
-
-      {/* Job Seeker Benefits Section */}
-      <JobSeekerBenefitsSection />
-
-      {/* Profile Matching Section */}
-      <ProfileMatchingSection />
-
-      {/* Assessment Section */}
-      <AssessmentSection />
 
       {/* Reviews Section */}
       <ReviewsSection />

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import Logo from './Logo';
 import { ArrowBack } from '@mui/icons-material';
 
-export default function Header({ logoHref = "/", actions, onBack }) {
+export default function Header({ logoHref = '/', actions, onBack }) {
   return (
     <Box
       component='header'
@@ -21,21 +21,18 @@ export default function Header({ logoHref = "/", actions, onBack }) {
       }}
     >
       {onBack && (
-        <IconButton
-          onClick={onBack}
-          size="small"
-        >
+        <IconButton onClick={onBack} size='small'>
           <ArrowBack />
         </IconButton>
       )}
-      <Button
-        variant='text'
-        component={Link}
-        href={logoHref}
-        sx={{ minWidth: 'auto', textTransform: 'none', p: 0 }}
-      >
-        <Logo />
-      </Button>
+      <Link href={logoHref}>
+        <Button
+          variant='text'
+          sx={{ minWidth: 'auto', textTransform: 'none', p: 0 }}
+        >
+          <Logo />
+        </Button>
+      </Link>
       <Box sx={{ flexGrow: 1 }} />
       {actions}
     </Box>

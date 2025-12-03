@@ -35,7 +35,7 @@ import ScheduleDialog from '@/components/recruiter/pipeline/ScheduleDialog';
 import AddLabelDialog from '@/components/recruiter/pipeline/AddLabelDialog';
 import ChangeStatusDialog from '@/components/recruiter/pipeline/ChangeStatusDialog';
 import ManageGroupsDialog from '@/components/recruiter/pipeline/ManageGroupsDialog';
-import LabelSelect from '@/components/recruiter/pipeline/LabelSelect';
+import LabelSelect from '@/components/recruiter/LabelSelect';
 import Dialog from '@/components/Dialog';
 import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
 import { format } from 'date-fns';

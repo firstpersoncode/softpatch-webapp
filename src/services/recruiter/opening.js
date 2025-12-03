@@ -2,25 +2,6 @@ import { BASE_API_URL } from '@/utils/constants';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
 
-async function getOpeningLabels() {
-  const res = await axios.get(`${BASE_API_URL}/recruiter/opening/labels`, {
-    withCredentials: true,
-  });
-
-  return res.data;
-}
-
-export const useGetOpeningLabels = ({ enabled }) => {
-  return useQuery({
-    queryKey: ['recruiter', 'opening', 'labels'],
-    queryFn: async () => {
-      return getOpeningLabels();
-    },
-    placeholderData: (prev) => prev,
-    enabled,
-  });
-};
-
 async function getOpenings(filters) {
   const qs = new URLSearchParams();
   if (filters.page) qs.append('page', filters.page);
@@ -163,7 +144,7 @@ export const useCreateOpening = () => {
         queryKey: ['recruiter', 'opening', 'list'],
       });
       queryClient.invalidateQueries({
-        queryKey: ['recruiter', 'opening', 'labels'],
+        queryKey: ['recruiter', 'agency', 'labels'],
       });
     },
   });
@@ -211,7 +192,7 @@ export const useUpdateOpening = () => {
         queryKey: ['recruiter', 'opening', 'list'],
       });
       queryClient.invalidateQueries({
-        queryKey: ['recruiter', 'opening', 'labels'],
+        queryKey: ['recruiter', 'agency', 'labels'],
       });
       queryClient.invalidateQueries({
         queryKey: ['recruiter', 'opening', 'detail', variables.id],

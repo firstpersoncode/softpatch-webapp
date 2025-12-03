@@ -280,7 +280,7 @@ export default async function JobPage({ params }) {
                     {job.title}
                   </Typography>
 
-                  {job.company?.name && (
+                  {job.company?.profile?.name && (
                     <Typography
                       variant='h6'
                       component='h2'
@@ -291,7 +291,7 @@ export default async function JobPage({ params }) {
                         // mb: 2,
                       }}
                     >
-                      at {job.company.name}
+                      at {job.company.profile.name}
                     </Typography>
                   )}
 
@@ -629,23 +629,23 @@ export default async function JobPage({ params }) {
               </Box>
 
               {/* Company Information (stacked, not side-by-side) */}
-              {job.company && (
+              {job.company?.profile && (
                 <Section title='Company' icon={<Business fontSize='small' />}>
                   <InfoItem
                     label='Company Name'
-                    value={job.company.name}
+                    value={job.company.profile.name}
                     icon={<Business fontSize='small' />}
                   />
                   <InfoItem
                     label='Contact Email'
-                    value={job.company.email}
+                    value={job.company.profile.email}
                     icon={<Email fontSize='small' />}
                   />
                   <InfoItem
                     label='Website'
                     value={
                       <Link
-                        href={job.company.website}
+                        href={job.company.profile.website}
                         target='_blank'
                         rel='noopener noreferrer'
                       >
@@ -658,7 +658,7 @@ export default async function JobPage({ params }) {
                             fontWeight: 600,
                           }}
                         >
-                          {job.company.website}
+                          {job.company.profile.website}
                         </Typography>
                       </Link>
                     }
@@ -669,7 +669,7 @@ export default async function JobPage({ params }) {
                     value={
                       <>
                         <Typography component='span' variant='body2'>
-                          {job.company.address}
+                          {job.company.profile.address}
                         </Typography>
                         <Divider
                           component='span'
@@ -688,7 +688,7 @@ export default async function JobPage({ params }) {
                             }}
                           />
                           <Typography component='span' variant='body2'>
-                            {job.company.country}
+                            {job.company.profile.country}
                           </Typography>
                         </Stack>
                       </>

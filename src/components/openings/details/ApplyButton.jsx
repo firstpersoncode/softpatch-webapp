@@ -107,7 +107,10 @@ export default function ApplyButton({ job }) {
         <Button
           fullWidth
           disabled={
-            userQuery.status === 'pending' || status === 'pending' || isApplied
+            userQuery.status === 'pending' ||
+            status === 'pending' ||
+            !talent ||
+            isApplied
           }
           variant='contained'
           color='primary'
@@ -125,7 +128,11 @@ export default function ApplyButton({ job }) {
           }
           endIcon={<Send />}
         >
-          {isApplied ? 'Applied' : 'Apply Now'}
+          {isApplied
+            ? 'Applied'
+            : talent
+            ? 'Apply Now'
+            : 'Only Talent Can Apply'}
         </Button>
       </Box>
 

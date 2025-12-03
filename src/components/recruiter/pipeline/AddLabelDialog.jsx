@@ -9,8 +9,7 @@ import {
   Stack,
   IconButton,
 } from '@mui/material';
-import { Close as CloseIcon } from '@mui/icons-material';
-import LabelSelect from '@/components/recruiter/home/LabelSelect';
+import LabelSelect from '../LabelSelect';
 import { useState } from 'react';
 import Dialog from '@/components/Dialog';
 

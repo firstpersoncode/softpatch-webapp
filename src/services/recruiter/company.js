@@ -45,6 +45,9 @@ export const useSwitchCompany = () => {
       queryClient.invalidateQueries({
         queryKey: ['recruiter', 'opening'],
       });
+      queryClient.invalidateQueries({
+        queryKey: ['recruiter', 'opening-pipeline'],
+      });
     },
   });
 };
@@ -62,6 +65,31 @@ export const useCreateCompany = () => {
   return useMutation({
     mutationFn: async (data) => {
       return createCompany(data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ['recruiter', 'company', 'list'],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ['recruiter', 'common', 'entity'],
+      });
+    },
+  });
+};
+
+async function updateCompany(data) {
+  const res = await axios.put(`${BASE_API_URL}/recruiter/company`, data, {
+    withCredentials: true,
+  });
+
+  return res.data;
+}
+
+export const useUpdateCompany = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (data) => {
+      return updateCompany(data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({

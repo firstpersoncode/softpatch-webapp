@@ -5,7 +5,7 @@ import {
   createFilterOptions,
 } from '@mui/material';
 import { forwardRef, useState } from 'react';
-import { useGetAssessmentLabels } from '@/services/recruiter/assessment';
+import { useGetAgencyLabels } from '@/services/recruiter/agency';
 
 const filter = createFilterOptions();
 
@@ -29,7 +29,7 @@ export default forwardRef(function LabelSelect(
     data: labels = [],
     status,
     error: _error,
-  } = useGetAssessmentLabels({ enabled: open });
+  } = useGetAgencyLabels({ enabled: open });
 
   const loading = open && status === 'pending';
   

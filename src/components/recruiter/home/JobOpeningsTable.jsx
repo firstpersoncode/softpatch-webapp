@@ -56,7 +56,7 @@ import FrameworkSelect from '@/components/FrameworkSelect';
 import { WORK_SETUP, JOB_ARRANGEMENTS } from '@/utils/constants';
 import { COUNTRIES } from '@/utils/countries';
 import Dialog from '@/components/Dialog';
-import LabelSelect from './LabelSelect';
+import LabelSelect from '../LabelSelect';
 import OpeningPipelineForm from './OpeningPipelineForm';
 
 export default function JobOpeningsTable() {

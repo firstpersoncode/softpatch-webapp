@@ -34,7 +34,7 @@ import {
   Clear,
 } from '@mui/icons-material';
 import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
-import LabelSelect from './LabelSelect';
+import LabelSelect from '../LabelSelect';
 
 export default function TalentGroupTable({ onCreate, onEdit, onDelete }) {
   const [anchorEl, setAnchorEl] = useState(null);

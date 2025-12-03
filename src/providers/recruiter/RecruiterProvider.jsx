@@ -10,9 +10,11 @@ import {
 } from './talentGroup';
 import { assessmentDefaultContext, useAssessmentProvider } from './assessment';
 import { openingPipelineDefaultContext, useOpeningPipelineProvider } from './openingPipeline';
+import { agencyDefaultContext, useAgencyProvider } from './agency';
 
 const defaultContext = {
   entity: entityDefaultContext,
+  agency: agencyDefaultContext,
   company: companyDefaultContext,
   opening: openingDefaultContext,
   openingPipeline: openingPipelineDefaultContext,
@@ -24,6 +26,9 @@ const RecruiterContext = createContext(defaultContext);
 
 export default function RecruiterProvider({ children }) {
   const entityContext = useEntityProvider();
+  const agencyContext = useAgencyProvider({
+    entity: entityContext,
+  });
   const companyContext = useCompanyProvider({
     entity: entityContext,
   });
@@ -41,6 +46,7 @@ export default function RecruiterProvider({ children }) {
     <RecruiterContext.Provider
       value={{
         entity: entityContext,
+        agency: agencyContext,
         company: companyContext,
         opening: openingContext,
         openingPipeline: openingPipelineContext,

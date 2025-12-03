@@ -30,7 +30,7 @@ import { useSnackbar } from 'notistack';
 import { useRouter, useParams } from 'next/navigation';
 import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
 import { useGlobalProvider } from '@/providers/GlobalProvider';
-import LabelSelect from '@/components/recruiter/assessment/LabelSelect';
+import LabelSelect from '@/components/recruiter/LabelSelect';
 
 const RichTextField = dynamic(() => import('@/components/RichTextField'), {
   ssr: false,

@@ -34,7 +34,7 @@ import {
   Delete as DeleteIcon,
 } from '@mui/icons-material';
 import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
-import LabelSelect from './LabelSelect';
+import LabelSelect from '../LabelSelect';
 import FrameworkSelect from '@/components/FrameworkSelect';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';

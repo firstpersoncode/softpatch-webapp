@@ -43,6 +43,7 @@ import LabeledInput from '@/components/LabeledInput';
 import { validateEmail } from '@/utils/helpers';
 import Dialog from '@/components/Dialog';
 import { useSignOut } from '@/services/session';
+import { useSwitchAgency } from '@/services/recruiter/agency';
 
 export default function HomeMenu() {
   const {
@@ -50,6 +51,7 @@ export default function HomeMenu() {
   } = useGlobalProvider();
   const {
     entity: { query: entityQuery, data: entity },
+    agency: { query: agencyQuery, data: agencies },
     company: { query: companyQuery, data: companies },
   } = useRecruiterProvider();
   const theme = useTheme();
@@ -57,9 +59,13 @@ export default function HomeMenu() {
   const isTablet = useMediaQuery(theme.breakpoints.between('sm', 'md'));
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profileMenuRef, setProfileMenuRef] = useState(null);
+  const [agencyMenuRef, setAgencyMenuRef] = useState(null);
+  const [inviteMemberDialogOpen, setInviteMemberDialogOpen] = useState(false);
   const [companyMenuRef, setCompanyMenuRef] = useState(null);
   const [newCompanyDialogOpen, setNewCompanyDialogOpen] = useState(false);
   const router = useRouter();
+
+  const switchAgency = useSwitchAgency();
   const switchCompany = useSwitchCompany();
   const createCompany = useCreateCompany();
   const signOut = useSignOut();
@@ -69,6 +75,126 @@ export default function HomeMenu() {
   const handleDrawerToggle = () => {
     setMobileOpen(!mobileOpen);
   };
+
+  const agencyList = useMemo(() => {
+    if (!agencies?.length) return [];
+    return agencies || [];
+  }, [agencies]);
+
+  const agencyMenu = (
+    <Popover
+      anchorEl={agencyMenuRef}
+      open={!!agencyMenuRef}
+      anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+      // transformOrigin={{ vertical: 'top', horizontal: 'left' }}
+      onClose={() => setAgencyMenuRef(null)}
+    >
+      {agencyQuery.status === 'pending' && (
+        <ListItem
+          disablePadding
+          sx={{
+            borderRadius: '8px',
+            overflow: 'hidden',
+          }}
+        >
+          <ListItemButton
+            disabled
+            sx={{
+              py: 1.2,
+              borderRadius: '8px',
+              backgroundColor: 'transparent',
+              justifyContent: 'center',
+            }}
+          >
+            <CircularProgress size={20} />
+          </ListItemButton>
+        </ListItem>
+      )}
+      {/* Agency selection content */}
+      {agencyList.map((agency) => (
+        <ListItem
+          key={agency.id}
+          disablePadding
+          sx={{
+            borderRadius: '8px',
+            overflow: 'hidden',
+          }}
+        >
+          <ListItemButton
+            disabled={
+              !entity ||
+              entityQuery.status === 'pending' ||
+              agency.id === entity.agency.id
+            }
+            sx={{
+              py: 1.2,
+              borderRadius: '8px',
+              backgroundColor: 'transparent',
+              '&:hover': {
+                backgroundColor: 'grey.100',
+              },
+            }}
+            onClick={() => {
+              if (smallScreen) handleDrawerToggle();
+              setAgencyMenuRef(null);
+              switchAgency.mutateAsync(agency.id);
+              // router.replace(`/recruiter/home?agency=${agency.id}`);
+            }}
+          >
+            <ListItemText
+              primary={agency.profile?.name ?? 'Unnamed Agency'}
+              primaryTypographyProps={{
+                fontWeight: 500,
+                fontSize: '0.875rem',
+                color: 'text.primary',
+              }}
+            />
+          </ListItemButton>
+        </ListItem>
+      ))}
+      <ListItem
+        disablePadding
+        sx={{
+          borderRadius: '8px',
+          overflow: 'hidden',
+        }}
+      >
+        <ListItemButton
+          sx={{
+            py: 1.2,
+            borderRadius: '8px',
+            backgroundColor: 'transparent',
+            '&:hover': {
+              backgroundColor: 'grey.100',
+            },
+          }}
+          onClick={() => {
+            if (smallScreen) handleDrawerToggle();
+            setAgencyMenuRef(null);
+            setInviteMemberDialogOpen(true);
+          }}
+        >
+          <ListItemIcon sx={{ minWidth: { xs: 40, sm: 25 } }}>
+            <Add
+              fontSize='small'
+              sx={{
+                color: 'text.secondary',
+              }}
+            />
+          </ListItemIcon>
+          <ListItemText
+            primary='Invite Member'
+            primaryTypographyProps={{
+              fontWeight: 500,
+              fontSize: '0.85rem',
+              color: 'text.secondary',
+              fontStyle: 'italic',
+            }}
+          />
+        </ListItemButton>
+      </ListItem>
+    </Popover>
+  );
 
   const companyList = useMemo(() => {
     if (!companies?.length) return [];
@@ -136,7 +262,7 @@ export default function HomeMenu() {
             }}
           >
             <ListItemText
-              primary={company.name}
+              primary={company.profile?.name ?? 'Unnamed Company'}
               primaryTypographyProps={{
                 fontWeight: 500,
                 fontSize: '0.875rem',
@@ -244,6 +370,112 @@ export default function HomeMenu() {
           />
         </ListItemButton>
       </ListItem>
+
+      <ListItem
+        disablePadding
+        sx={{
+          borderRadius: '8px',
+          overflow: 'hidden',
+        }}
+      >
+        <ListItemButton
+          disabled={!entity || entityQuery.status === 'pending'}
+          LinkComponent={Link}
+          href='/recruiter/profile/agency'
+          sx={{
+            py: 1.2,
+            borderRadius: '8px',
+            backgroundColor: 'transparent',
+            '&:hover': {
+              backgroundColor: 'grey.100',
+            },
+          }}
+          onClick={
+            smallScreen
+              ? () => {
+                  handleDrawerToggle();
+                  setProfileMenuRef(null);
+                }
+              : undefined
+          }
+        >
+          <ListItemIcon sx={{ minWidth: { xs: 40, sm: 25 } }}>
+            {entityQuery.status === 'pending' ? (
+              <CircularProgress size={20} />
+            ) : (
+              <Business
+                fontSize='small'
+                sx={{
+                  width: { xs: undefined, sm: 16 },
+                  height: { xs: undefined, sm: 16 },
+                  color: 'text.secondary',
+                }}
+              />
+            )}
+          </ListItemIcon>
+          <ListItemText
+            primary='Agency Info'
+            primaryTypographyProps={{
+              fontWeight: 500,
+              fontSize: { xs: '0.875rem', sm: '0.8rem' },
+              color: 'text.primary',
+            }}
+          />
+        </ListItemButton>
+      </ListItem>
+
+      <ListItem
+        disablePadding
+        sx={{
+          borderRadius: '8px',
+          overflow: 'hidden',
+        }}
+      >
+        <ListItemButton
+          disabled={!entity || entityQuery.status === 'pending'}
+          LinkComponent={Link}
+          href='/recruiter/profile/company'
+          sx={{
+            py: 1.2,
+            borderRadius: '8px',
+            backgroundColor: 'transparent',
+            '&:hover': {
+              backgroundColor: 'grey.100',
+            },
+          }}
+          onClick={
+            smallScreen
+              ? () => {
+                  handleDrawerToggle();
+                  setProfileMenuRef(null);
+                }
+              : undefined
+          }
+        >
+          <ListItemIcon sx={{ minWidth: { xs: 40, sm: 25 } }}>
+            {entityQuery.status === 'pending' ? (
+              <CircularProgress size={20} />
+            ) : (
+              <Business
+                fontSize='small'
+                sx={{
+                  width: { xs: undefined, sm: 16 },
+                  height: { xs: undefined, sm: 16 },
+                  color: 'text.secondary',
+                }}
+              />
+            )}
+          </ListItemIcon>
+          <ListItemText
+            primary='Company Info'
+            primaryTypographyProps={{
+              fontWeight: 500,
+              fontSize: { xs: '0.875rem', sm: '0.8rem' },
+              color: 'text.primary',
+            }}
+          />
+        </ListItemButton>
+      </ListItem>
     </>
   );
 
@@ -255,6 +487,85 @@ export default function HomeMenu() {
         flexDirection: { xs: 'column', sm: 'row' },
       }}
     >
+      <ListItem
+        disablePadding
+        sx={{
+          mb: 1,
+          borderRadius: '8px',
+          border: '1px solid',
+          borderColor: 'grey.300',
+          flexBasis: 'content',
+          borderWidth: {
+            xs: 1,
+            sm: 0,
+          },
+          overflow: 'hidden',
+          position: {
+            xs: 'absolute',
+            sm: 'static',
+          },
+          bottom: {
+            xs: '115px',
+            sm: 'auto',
+          },
+          right: {
+            xs: 0,
+            sm: 'auto',
+          },
+        }}
+      >
+        <ListItemButton
+          disabled={!entity || entityQuery.status === 'pending'}
+          // LinkComponent={Link}
+          // href='/recruiter/companies'
+          sx={{
+            py: 1.2,
+            borderRadius: '8px',
+            backgroundColor: 'transparent',
+            '&:hover': {
+              backgroundColor: 'grey.100',
+            },
+          }}
+          // onClick={smallScreen ? handleDrawerToggle : undefined}
+          onClick={(e) => {
+            setAgencyMenuRef((v) => (v ? null : e.currentTarget));
+          }}
+        >
+          <ListItemIcon sx={{ minWidth: { xs: 40, sm: 25 } }}>
+            {entityQuery.status === 'pending' ? (
+              <CircularProgress size={20} />
+            ) : (
+              <Business
+                fontSize='small'
+                sx={{
+                  color: 'text.secondary',
+                }}
+              />
+            )}
+          </ListItemIcon>
+          <ListItemText
+            primary={entity?.agency?.profile?.name || 'Select Agency'}
+            primaryTypographyProps={{
+              fontWeight: 500,
+              fontSize: '0.875rem',
+              color: 'text.primary',
+              // minWidth: '120px',
+              maxWidth: '120px',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              noWrap: true,
+            }}
+          />
+          <ArrowDropDown
+            sx={{
+              color: 'text.secondary',
+              transform: !!agencyMenuRef ? 'rotate(180deg)' : 'rotate(0deg)',
+              transition: 'transform 0.2s ease-in-out',
+            }}
+          />
+        </ListItemButton>
+      </ListItem>
+
       <ListItem
         disablePadding
         sx={{
@@ -301,7 +612,7 @@ export default function HomeMenu() {
         </ListItemButton>
       </ListItem>
 
-       <ListItem
+      <ListItem
         disablePadding
         sx={{
           mb: 1,
@@ -346,7 +657,6 @@ export default function HomeMenu() {
           />
         </ListItemButton>
       </ListItem>
-
 
       <ListItem
         disablePadding
@@ -405,7 +715,7 @@ export default function HomeMenu() {
             )}
           </ListItemIcon>
           <ListItemText
-            primary={entity?.company?.name || 'Select Company'}
+            primary={entity?.company?.profile?.name || 'Select Company'}
             primaryTypographyProps={{
               fontWeight: 500,
               fontSize: '0.875rem',
@@ -542,6 +852,19 @@ export default function HomeMenu() {
     </ListItem>
   );
 
+  const inviteMemberDialog = (
+    <Dialog
+      id='invite-member-dialog'
+      fullWidth
+      maxWidth='sm'
+      open={inviteMemberDialogOpen}
+      onClose={() => setInviteMemberDialogOpen(false)}
+    >
+      <DialogTitle>Invite Member</DialogTitle>
+      <DialogContent>Coming soon...</DialogContent>
+    </Dialog>
+  );
+
   const newCompanyDialog = (
     <Dialog
       id='new-company-dialog'
@@ -610,7 +933,8 @@ export default function HomeMenu() {
             {logOutButton}
           </Box>
         </Drawer>
-
+        {agencyMenu}
+        {inviteMemberDialog}
         {companyMenu}
         {newCompanyDialog}
       </>
@@ -625,6 +949,7 @@ export default function HomeMenu() {
       }}
     >
       {navigationContent}
+      {agencyMenu}
       {companyMenu}
 
       <Popover
@@ -638,6 +963,7 @@ export default function HomeMenu() {
         {logOutButton}
       </Popover>
 
+      {inviteMemberDialog}
       {newCompanyDialog}
     </Box>
   );

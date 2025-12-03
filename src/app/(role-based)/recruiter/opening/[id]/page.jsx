@@ -34,7 +34,7 @@ import { useRouter, useParams } from 'next/navigation';
 import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
 import { isEqual } from 'date-fns';
 import { useGlobalProvider } from '@/providers/GlobalProvider';
-import LabelSelect from '@/components/recruiter/home/LabelSelect';
+import LabelSelect from '@/components/recruiter/LabelSelect';
 
 const RichTextField = dynamic(() => import('@/components/RichTextField'), {
   ssr: false,

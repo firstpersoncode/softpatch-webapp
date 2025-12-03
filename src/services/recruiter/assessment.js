@@ -2,25 +2,6 @@ import { BASE_API_URL } from '@/utils/constants';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
 
-async function getAssessmentLabels() {
-  const res = await axios.get(`${BASE_API_URL}/recruiter/assessment/labels`, {
-    withCredentials: true,
-  });
-
-  return res.data;
-}
-
-export const useGetAssessmentLabels = ({ enabled }) => {
-  return useQuery({
-    queryKey: ['recruiter', 'assessments', 'labels'],
-    queryFn: async () => {
-      return getAssessmentLabels();
-    },
-    placeholderData: (prev) => prev,
-    enabled,
-  });
-};
-
 async function getAssessments(filters) {
   const qs = new URLSearchParams();
   if (filters.page) qs.append('page', filters.page);
@@ -166,7 +147,7 @@ export const useCreateAssessment = () => {
         queryKey: ['recruiter', 'assessments', 'list'],
       });
       queryClient.invalidateQueries({
-        queryKey: ['recruiter', 'assessments', 'labels'],
+        queryKey: ['recruiter', 'agency', 'labels'],
       });
     },
   });
@@ -216,7 +197,7 @@ export const useUpdateAssessment = () => {
         queryKey: ['recruiter', 'assessments', 'list'],
       });
       queryClient.invalidateQueries({
-        queryKey: ['recruiter', 'assessments', 'labels'],
+        queryKey: ['recruiter', 'agency', 'labels'],
       });
       queryClient.invalidateQueries({
         queryKey: ['recruiter', 'assessments', variables.id],

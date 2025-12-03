@@ -12,7 +12,7 @@ import {
 import ManageTalentsDialog from './ManageTalentsDialog';
 import TalentCard from './TalentCard';
 import Dialog from '@/components/Dialog';
-import LabelSelect from './LabelSelect';
+import LabelSelect from '../LabelSelect';
 import { useCreateTalentGroup } from '@/services/recruiter/talent-group';
 import { useSnackbar } from 'notistack';
 import TalentDetails from '../TalentDetails';

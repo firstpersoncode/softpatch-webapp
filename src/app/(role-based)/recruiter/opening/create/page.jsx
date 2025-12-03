@@ -29,7 +29,7 @@ import { useCreateOpening } from '@/services/recruiter/opening';
 import { useSnackbar } from 'notistack';
 import { useRouter } from 'next/navigation';
 import { useGlobalProvider } from '@/providers/GlobalProvider';
-import LabelSelect from '@/components/recruiter/home/LabelSelect';
+import LabelSelect from '@/components/recruiter/LabelSelect';
 const RichTextField = dynamic(() => import('@/components/RichTextField'), {
   ssr: false,
 });

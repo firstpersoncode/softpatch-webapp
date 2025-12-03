@@ -2,25 +2,6 @@ import { BASE_API_URL } from '@/utils/constants';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
 
-async function getTalentGroupLabels() {
-  const res = await axios.get(`${BASE_API_URL}/recruiter/talent-group/labels`, {
-    withCredentials: true,
-  });
-
-  return res.data;
-}
-
-export const useGetTalentGroupLabels = ({ enabled }) => {
-  return useQuery({
-    queryKey: ['recruiter', 'talent-group', 'labels'],
-    queryFn: async () => {
-      return getTalentGroupLabels();
-    },
-    placeholderData: (prev) => prev,
-    enabled,
-  });
-};
-
 async function getTalentGroups(filters) {
   const qs = new URLSearchParams();
   if (filters.page) qs.append('page', filters.page);
@@ -197,7 +178,7 @@ export const useCreateTalentGroup = () => {
         queryKey: ['recruiter', 'talent-group', 'list'],
       });
       queryClient.invalidateQueries({
-        queryKey: ['recruiter', 'talent-group', 'labels'],
+        queryKey: ['recruiter', 'agency', 'labels'],
       });
     },
   });
@@ -222,7 +203,7 @@ export const useUpdateTalentGroup = () => {
         queryKey: ['recruiter', 'talent-group', 'list'],
       });
       queryClient.invalidateQueries({
-        queryKey: ['recruiter', 'talent-group', 'labels'],
+        queryKey: ['recruiter', 'agency', 'labels'],
       });
       // queryClient.invalidateQueries({
       //   queryKey: ['recruiter', 'talent-group', variables.id],

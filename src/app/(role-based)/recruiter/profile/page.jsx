@@ -9,12 +9,11 @@ import {
   Container,
   Skeleton,
 } from '@mui/material';
-import { Business, Info } from '@mui/icons-material';
+import { Info } from '@mui/icons-material';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSnackbar } from 'notistack';
 import { useGlobalProvider } from '@/providers/GlobalProvider';
 import { useRouter } from 'next/navigation';
-import CountrySelect from '@/components/CountrySelect';
 import { useSaveProfile } from '@/services/recruiter/profile';
 import FormSection from '@/components/FormSection';
 import LabeledInput from '@/components/LabeledInput';
@@ -36,17 +35,11 @@ export default function Profile() {
   const router = useRouter();
 
   const profile = useMemo(() => entity?.profile || null, [entity?.profile]);
-  const company = useMemo(() => entity?.company || null, [entity?.company]);
 
   const [form, setForm] = useState({
     name: '',
     title: '',
     contact_email: '',
-    company_name: '',
-    company_website: '',
-    company_email: '',
-    company_address: '',
-    company_country: '',
   });
 
   const [errors, setErrors] = useState({});
@@ -68,28 +61,6 @@ export default function Profile() {
       errs.contact_email = 'Invalid email address';
     }
 
-    if (!form.company_name || form.company_name.trim() === '') {
-      errs.company_name = 'Required';
-    }
-
-    if (!form.company_email || form.company_email.trim() === '') {
-      errs.company_email = 'Required';
-    } else if (!validateEmail(form.company_email.trim())) {
-      errs.company_email = 'Invalid email address';
-    }
-
-    if (form.company_website && form.company_website.trim() !== '') {
-      try {
-        new URL(form.company_website.trim());
-      } catch (e) {
-        errs.company_website = 'Invalid URL';
-      }
-    }
-
-    if (!form.company_country || form.company_country.trim() === '') {
-      errs.company_country = 'Required';
-    }
-
     setErrors(errs);
 
     return Object.keys(errs).length === 0;
@@ -106,14 +77,6 @@ export default function Profile() {
         name: form.name.trim(),
         title: form.title ? form.title.trim() : '',
         contact_email: form.contact_email.trim(),
-        company: {
-          ...(company?.id ? { id: company.id } : {}),
-          name: form.company_name.trim(),
-          website: form.company_website ? form.company_website.trim() : '',
-          email: form.company_email.trim(),
-          address: form.company_address ? form.company_address.trim() : '',
-          country: form.company_country.trim(),
-        },
       });
       enqueueSnackbar('Profile updated successfully', { variant: 'success' });
       handleBack();
@@ -124,24 +87,7 @@ export default function Profile() {
     } finally {
       setSubmitting(false);
     }
-  }, [enqueueSnackbar, company?.id, form, handleBack, saveProfile, validation]);
-
-  useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      const qs = new URLSearchParams(window.location.search);
-      const fieldId = qs.get('field');
-      if (fieldId) {
-        const field = document.getElementById(fieldId);
-        if (field) {
-          field.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-      }
-    }, 100);
-
-    return () => {
-      clearTimeout(timeoutId);
-    };
-  }, []);
+  }, [enqueueSnackbar, form, handleBack, saveProfile, validation]);
 
   useEffect(() => {
     if (!user) return;
@@ -156,17 +102,8 @@ export default function Profile() {
       contact_email: profile?.contact_email
         ? profile.contact_email
         : user.email || '',
-      ...(company
-        ? {
-            company_name: company.name || '',
-            company_website: company.website || '',
-            company_email: company.email || '',
-            company_address: company.address || '',
-            company_country: company.country || '',
-          }
-        : {}),
     }));
-  }, [company, profile, user]);
+  }, [profile, user]);
 
   useEffect(() => {
     const checkSession = createCheckSession({
@@ -303,162 +240,6 @@ export default function Profile() {
                   }}
                   error={Boolean(errors.contact_email)}
                   helperText={errors.contact_email}
-                />
-              )}
-            </LabeledInput>
-          </Grid>
-        </Grid>
-      </FormSection>
-
-      <FormSection
-        title='Company Information'
-        icon={<Business color='primary' fontSize='small' />}
-      >
-        <Grid container spacing={3}>
-          <Grid size={{ xs: 12, md: 6 }}>
-            <LabeledInput label='Company Name' required>
-              {!entity || entityQuery.status === 'pending' ? (
-                <Skeleton variant='rectangular' sx={{ height: 40 }} />
-              ) : (
-                <TextField
-                  id='company_name'
-                  name='company_name'
-                  fullWidth
-                  size='small'
-                  placeholder='Enter your company name'
-                  value={form.company_name}
-                  onChange={(e) => {
-                    setForm((prev) => ({
-                      ...prev,
-                      company_name: e.target.value,
-                    }));
-                    setErrors((prev) => ({
-                      ...prev,
-                      company_name: undefined,
-                    }));
-                  }}
-                  error={Boolean(errors.company_name)}
-                  helperText={errors.company_name}
-                />
-              )}
-            </LabeledInput>
-          </Grid>
-
-          <Grid size={{ xs: 12, md: 6 }}>
-            <LabeledInput label='Company Website'>
-              {!entity || entityQuery.status === 'pending' ? (
-                <Skeleton variant='rectangular' sx={{ height: 40 }} />
-              ) : (
-                <TextField
-                  id='company_website'
-                  name='company_website'
-                  fullWidth
-                  size='small'
-                  placeholder='Enter your company website'
-                  value={form.company_website}
-                  onChange={(e) => {
-                    setForm((prev) => ({
-                      ...prev,
-                      company_website: e.target.value,
-                    }));
-                    setErrors((prev) => ({
-                      ...prev,
-                      company_website: undefined,
-                    }));
-                  }}
-                  error={Boolean(errors.company_website)}
-                  helperText={errors.company_website}
-                />
-              )}
-            </LabeledInput>
-          </Grid>
-
-          <Grid size={{ xs: 12, md: 6 }}>
-            <LabeledInput label='Company Email' required>
-              {!entity || entityQuery.status === 'pending' ? (
-                <Skeleton variant='rectangular' sx={{ height: 40 }} />
-              ) : (
-                <TextField
-                  id='company_email'
-                  name='company_email'
-                  type='email'
-                  fullWidth
-                  size='small'
-                  placeholder='Enter your company email'
-                  value={form.company_email}
-                  onChange={(e) => {
-                    setForm((prev) => ({
-                      ...prev,
-                      company_email: e.target.value,
-                    }));
-                    setErrors((prev) => ({
-                      ...prev,
-                      company_email: undefined,
-                    }));
-                  }}
-                  error={Boolean(errors.company_email)}
-                  helperText={errors.company_email}
-                />
-              )}
-            </LabeledInput>
-          </Grid>
-
-          <Grid size={{ xs: 12, md: 6 }}>
-            <LabeledInput label='Company Country' required>
-              {!entity || entityQuery.status === 'pending' ? (
-                <Skeleton variant='rectangular' sx={{ height: 40 }} />
-              ) : (
-                <CountrySelect
-                  id='company_country'
-                  name='company_country'
-                  textFieldProps={{
-                    id: 'company_country',
-                    name: 'company_country',
-                  }}
-                  fullWidth
-                  size='small'
-                  placeholder='Select your company country'
-                  value={form.company_country}
-                  onChange={(_, v) => {
-                    setForm((prev) => ({ ...prev, company_country: v.label }));
-                    setErrors((prev) => ({
-                      ...prev,
-                      company_country: undefined,
-                    }));
-                  }}
-                  error={Boolean(errors.company_country)}
-                  helperText={errors.company_country}
-                />
-              )}
-            </LabeledInput>
-          </Grid>
-
-          <Grid size={{ xs: 12 }}>
-            <LabeledInput label='Company Address'>
-              {!entity || entityQuery.status === 'pending' ? (
-                <Skeleton variant='rectangular' sx={{ height: 40 }} />
-              ) : (
-                <TextField
-                  id='company_address'
-                  name='company_address'
-                  fullWidth
-                  multiline
-                  minRows={3}
-                  size='small'
-                  placeholder='Enter your company address'
-                  value={form.company_address}
-                  onChange={(e) => {
-                    setForm((prev) => ({
-                      ...prev,
-                      company_address: e.target.value,
-                    }));
-                    setErrors((prev) => ({
-                      ...prev,
-                      company_address: undefined,
-                    }));
-                  }}
-                  error={Boolean(errors.company_address)}
-                  helperText={errors.company_address}
                 />
               )}
             </LabeledInput>

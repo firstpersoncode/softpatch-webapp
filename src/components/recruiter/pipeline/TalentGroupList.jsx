@@ -19,7 +19,7 @@ import {
 } from '@mui/material';
 import { Search as SearchIcon, Clear } from '@mui/icons-material';
 import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
-import LabelSelect from './LabelSelect';
+import LabelSelect from '../LabelSelect';
 
 export default function TalentGroupList({ onClickGroup }) {
   const [searchTerm, setSearchTerm] = useState('');

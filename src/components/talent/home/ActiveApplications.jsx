@@ -21,7 +21,9 @@ const getStatus = (status) => {
   switch (status) {
     case 'pending':
       return { label: 'Pending', color: 'warning' };
-    case 'review':
+    case 'confirmed':
+      return { label: 'Application accepted', color: 'info' };
+    case 'reviewed':
       return { label: 'Under Review', color: 'info' };
     case 'interview':
       return { label: 'Interview', color: 'primary' };
@@ -31,10 +33,10 @@ const getStatus = (status) => {
       return { label: 'Shortlisted', color: 'success' };
     case 'offered':
       return { label: 'Offered', color: 'success' };
-    case 'rejected':
+    case 'dismissed':
       return { label: 'Rejected', color: 'error' };
     default:
-      return { label: 'Unknown', color: 'default' };
+      return { label: 'Under Review', color: 'info' };
   }
 };
 
@@ -132,7 +134,7 @@ const ActiveApplications = ({
                           {opening.title}
                         </Typography>
                         <Typography variant='body2' color='text.secondary'>
-                          {opening.company.name}
+                          {opening.company.profile.name}
                         </Typography>
                       </Grid>
                       <Grid size={{ xs: 4 }} sx={{ textAlign: 'right' }}>

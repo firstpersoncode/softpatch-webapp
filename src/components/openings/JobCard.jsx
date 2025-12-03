@@ -165,7 +165,7 @@ export default function JobCard({ job }) {
                   fontSize: '.8rem',
                 }}
               >
-                {job.company.name}
+                {job.company.profile.name}
               </Typography>
             </Box>
 

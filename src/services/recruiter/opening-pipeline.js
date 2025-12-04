@@ -58,9 +58,16 @@ export const useGetPipelineByOpeningId = ({ openingId, enabled }) => {
   });
 };
 
-async function getOpeningPipelineCandidates(id) {
+async function getOpeningPipelineCandidates(id, filters) {
+  const qs = new URLSearchParams();
+  if (filters.labels && filters.labels.length > 0) {
+    qs.append('labels', filters.labels.map((f) => f.id).join(','));
+  }
+  if (filters.groups && filters.groups.length > 0) {
+    qs.append('groups', filters.groups.map((f) => f.id).join(','));
+  }
   const res = await axios.get(
-    `${BASE_API_URL}/recruiter/opening-pipeline/${id}/candidates`,
+    `${BASE_API_URL}/recruiter/opening-pipeline/${id}/candidates?${qs.toString()}`,
     {
       withCredentials: true,
     }
@@ -80,29 +87,7 @@ export const useGetOpeningPipelineCandidates = ({ id, filters, enabled }) => {
       filters.groups.map((f) => f.id).join(','),
     ],
     queryFn: async () => {
-      return getOpeningPipelineCandidates(id);
-    },
-    // placeholderData: (prev) => prev,
-    enabled,
-  });
-};
-
-async function getOpeningPipelineLabels(id) {
-  const res = await axios.get(
-    `${BASE_API_URL}/recruiter/opening-pipeline/${id}/labels`,
-    {
-      withCredentials: true,
-    }
-  );
-
-  return res.data;
-}
-
-export const useGetOpeningPipelineLabels = ({ id, enabled }) => {
-  return useQuery({
-    queryKey: ['recruiter', 'opening-pipeline', id, 'labels'],
-    queryFn: async () => {
-      return getOpeningPipelineLabels(id);
+      return getOpeningPipelineCandidates(id, filters);
     },
     // placeholderData: (prev) => prev,
     enabled,
@@ -356,7 +341,7 @@ export const useUpdateCandidateLabels = (id) => {
         queryKey: ['recruiter', 'opening-pipeline', id, 'candidates'],
       });
       queryClient.invalidateQueries({
-        queryKey: ['recruiter', 'opening-pipeline', id, 'labels'],
+        queryKey: ['recruiter', 'agency', 'labels'],
       });
     },
   });
@@ -399,7 +384,7 @@ export const useUpdateCandidateGroups = (id) => {
 async function addCandidateNote(id, candidateId, note) {
   const res = await axios.post(
     `${BASE_API_URL}/recruiter/opening-pipeline/${id}/candidate/${candidateId}/note`,
-    { note: { ...note, file: undefined } },
+    { ...note, file: undefined },
     {
       withCredentials: true,
     }

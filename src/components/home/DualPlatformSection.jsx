@@ -1,3 +1,5 @@
+'use client';
+
 import {
   Box,
   Container,
@@ -7,6 +9,7 @@ import {
   Card,
   Avatar,
   Stack,
+  useTheme,
 } from '@mui/material';
 import {
   WorkOutline,
@@ -16,6 +19,7 @@ import {
 import Link from 'next/link';
 
 export default function DualPlatformSection() {
+  const theme = useTheme();
   return (
     <Box sx={{ py: 8, bgcolor: 'white' }}>
       <Container maxWidth='lg'>
@@ -51,7 +55,7 @@ export default function DualPlatformSection() {
             <Card
               sx={{
                 p: 4,
-                background: 'linear-gradient(135deg, #ff6b6b 0%, #ff8e8e 100%)',
+                background: `linear-gradient(135deg, ${theme.palette.secondary.main} 0%, #ffd395ff 100%)`,
                 color: 'white',
                 borderRadius: 4,
                 height: '100%',
@@ -126,7 +130,7 @@ export default function DualPlatformSection() {
                     size='large'
                     sx={{
                       bgcolor: 'white',
-                      color: '#ff6b6b',
+                      color: 'secondary.main',
                       fontWeight: 600,
                       '&:hover': {
                         bgcolor: 'rgba(255,255,255,0.9)',
@@ -145,7 +149,7 @@ export default function DualPlatformSection() {
             <Card
               sx={{
                 p: 4,
-                background: 'linear-gradient(135deg, #4ecdc4 0%, #44b5a8 100%)',
+                background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, #7beddfff 100%)`,
                 color: 'white',
                 borderRadius: 4,
                 height: '100%',
@@ -219,7 +223,7 @@ export default function DualPlatformSection() {
                     size='large'
                     sx={{
                       bgcolor: 'white',
-                      color: '#4ecdc4',
+                      color: 'primary.main',
                       fontWeight: 600,
                       '&:hover': {
                         bgcolor: 'rgba(255,255,255,0.9)',

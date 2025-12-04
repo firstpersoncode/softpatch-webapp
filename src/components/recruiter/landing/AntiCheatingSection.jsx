@@ -149,7 +149,7 @@ export default function AntiCheatingSection() {
                 fontWeight: 600,
                 boxShadow: '0 8px 25px rgba(102, 126, 234, 0.4)',
                 '&:hover': {
-                  bgcolor: '#5a67d8',
+                  bgcolor: '#26a69a',
                   transform: 'translateY(-2px)',
                   boxShadow: '0 12px 35px rgba(102, 126, 234, 0.6)',
                 },

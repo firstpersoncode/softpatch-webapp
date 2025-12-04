@@ -255,7 +255,7 @@ export default function SideBar() {
                     size='small'
                     sx={{
                       background:
-                        'linear-gradient(45deg, #FF6B6B 30%, #4ECDC4 90%)',
+                        `linear-gradient(45deg, ${theme.palette.secondary.main} 30%, #ffcaabff 90%)`,
                       color: 'white',
                       fontWeight: 500,
                     }}

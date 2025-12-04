@@ -169,6 +169,7 @@ export default function TalentGroupTable({ onCreate, onEdit, onDelete }) {
           size='large'
           disabled={isLoading}
           onClick={onCreate}
+          color='secondary'
           sx={{
             borderRadius: 2,
             textTransform: 'none',
@@ -228,7 +229,7 @@ export default function TalentGroupTable({ onCreate, onEdit, onDelete }) {
 
       {/* Table */}
       <TableContainer component={Paper} sx={{ borderRadius: 2 }}>
-        {talentGroupsQuery.isFetching && <LinearProgress />}
+        {talentGroupsQuery.isFetching && <LinearProgress color='secondary' />}
         <Table sx={{ opacity: talentGroupsQuery.isFetching ? 0.5 : 1 }}>
           <TableHead>
             <TableRow>
@@ -334,7 +335,7 @@ export default function TalentGroupTable({ onCreate, onEdit, onDelete }) {
                     <Chip
                       label={group.talents.length}
                       size='small'
-                      color={group.talents.length > 0 ? 'info' : 'default'}
+                      color={group.talents.length > 0 ? 'secondary' : 'default'}
                       sx={{ fontWeight: 600 }}
                     />
                   </TableCell>

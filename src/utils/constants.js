@@ -1,4 +1,4 @@
-import { format } from "date-fns";
+import { format } from 'date-fns';
 
 export const APP_NAME = 'Softpatch';
 export const BASE_API_URL =
@@ -10,13 +10,44 @@ export const YEARS = Array.from(
 );
 export const PROFILE_COMPLETER_STORAGE_KEY = 'profile_completer_data';
 export const THEME_PRIMARY_COLOR = '#6E8F59';
+export const THEME_SECONDARY_COLOR = '#af3400ff';
 // export const THEME_PRIMARY_COLOR = '#af25d1ff';
 
-export const WORK_SETUP = ["Remote", "Hybrid", "On-Site"];
+export const WORK_SETUP = ['Remote', 'Hybrid', 'On-Site'];
 export const JOB_ARRANGEMENTS = [
-  "Full time",
-  "Part time",
-  "Contract",
-  "Freelance",
+  'Full time',
+  'Part time',
+  'Contract',
+  'Freelance',
 ];
-export const SALARY_FREQUENCY = ["Yearly", "Monthly", "Weekly", "Daily", "Hourly", "Fixed"];
+export const SALARY_FREQUENCY = [
+  'Yearly',
+  'Monthly',
+  'Weekly',
+  'Daily',
+  'Hourly',
+  'Fixed',
+];
+
+export const getStatus = (status) => {
+  switch (status) {
+    case 'pending':
+      return { label: 'Pending', color: 'warning' };
+    case 'confirmed':
+      return { label: 'Application accepted', color: 'info' };
+    case 'reviewed':
+      return { label: 'Under Review', color: 'info' };
+    case 'interview':
+      return { label: 'Interview', color: 'primary' };
+    case 'assessment':
+      return { label: 'Assessment', color: 'primary' };
+    case 'shortlisted':
+      return { label: 'Shortlisted', color: 'success' };
+    case 'offered':
+      return { label: 'Offered', color: 'success' };
+    case 'dismissed':
+      return { label: 'Rejected', color: 'error' };
+    default:
+      return { label: 'Under Review', color: 'info' };
+  }
+};

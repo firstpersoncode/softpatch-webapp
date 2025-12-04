@@ -104,7 +104,7 @@ export default function TalentGroupDialog({ open, onClose, onSubmit, group }) {
       >
         <DialogTitle>{group?.name}</DialogTitle>
         {(talentGroupsQuery.isFetching || candidatesQuery.isFetching) && (
-          <LinearProgress />
+          <LinearProgress color='secondary' />
         )}
         <DialogContent>
           {availableTalents.length > 0 && (
@@ -123,6 +123,7 @@ export default function TalentGroupDialog({ open, onClose, onSubmit, group }) {
               }}
             >
               <Checkbox
+                color='secondary'
                 checked={selectedTalents.length === availableTalents.length}
                 indeterminate={
                   selectedTalents.length > 0 &&
@@ -184,6 +185,7 @@ export default function TalentGroupDialog({ open, onClose, onSubmit, group }) {
           <Button
             onClick={handleSubmit}
             variant='contained'
+            color='secondary'
             sx={{ textTransform: 'none' }}
             disabled={
               selectedTalents.length === 0 ||

@@ -100,7 +100,7 @@ export default function ReviewsSection() {
                     transform: 'translateY(-8px)',
                     boxShadow: '0 20px 60px rgba(0,0,0,0.15)',
                     borderColor:
-                      review.type === 'candidate' ? '#ff6b6b' : '#4ecdc4',
+                      review.type === 'candidate' ? 'secondary.main' : 'primary.main',
                   },
                 }}
               >
@@ -111,7 +111,7 @@ export default function ReviewsSection() {
                       height: 50,
                       mr: 2,
                       bgcolor:
-                        review.type === 'candidate' ? '#ff6b6b' : '#4ecdc4',
+                        review.type === 'candidate' ? 'secondary.main' : 'primary.main',
                       fontSize: '1.5rem',
                     }}
                   >
@@ -152,7 +152,7 @@ export default function ReviewsSection() {
                             ? '#ff6b6b20'
                             : '#4ecdc420',
                         color:
-                          review.type === 'candidate' ? '#ff6b6b' : '#4ecdc4',
+                          review.type === 'candidate' ? 'secondary.main' : 'primary.main',
                         fontWeight: 600,
                       }}
                     />
@@ -220,7 +220,7 @@ export default function ReviewsSection() {
             <Box sx={{ textAlign: 'center', flex: 1 }}>
               <Typography
                 variant='h5'
-                sx={{ fontWeight: 700, color: '#ff6b6b' }}
+                sx={{ fontWeight: 700, color: 'secondary.main' }}
               >
                 2,500+
               </Typography>
@@ -232,7 +232,7 @@ export default function ReviewsSection() {
             <Box sx={{ textAlign: 'center', flex: 1 }}>
               <Typography
                 variant='h5'
-                sx={{ fontWeight: 700, color: '#4ecdc4' }}
+                sx={{ fontWeight: 700, color: 'primary.main' }}
               >
                 500+
               </Typography>

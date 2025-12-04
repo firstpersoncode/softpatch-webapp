@@ -133,6 +133,7 @@ export default function EditGroupDialog({ open, group, onClose }) {
               autoFocus
               required
               sx={{ my: 1 }}
+              color='secondary'
             />
 
             <LabelSelect
@@ -158,6 +159,7 @@ export default function EditGroupDialog({ open, group, onClose }) {
                 onClick={() => setOpenManageTalents(true)}
                 variant='text'
                 sx={{ textTransform: 'none' }}
+                color='secondary'
               >
                 Add Talents
               </Button>
@@ -207,6 +209,7 @@ export default function EditGroupDialog({ open, group, onClose }) {
             variant='contained'
             sx={{ textTransform: 'none' }}
             disabled={submitting}
+            color='secondary'
           >
             {submitting ? 'Updating...' : 'Update Group'}
           </Button>

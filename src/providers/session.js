@@ -138,7 +138,6 @@ export function useSessionProvider({ urlHistory, otpVerification }) {
     if (savedOauthCb && savedOauthCb.trim() !== '') {
       try {
         const params = JSON.parse(savedOauthCb);
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         _setOauthCallbackParams(params);
       } catch (error) {
         console.error('Error parsing saved OAuth callback params:', error);

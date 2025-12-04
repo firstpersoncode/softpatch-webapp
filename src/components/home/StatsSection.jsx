@@ -48,14 +48,14 @@ export default function StatsSection() {
       icon: <Groups />,
       number: counters.hired.toLocaleString(),
       label: 'Hired Candidates',
-      color: '#ff6b6b',
+      color: 'secondary.main',
       bgColor: '#ffebee',
     },
     {
       icon: <Assessment />,
       number: counters.assessments.toLocaleString(),
       label: 'Assessments Taken',
-      color: '#4ecdc4',
+      color: 'primary.main',
       bgColor: '#e0f7fa',
     },
     {

@@ -6,17 +6,27 @@ import {
   DialogActions,
   Button,
   Typography,
-  IconButton,
   Stack,
   Box,
-  List,
-  ListItem,
   Divider,
+  Card,
 } from '@mui/material';
-import { Close as CloseIcon } from '@mui/icons-material';
 import Dialog from '@/components/Dialog';
+import { useMemo } from 'react';
+import { getStatus } from '@/utils/constants';
 
-export default function LogsDialog({ open, onClose, candidate, logs = [] }) {
+export default function LogsDialog({ open, onClose, candidate }) {
+  const logs = useMemo(() => {
+    if (!candidate?.notes) return [];
+    const res = candidate.notes.filter((log) => log.type === 'log');
+    return res.map((log) => ({
+      ...log,
+      owner: log.owner?.talent ?? log.owner?.recruiter,
+      content: log.data?.message || '',
+      logStatus: log.data?.status || 'info',
+    }));
+  }, [candidate]);
+
   const formatDate = (dateString) => {
     if (!dateString) return 'N/A';
     return new Date(dateString).toLocaleDateString('en-US', {
@@ -45,9 +55,7 @@ export default function LogsDialog({ open, onClose, candidate, logs = [] }) {
           alignItems='center'
           justifyContent='space-between'
         >
-          <Typography variant='h6'>
-            Activity Logs - {candidate?.name || ''}
-          </Typography>
+          <Typography variant='h6'>Activity Logs</Typography>
         </Stack>
       </DialogTitle>
       <DialogContent dividers>
@@ -56,49 +64,42 @@ export default function LogsDialog({ open, onClose, candidate, logs = [] }) {
             <Typography color='text.secondary'>No activity logs yet</Typography>
           </Box>
         ) : (
-          <List sx={{ py: 0 }}>
-            {logs.map((log, index) => (
-              <Box key={index}>
-                <ListItem
+          <Stack spacing={2}>
+            {logs.map((note) => (
+              <Card variant='outlined' key={note.id} sx={{ borderRadius: 1 }}>
+                <Box
                   sx={{
-                    px: 0,
-                    py: 2,
-                    flexDirection: 'column',
-                    alignItems: 'flex-start',
+                    height: 6,
+                    bgcolor: `${getStatus(note.logStatus).color}.main`,
+                  }}
+                />
+                <Box sx={{ py: 4, px: 2 }}>
+                  <Typography variant='body2' sx={{ whiteSpace: 'pre-wrap' }}>
+                    {note.content}
+                  </Typography>
+                </Box>
+
+                <Divider />
+
+                <Box
+                  sx={{
+                    p: 2,
+                    textAlign: 'right',
+                    bgcolor: 'grey.50',
                   }}
                 >
-                  <Stack spacing={0.5} sx={{ width: '100%' }}>
-                    <Typography variant='body2'>{log.description}</Typography>
-                    <Stack
-                      direction='row'
-                      spacing={1}
-                      sx={{ mt: 0.5 }}
-                      flexWrap='wrap'
-                    >
-                      <Typography variant='caption' color='text.secondary'>
-                        {formatDate(log.date)}
-                      </Typography>
-                      {log.owner && (
-                        <>
-                          <Typography variant='caption' color='text.secondary'>
-                            •
-                          </Typography>
-                          <Typography
-                            variant='caption'
-                            color='text.secondary'
-                            fontWeight={500}
-                          >
-                            {log.owner}
-                          </Typography>
-                        </>
-                      )}
-                    </Stack>
-                  </Stack>
-                </ListItem>
-                {index < logs.length - 1 && <Divider />}
-              </Box>
+                  <Typography
+                    variant='caption'
+                    color='text.secondary'
+                    sx={{ display: 'block', fontSize: '0.7rem' }}
+                  >
+                    {formatDate(note.created_at)} •{' '}
+                    {note.owner?.profile?.name ?? 'System'}
+                  </Typography>
+                </Box>
+              </Card>
             ))}
-          </List>
+          </Stack>
         )}
       </DialogContent>
       <DialogActions sx={{ px: 3, py: 2 }}>

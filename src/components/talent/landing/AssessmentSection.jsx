@@ -1,3 +1,5 @@
+'use client';
+
 import {
   Box,
   Container,
@@ -8,6 +10,7 @@ import {
   Avatar,
   Chip,
   Stack,
+  useTheme,
 } from '@mui/material';
 import {
   Assessment,
@@ -17,15 +20,15 @@ import {
   Engineering,
 } from '@mui/icons-material';
 import Link from 'next/link';
-import { THEME_PRIMARY_COLOR } from '@/utils/constants';
 
 export default function AssessmentSection() {
+  const theme = useTheme();
   const assessmentCategories = [
     {
       icon: <Code />,
       title: 'Web Development',
       topics: ['React', 'Vue.js', 'Angular', 'Node.js', 'TypeScript'],
-      color: 'primary.main',
+      color: '#6ec03aff',
     },
     {
       icon: <Engineering />,
@@ -36,13 +39,13 @@ export default function AssessmentSection() {
         'Data Structures',
         'Architecture',
       ],
-      color: '#4ecdc4',
+      color: 'primary.main',
     },
     {
       icon: <BugReport />,
       title: 'Quality Assurance',
       topics: ['Test Automation', 'Manual Testing', 'Performance', 'Security'],
-      color: '#ff6b6b',
+      color: 'secondary.main',
     },
     {
       icon: <Psychology />,
@@ -193,7 +196,7 @@ export default function AssessmentSection() {
               <Box sx={{ mb: 3 }}>
                 <Avatar
                   sx={{
-                    bgcolor: 'primary.main',
+                    bgcolor: '#6ec03aff',
                     width: 50,
                     height: 50,
                     mx: 'auto',
@@ -219,7 +222,7 @@ export default function AssessmentSection() {
               <Box sx={{ mb: 3 }}>
                 <Avatar
                   sx={{
-                    bgcolor: '#4ecdc4',
+                    bgcolor: 'primary.main',
                     width: 50,
                     height: 50,
                     mx: 'auto',
@@ -245,7 +248,7 @@ export default function AssessmentSection() {
               <Box sx={{ mb: 3 }}>
                 <Avatar
                   sx={{
-                    bgcolor: '#ff6b6b',
+                    bgcolor: 'secondary.main',
                     width: 50,
                     height: 50,
                     mx: 'auto',
@@ -275,7 +278,7 @@ export default function AssessmentSection() {
               startIcon={<Assessment />}
               sx={{
                 mt: 4,
-                background: `linear-gradient(45deg, ${THEME_PRIMARY_COLOR} 30%, #4ecdc4 90%)`,
+                background: `linear-gradient(45deg, ${theme.palette.secondary.main} 30%, #ffd1a6ff 90%)`,
                 color: 'white',
                 py: 2,
                 px: 4,

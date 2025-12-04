@@ -151,10 +151,10 @@ export default function TalentGroupList({ onClickGroup }) {
         </Stack>
       </Box>
 
-      {talentGroupsQuery.isFetching && <LinearProgress />}
+      {talentGroupsQuery.isFetching && <LinearProgress color='secondary' />}
       {isLoading ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 2 }}>
-          <CircularProgress />
+          <CircularProgress color='secondary' />
         </Box>
       ) : talentGroups.length === 0 ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 2 }}>
@@ -167,7 +167,7 @@ export default function TalentGroupList({ onClickGroup }) {
           <Card
             variant='outlined'
             key={group.id}
-            sx={{ mb: 1, borderBottomWidth: 4, borderColor: 'primary.main' }}
+            sx={{ mb: 1, borderBottomWidth: 4, borderColor: 'secondary.main' }}
           >
             <CardActionArea onClick={() => onClickGroup(group)}>
               <CardContent sx={{ p: 2 }}>
@@ -183,7 +183,7 @@ export default function TalentGroupList({ onClickGroup }) {
                     label={`${group.talents.length} Talent${
                       group.talents.length !== 1 ? 's' : ''
                     }`}
-                    color='primary'
+                    color='secondary'
                     variant='filled'
                   />
                 </Stack>
@@ -194,6 +194,7 @@ export default function TalentGroupList({ onClickGroup }) {
                       label={label.name}
                       size='small'
                       variant='outlined'
+                      // color='secondary'
                     />
                   ))}
                 </Box>

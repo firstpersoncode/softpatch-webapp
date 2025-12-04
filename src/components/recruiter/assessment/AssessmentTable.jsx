@@ -368,19 +368,22 @@ export default function AssessmentTable() {
                         flexWrap: 'wrap',
                       }}
                     >
-                      {assessment.frameworks?.slice(0, 2).map((framework) => (
-                        <Chip
-                          key={framework.id}
-                          label={framework.name}
-                          size='small'
-                          variant='outlined'
-                          sx={{
-                            fontSize: '.75rem',
-                            backgroundColor: 'primary.50',
-                            borderColor: 'primary.200',
-                          }}
-                        />
-                      ))}
+                      {assessment.frameworks
+                        ?.sort((a, b) => b.name.localeCompare(a.name))
+                        .slice(0, 2)
+                        .map((framework) => (
+                          <Chip
+                            key={framework.id}
+                            label={framework.name}
+                            size='small'
+                            variant='outlined'
+                            sx={{
+                              fontSize: '.75rem',
+                              backgroundColor: 'primary.50',
+                              borderColor: 'primary.200',
+                            }}
+                          />
+                        ))}
                       {assessment.frameworks?.length > 2 && (
                         <Chip
                           label={`+${assessment.frameworks.length - 2}`}

@@ -545,7 +545,7 @@ export default function JobOpeningsTable() {
                     <Chip
                       label={job.totalCandidates}
                       size='small'
-                      color={job.totalCandidates > 0 ? 'info' : 'default'}
+                      color={job.totalCandidates > 0 ? 'secondary' : 'default'}
                     />
                   </TableCell>
                   <TableCell>
@@ -557,20 +557,27 @@ export default function JobOpeningsTable() {
                         flexWrap: 'wrap',
                       }}
                     >
-                      {job.frameworks.slice(0, 2).map((tag) => (
+                      {[...job.frameworks, ...job.optional_frameworks]
+                        .sort((a, b) => b.name.localeCompare(a.name))
+                        .slice(0, 2)
+                        .map((tag) => (
+                          <Chip
+                            key={tag.name}
+                            label={tag.name}
+                            size='small'
+                            variant='outlined'
+                            sx={{
+                              fontSize: '.75rem',
+                            }}
+                          />
+                        ))}{' '}
+                      {[...job.frameworks, ...job.optional_frameworks].length >
+                        2 && (
                         <Chip
-                          key={tag.name}
-                          label={tag.name}
-                          size='small'
-                          variant='outlined'
-                          sx={{
-                            fontSize: '.75rem',
-                          }}
-                        />
-                      ))}{' '}
-                      {job.frameworks.length > 2 && (
-                        <Chip
-                          label={`+${job.frameworks.length - 2} more`}
+                          label={`+${
+                            [...job.frameworks, ...job.optional_frameworks]
+                              .length - 2
+                          } more`}
                           size='small'
                           variant='outlined'
                           sx={{

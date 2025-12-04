@@ -5,25 +5,18 @@ import {
   Container,
   Typography,
   Button,
-  Grid,
   useTheme,
-  useMediaQuery,
-  Stack,
 } from '@mui/material';
 import {
-  WorkOutline,
-  BusinessOutlined,
-  Close,
   DoneAll,
 } from '@mui/icons-material';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import Logo from '@/components/Logo';
 import Link from 'next/link';
 import { useGlobalProvider } from '@/providers/GlobalProvider';
 
 export default function HeroSection() {
   const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
 
   const {
     session: { createCheckSession },
@@ -45,7 +38,7 @@ export default function HeroSection() {
   return (
     <Box
       sx={{
-        background: `linear-gradient(120deg, #ff5252 0%, #ffd7d7ff 100%)`,
+        background: `linear-gradient(120deg, ${theme.palette.secondary.main} 0%, #ffd7d7ff 100%)`,
         minHeight: '100vh',
         display: 'flex',
         alignItems: 'center',
@@ -161,7 +154,7 @@ export default function HeroSection() {
               size='large'
               startIcon={<DoneAll />}
               sx={{
-                bgcolor: '#962020ff',
+                bgcolor: 'secondary.main',
                 color: 'white',
                 py: 2,
                 px: 4,

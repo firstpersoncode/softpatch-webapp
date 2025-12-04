@@ -1,6 +1,7 @@
 'use client';
 
 import { useTalentProvider } from '@/providers/talent/TalentProvider';
+import { getStatus } from '@/utils/constants';
 import {
   Typography,
   Grid,
@@ -16,29 +17,6 @@ import {
 } from '@mui/material';
 import Link from 'next/link';
 import { useMemo } from 'react';
-
-const getStatus = (status) => {
-  switch (status) {
-    case 'pending':
-      return { label: 'Pending', color: 'warning' };
-    case 'confirmed':
-      return { label: 'Application accepted', color: 'info' };
-    case 'reviewed':
-      return { label: 'Under Review', color: 'info' };
-    case 'interview':
-      return { label: 'Interview', color: 'primary' };
-    case 'assessment':
-      return { label: 'Assessment', color: 'primary' };
-    case 'shortlisted':
-      return { label: 'Shortlisted', color: 'success' };
-    case 'offered':
-      return { label: 'Offered', color: 'success' };
-    case 'dismissed':
-      return { label: 'Rejected', color: 'error' };
-    default:
-      return { label: 'Under Review', color: 'info' };
-  }
-};
 
 const ActiveApplications = ({
   maxLength = 0,

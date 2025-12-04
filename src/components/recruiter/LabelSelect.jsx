@@ -12,6 +12,7 @@ const filter = createFilterOptions();
 export default forwardRef(function LabelSelect(
   {
     value,
+    color = 'primary',
     label,
     placeholder,
     onChange,
@@ -35,6 +36,7 @@ export default forwardRef(function LabelSelect(
   
   return (
     <Autocomplete
+      color={color}
       limitTags={limitTags}
       multiple={multiple}
       isOptionEqualToValue={(option, value) => option?.name === value?.name}
@@ -65,7 +67,7 @@ export default forwardRef(function LabelSelect(
       onChange={onChange}
       disableClearable
       disableCloseOnSelect={disableCloseOnSelect}
-      ChipProps={{ color: 'primary' }}
+      ChipProps={{ color }}
       open={open}
       onOpen={() => {
         setOpen(true);
@@ -78,6 +80,7 @@ export default forwardRef(function LabelSelect(
           {...params}
           {...textFieldProps}
           inputRef={ref}
+          color={color}
           fullWidth
           label={label}
           placeholder={placeholder}

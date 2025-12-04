@@ -76,6 +76,7 @@ export default function TalentCard({
             aria-label={`select-${talent.id}`}
           /> */}
           <Checkbox
+            color='secondary'
             checked={checked}
             onChange={onToggleSelect}
             inputProps={{ 'aria-label': `select-${talent.id}` }}
@@ -85,7 +86,7 @@ export default function TalentCard({
 
       <CardActionArea onClick={onClick} sx={{ flex: 1, p: 2 }}>
         <Stack direction='row' spacing={2} alignItems='center'>
-          <Avatar sx={{ bgcolor: (theme) => theme.palette.primary.main }}>
+          <Avatar sx={{ bgcolor: (theme) => theme.palette.secondary.main }}>
             {talent?.profile?.name?.charAt(0) ??
               talent?.user?.email?.charAt(0) ??
               '?'}

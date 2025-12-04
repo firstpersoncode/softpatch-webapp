@@ -23,6 +23,7 @@ import {
   CheckCircle as CheckCircleIcon,
   Cancel as CancelIcon,
   Add,
+  AccessTime,
 } from '@mui/icons-material';
 import Dialog from '@/components/Dialog';
 import AddCandidateDialog from './AddCandidateDialog';
@@ -169,9 +170,9 @@ export default function CandidateListDialog({ open, onClose }) {
           <Stack direction='row' alignItems='center' spacing={6} sx={{ pt: 2 }}>
             <Stack direction='row' alignItems='center' spacing={2}>
               {candidatesQuery.isFetching ? (
-                <CircularProgress size={20} color='primary' />
+                <CircularProgress size={20} color='secondary' />
               ) : (
-                <Chip size='small' label={candidates.length} color='primary' />
+                <Chip size='small' label={candidates.length} color='secondary' />
               )}
               <Typography variant='h6'>
                 Candidate{candidates.length !== 1 ? 's' : ''}
@@ -182,6 +183,7 @@ export default function CandidateListDialog({ open, onClose }) {
               onClick={() => setAddCandidatesOpen(true)}
               startIcon={<Add />}
               sx={{ textTransform: 'none' }}
+              color='secondary'
             >
               Add Candidates
             </Button>
@@ -249,9 +251,29 @@ export default function CandidateListDialog({ open, onClose }) {
                           <Typography variant='body2' color='text.secondary'>
                             {candidate.talent.user.email}
                           </Typography>
-                          <Typography variant='caption' color='text.secondary'>
-                            Applied: {formatDate(candidate.created_at)}
-                          </Typography>
+                          <Stack
+                            sx={{ mt: 1 }}
+                            direction='row'
+                            spacing={0.5}
+                            alignItems='center'
+                          >
+                            <Chip
+                              icon={<AccessTime />}
+                              label={
+                                candidate.self_apply ? 'Self-applied' : 'Added'
+                              }
+                              size='small'
+                              color={candidate.self_apply ? 'info' : 'default'}
+                              sx={{ height: 20, fontSize: '0.75rem' }}
+                            />
+
+                            <Typography
+                              variant='caption'
+                              color='text.secondary'
+                            >
+                              {formatDate(candidate.created_at)}
+                            </Typography>
+                          </Stack>
                         </Stack>
                       }
                     />

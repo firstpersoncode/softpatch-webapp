@@ -6,33 +6,73 @@ import {
   DialogActions,
   Button,
   Typography,
-  IconButton,
   Stack,
   TextField,
   MenuItem,
 } from '@mui/material';
-import { Close as CloseIcon } from '@mui/icons-material';
 import Dialog from '@/components/Dialog';
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { useSnackbar } from 'notistack';
+import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
+import { useUpdateCandidateStatus } from '@/services/recruiter/opening-pipeline';
 
 const STATUS_OPTIONS = [
   { value: 'accepted', label: 'Accepted' },
-  { value: 'screening', label: 'Potential' },
+  { value: 'screening', label: 'Review' },
   { value: 'shortlisted', label: 'Shortlisted' },
 ];
 
-export default function ChangeStatusDialog({
-  open,
-  onClose,
-  candidate,
-  onSubmit,
-}) {
-  const [status, setStatus] = useState(candidate?.status || 'accepted');
+export default function ChangeStatusDialog({ open, onClose, candidate }) {
+  const { enqueueSnackbar } = useSnackbar();
+  const [status, setStatus] = useState('accepted');
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = () => {
-    onSubmit?.(status);
-    onClose();
-  };
+  const {
+    openingPipeline: { data: openingPipeline },
+  } = useRecruiterProvider();
+
+  const updateCandidateStatus = useUpdateCandidateStatus(openingPipeline?.id);
+
+  const onSubmit = useCallback(async () => {
+    if (!candidate?.id) return;
+    try {
+      setSubmitting(true);
+      await updateCandidateStatus.mutateAsync({
+        candidateId: candidate.id,
+        status,
+      });
+      enqueueSnackbar('Status updated successfully', {
+        variant: 'success',
+      });
+      onClose();
+    } catch (error) {
+      const errorMessage =
+        error.response?.data || error.data || error.message || error;
+      // enqueueSnackbar(errorMessage, { variant: 'error' });
+      console.error(errorMessage);
+    } finally {
+      setSubmitting(false);
+    }
+  }, [candidate?.id, status, updateCandidateStatus, onClose, enqueueSnackbar]);
+
+  useEffect(() => {
+    if (candidate?.status) {
+      setStatus(candidate.status);
+    }
+  }, [candidate]);
+
+  useEffect(() => {
+    if (updateCandidateStatus.error) {
+      const serviceError = updateCandidateStatus.error;
+      const errorMessage =
+        serviceError.response?.data?.message ||
+        serviceError.data?.message ||
+        serviceError.message ||
+        serviceError;
+      enqueueSnackbar(errorMessage, { variant: 'error' });
+      if (submitting) setSubmitting(false);
+    }
+  }, [updateCandidateStatus.error, submitting, enqueueSnackbar]);
 
   return (
     <Dialog
@@ -56,9 +96,6 @@ export default function ChangeStatusDialog({
       </DialogTitle>
       <DialogContent>
         <Stack spacing={2} sx={{ mt: 1 }}>
-          <Typography variant='body2' color='text.secondary'>
-            Change status for {candidate?.name || ''}
-          </Typography>
           <TextField
             select
             label='Status'
@@ -79,7 +116,8 @@ export default function ChangeStatusDialog({
           Cancel
         </Button>
         <Button
-          onClick={handleSubmit}
+          disabled={submitting}
+          onClick={onSubmit}
           variant='contained'
           sx={{ textTransform: 'none' }}
         >

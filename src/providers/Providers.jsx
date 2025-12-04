@@ -1,5 +1,5 @@
 'use client';
-import { THEME_PRIMARY_COLOR } from '@/utils/constants';
+import { THEME_PRIMARY_COLOR, THEME_SECONDARY_COLOR } from '@/utils/constants';
 import { createTheme, ThemeProvider } from '@mui/material';
 import { LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
@@ -25,6 +25,7 @@ export default function Providers({ children }) {
     createTheme({
       palette: {
         primary: { main: THEME_PRIMARY_COLOR },
+        secondary: { main: THEME_SECONDARY_COLOR },
       },
       breakpoints: {
         values: {

@@ -167,7 +167,7 @@ export default function HeroSection() {
                   size='large'
                   startIcon={<WorkOutline />}
                   sx={{
-                    bgcolor: '#ff6b6b',
+                    bgcolor: 'secondary.main',
                     color: 'white',
                     py: 2,
                     px: 4,
@@ -176,7 +176,7 @@ export default function HeroSection() {
                     fontWeight: 600,
                     boxShadow: '0 8px 25px rgba(255, 107, 107, 0.4)',
                     '&:hover': {
-                      bgcolor: '#ff5252',
+                      bgcolor: theme.palette.secondary.main,
                       transform: 'translateY(-2px)',
                       boxShadow: '0 12px 35px rgba(255, 107, 107, 0.6)',
                     },
@@ -193,7 +193,7 @@ export default function HeroSection() {
                   size='large'
                   startIcon={<BusinessOutlined />}
                   sx={{
-                    bgcolor: '#4ecdc4',
+                    bgcolor: 'primary.main',
                     color: 'white',
                     py: 2,
                     px: 4,

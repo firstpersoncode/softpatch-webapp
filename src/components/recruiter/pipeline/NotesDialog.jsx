@@ -12,27 +12,60 @@ import {
   FormControlLabel,
   Box,
   Divider,
-  List,
-  ListItem,
-  ListItemText,
+  Chip,
+  Card,
+  Grid,
 } from '@mui/material';
 import {
   Close as CloseIcon,
   AttachFile as AttachFileIcon,
   Send,
+  InsertDriveFileOutlined,
+  Download,
 } from '@mui/icons-material';
 import dynamic from 'next/dynamic';
-import { useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Dialog from '@/components/Dialog';
+import Link from 'next/link';
+import { useAddCandidateNote } from '@/services/recruiter/opening-pipeline';
+import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
+import { useSnackbar } from 'notistack';
+import RenderRichText from '@/components/RenderRichText';
 
 const RichTextField = dynamic(() => import('@/components/RichTextField'), {
   ssr: false,
 });
 
-export default function NotesDialog({ open, onClose, candidate, notes = [] }) {
+export default function NotesDialog({ open, onClose, candidate }) {
+  const { enqueueSnackbar } = useSnackbar();
   const [message, setMessage] = useState('');
   const [file, setFile] = useState(null);
   const [sendEmail, setSendEmail] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  const {
+    openingPipeline: {
+      data: openingPipeline,
+      candidates: { data: candidates = [] },
+    },
+  } = useRecruiterProvider();
+
+  const selectedCandidate = useMemo(() => {
+    return candidates.find((c) => c.id === candidate?.id) || null;
+  }, [candidates, candidate]);
+
+  const addCandidateNote = useAddCandidateNote(openingPipeline?.id);
+
+  const notes = useMemo(() => {
+    if (!selectedCandidate?.notes) return [];
+    const res = selectedCandidate.notes.filter((note) => note.type === 'note');
+    return res.map((note) => ({
+      ...note,
+      owner: note.owner?.talent ?? note.owner?.recruiter,
+      content: note.data?.message || '',
+      file: note.files?.[0] || null,
+    }));
+  }, [selectedCandidate]);
 
   const formatDate = (dateString) => {
     if (!dateString) return '';
@@ -45,12 +78,60 @@ export default function NotesDialog({ open, onClose, candidate, notes = [] }) {
     });
   };
 
+  const onSubmit = useCallback(async () => {
+    if (!selectedCandidate?.id) return;
+    try {
+      setSubmitting(true);
+      await addCandidateNote.mutateAsync({
+        candidateId: selectedCandidate.id,
+        note: {
+          note: message,
+          send_email: sendEmail,
+          file,
+        },
+      });
+      enqueueSnackbar('Note submitted successfully', {
+        variant: 'success',
+      });
+      setMessage('');
+      if (file) setFile(null);
+    } catch (error) {
+      const errorMessage =
+        error.response?.data || error.data || error.message || error;
+      // enqueueSnackbar(errorMessage, { variant: 'error' });
+      console.error(errorMessage);
+    } finally {
+      setSubmitting(false);
+    }
+  }, [
+    selectedCandidate?.id,
+    message,
+    sendEmail,
+    file,
+    addCandidateNote,
+    enqueueSnackbar,
+  ]);
+
+  useEffect(() => {
+    if (addCandidateNote.error) {
+      const serviceError = addCandidateNote.error;
+      const errorMessage =
+        serviceError.response?.data?.message ||
+        serviceError.data?.message ||
+        serviceError.message ||
+        serviceError;
+      enqueueSnackbar(errorMessage, { variant: 'error' });
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (submitting) setSubmitting(false);
+    }
+  }, [addCandidateNote.error, submitting, enqueueSnackbar]);
+
   return (
     <Dialog
       id='notes-dialog'
       open={open}
       onClose={onClose}
-      maxWidth='md'
+      maxWidth='lg'
       fullWidth
       PaperProps={{
         sx: { borderRadius: 2 },
@@ -62,134 +143,173 @@ export default function NotesDialog({ open, onClose, candidate, notes = [] }) {
           alignItems='center'
           justifyContent='space-between'
         >
-          <Typography variant='h6'>Notes - {candidate?.name}</Typography>
+          <Typography variant='h6'>Notes</Typography>
         </Stack>
       </DialogTitle>
-      <DialogContent dividers>
-        {/* Message Input */}
-        <Box sx={{ mb: 2 }}>
-          <RichTextField
-            value={message}
-            onChange={setMessage}
-            // helperText='Write your note here'
-          />
-        </Box>
-
-        <Stack
-          sx={{
-            flexDirection: { xs: 'column', sm: 'row' },
-            justifyContent: { xs: 'flex-start', sm: 'space-between' },
-            gap: 2,
-          }}
-        >
-          {/* File Upload */}
-          <Box>
-            <input
-              accept='.pdf'
-              style={{ display: 'none' }}
-              type='file'
-              id='note-file-input'
-              onChange={(e) => setFile(e.target.files?.[0] || null)}
-            />
-            <label htmlFor='note-file-input'>
-              <Button
-                component='span'
-                startIcon={<AttachFileIcon />}
-                variant='outlined'
-                size='small'
-                sx={{ textTransform: 'none' }}
-              >
-                {file ? file.name : 'Attach PDF'}
-              </Button>
-            </label>
-            {file && (
-              <IconButton
-                size='small'
-                onClick={() => setFile(null)}
-                sx={{ ml: 1 }}
-              >
-                <CloseIcon fontSize='small' />
-              </IconButton>
-            )}
-          </Box>
-
-          <Stack
-            direction='column'
-            justifyContent='flex-start'
-            sx={{
-              alignItems: { xs: 'flex-start', sm: 'flex-end' },
-            }}
-          >
-            <FormControlLabel
-              control={
-                <Checkbox
-                  checked={sendEmail}
-                  onChange={(e) => setSendEmail(e.target.checked)}
+      <DialogContent dividers sx={{ p: 0 }}>
+        <Grid container>
+          <Grid size={{ xs: 12, sm: 6.5 }}>
+            <Box sx={{ p: 2, position: 'sticky', top: 0 }}>
+              {/* Message Input */}
+              <Box sx={{ mb: 2 }}>
+                <RichTextField
+                  value={message}
+                  onChange={setMessage}
+                  // helperText='Write your note here'
                 />
-              }
-              label={
-                <Typography variant='caption' sx={{ fontSize: '0.75rem' }}>
-                  Send this as email also
-                </Typography>
-              }
-            />
+              </Box>
 
-            <Button
-              fullWidth
-              startIcon={<Send />}
-              variant='contained'
-              sx={{ textTransform: 'none' }}
-            >
-              Send
-            </Button>
-          </Stack>
-        </Stack>
-
-        <Divider sx={{ my: 2 }} />
-
-        {notes.length === 0 ? (
-          <Typography
-            variant='body2'
-            color='text.secondary'
-            textAlign='center'
-            sx={{ py: 3 }}
-          >
-            No notes yet
-          </Typography>
-        ) : (
-          <List sx={{ p: 0 }}>
-            {notes.map((note) => (
-              <ListItem
-                key={note.id}
+              <Stack
                 sx={{
-                  bgcolor: 'grey.50',
-                  borderRadius: 1,
-                  mb: 1,
-                  flexDirection: 'column',
-                  alignItems: 'flex-start',
+                  flexDirection: { xs: 'column', sm: 'row' },
+                  justifyContent: { xs: 'flex-start', sm: 'space-between' },
+                  gap: 2,
                 }}
               >
-                <ListItemText
-                  primary={
-                    <Typography variant='body2' sx={{ whiteSpace: 'pre-wrap' }}>
-                      {note.content}
-                    </Typography>
-                  }
-                  secondary={
-                    <Typography variant='caption' color='text.secondary'>
-                      {formatDate(note.date)} • {note.author}
-                    </Typography>
-                  }
-                />
-                {note.file && (
-                  <Typography variant='caption' color='primary' sx={{ mt: 1 }}>
-                    📎 {note.file.name}
-                  </Typography>
-                )}
-              </ListItem>
-            ))}
-          </List>
-        )}
+                {/* File Upload */}
+                <Box>
+                  <input
+                    accept='.pdf'
+                    style={{ display: 'none' }}
+                    type='file'
+                    id='note-file-input'
+                    onChange={(e) => setFile(e.target.files?.[0] || null)}
+                  />
+                  <label htmlFor='note-file-input'>
+                    <Button
+                      component='span'
+                      startIcon={<AttachFileIcon />}
+                      variant='outlined'
+                      size='small'
+                      sx={{ textTransform: 'none' }}
+                    >
+                      {file ? file.name : 'Attach PDF'}
+                    </Button>
+                  </label>
+                  {file && (
+                    <IconButton
+                      size='small'
+                      onClick={() => setFile(null)}
+                      sx={{ ml: 1 }}
+                    >
+                      <CloseIcon fontSize='small' />
+                    </IconButton>
+                  )}
+                </Box>
+
+                <Stack
+                  direction='column'
+                  justifyContent='flex-start'
+                  sx={{
+                    alignItems: { xs: 'flex-start', sm: 'flex-end' },
+                  }}
+                >
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={sendEmail}
+                        onChange={(e) => setSendEmail(e.target.checked)}
+                      />
+                    }
+                    label={
+                      <Typography
+                        variant='caption'
+                        sx={{ fontSize: '0.75rem' }}
+                      >
+                        Send this as email also
+                      </Typography>
+                    }
+                  />
+
+                  <Button
+                    fullWidth
+                    startIcon={<Send />}
+                    variant='contained'
+                    sx={{ textTransform: 'none' }}
+                    disabled={submitting || message.trim() === ''}
+                    onClick={onSubmit}
+                  >
+                    Send
+                  </Button>
+                </Stack>
+              </Stack>
+            </Box>
+          </Grid>
+          <Grid size={{ xs: 12, sm: 5.5 }}>
+            <Box
+              sx={{
+                p: 2,
+                bgcolor: 'grey.100',
+                boxShadow: 'inset 0 0 5px rgba(0,0,0,0.3)',
+              }}
+            >
+              {notes.length === 0 ? (
+                <Typography
+                  variant='body2'
+                  color='text.secondary'
+                  textAlign='center'
+                  sx={{ py: 3 }}
+                >
+                  No notes yet
+                </Typography>
+              ) : (
+                <Stack spacing={2}>
+                  {notes.map((note) => (
+                    <Card key={note.id} sx={{ borderRadius: 1 }}>
+                      <Box sx={{ py: 4, px: 2 }}>
+                        <RenderRichText content={note.content} />
+                        {note.file && (
+                          <Stack
+                            sx={{ mt: 2 }}
+                            direction='row'
+                            spacing={2}
+                            alignItems='center'
+                          >
+                            <Chip
+                              icon={<InsertDriveFileOutlined />}
+                              label={note.file.name}
+                              variant='outlined'
+                              sx={{ maxWidth: '200px' }}
+                            />
+                            <Button
+                              component={Link}
+                              href={note.file.location}
+                              target='_blank'
+                              size='small'
+                              startIcon={<Download />}
+                              sx={{ textTransform: 'none' }}
+                            >
+                              Download
+                            </Button>
+                          </Stack>
+                        )}
+                      </Box>
+
+                      <Divider />
+
+                      <Box
+                        sx={{
+                          p: 2,
+                          textAlign: 'right',
+                          bgcolor: 'grey.50',
+                        }}
+                      >
+                        <Typography
+                          variant='caption'
+                          color='text.secondary'
+                          sx={{ display: 'block', fontSize: '0.7rem' }}
+                        >
+                          {formatDate(note.created_at)} •{' '}
+                          {note.owner?.profile?.name ?? 'System'}
+                        </Typography>
+                      </Box>
+                    </Card>
+                  ))}
+                </Stack>
+              )}
+            </Box>
+          </Grid>
+        </Grid>
       </DialogContent>
       <DialogActions sx={{ px: 3, py: 2 }}>
         <Button onClick={onClose} sx={{ textTransform: 'none' }}>

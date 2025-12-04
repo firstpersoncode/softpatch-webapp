@@ -1,3 +1,5 @@
+'use client';
+
 import {
   Box,
   Container,
@@ -7,12 +9,13 @@ import {
   Avatar,
   Chip,
   Stack,
+  useTheme,
 } from '@mui/material';
 import { TrendingUp, Speed, SmartToy } from '@mui/icons-material';
-import { THEME_PRIMARY_COLOR } from '@/utils/constants';
 import Link from 'next/link';
 
 export default function ProfileMatchingSection() {
+  const theme = useTheme();
   return (
     <Box sx={{ py: 8, bgcolor: '#f7fafc' }}>
       <Container maxWidth='lg'>
@@ -75,7 +78,7 @@ export default function ProfileMatchingSection() {
               <Box sx={{ display: 'flex', alignItems: 'flex-start' }}>
                 <Avatar
                   sx={{
-                    bgcolor: '#4ecdc4',
+                    bgcolor: 'primary.main',
                     width: 40,
                     height: 40,
                     mr: 2,
@@ -104,7 +107,7 @@ export default function ProfileMatchingSection() {
               <Box sx={{ display: 'flex', alignItems: 'flex-start' }}>
                 <Avatar
                   sx={{
-                    bgcolor: '#ff6b6b',
+                    bgcolor: 'secondary.main',
                     width: 40,
                     height: 40,
                     mr: 2,
@@ -137,7 +140,7 @@ export default function ProfileMatchingSection() {
                   variant='contained'
                   size='large'
                   sx={{
-                    bgcolor: 'primary.main',
+                    bgcolor: 'secondary.main',
                     color: 'white',
                     py: 2,
                     px: 4,
@@ -245,7 +248,7 @@ export default function ProfileMatchingSection() {
                     sx={{
                       width: 4,
                       height: 60,
-                      background: `linear-gradient(180deg, ${THEME_PRIMARY_COLOR} 0%, #4ecdc4 100%)`,
+                      background: `linear-gradient(180deg, ${theme.palette.primary.main} 0%, #a8fff9ff 100%)`,
                       borderRadius: 2,
                       animation: 'pulse 2s ease-in-out infinite',
                     }}
@@ -268,7 +271,7 @@ export default function ProfileMatchingSection() {
                 <Box sx={{ textAlign: 'center' }}>
                   <Avatar
                     sx={{
-                      bgcolor: '#4ecdc4',
+                      bgcolor: 'primary.main',
                       width: 60,
                       height: 60,
                       mx: 'auto',

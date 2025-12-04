@@ -24,7 +24,7 @@ export default function AutomatedHiringSection() {
       title: 'Talent Organizer',
       description:
         'Intelligent candidate sourcing and automatic profile organization based on skills and experience.',
-      color: 'primary.main',
+      color: '#6ec03aff',
     },
     {
       step: '02',
@@ -32,7 +32,7 @@ export default function AutomatedHiringSection() {
       title: 'Hiring Pipeline',
       description:
         'Streamlined workflow management with automated candidate progression and status tracking.',
-      color: '#4ecdc4',
+      color: 'primary.main',
     },
     {
       step: '03',
@@ -40,7 +40,7 @@ export default function AutomatedHiringSection() {
       title: 'Screening Scheduler',
       description:
         'Intelligent scheduling system for interviews and assessments with calendar integration.',
-      color: '#ff6b6b',
+      color: 'secondary.main',
     },
     {
       step: '04',
@@ -193,7 +193,7 @@ export default function AutomatedHiringSection() {
                 fontWeight: 600,
                 boxShadow: '0 8px 25px rgba(102, 126, 234, 0.4)',
                 '&:hover': {
-                  bgcolor: '#5a67d8',
+                  bgcolor: '#26a69a',
                   transform: 'translateY(-2px)',
                   boxShadow: '0 12px 35px rgba(102, 126, 234, 0.6)',
                 },

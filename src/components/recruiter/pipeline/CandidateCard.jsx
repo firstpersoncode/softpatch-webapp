@@ -28,7 +28,10 @@ import {
   History as HistoryIcon,
   SwapHoriz,
   GroupWork as GroupWorkIcon,
+  Info,
 } from '@mui/icons-material';
+import Markdown from 'react-markdown';
+import rehypeRaw from 'rehype-raw';
 
 export default function CandidateCard({
   candidate,
@@ -37,7 +40,7 @@ export default function CandidateCard({
   onLogs,
   onSchedule,
   onChangeStatus,
-  onGroup,
+  onAddGroup,
   onRemove,
   onAddLabel,
   onMenuOpen,
@@ -92,7 +95,14 @@ export default function CandidateCard({
         ? current
         : latest;
     });
-    return latest;
+    return {
+      ...latest,
+      data: {
+        ...latest.data,
+        message:
+          latest.data?.message?.replace(/<[^>]*>/g, ' ').slice(0, 100) || '',
+      },
+    };
   }, [candidate]);
 
   const user = useMemo(() => {
@@ -151,61 +161,82 @@ export default function CandidateCard({
           </CardActionArea>
         )}
 
-        <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
+        <CardContent sx={{ p: 0 }}>
           {/* Header */}
           <Stack
             direction='row'
-            justifyContent='space-between'
-            alignItems='flex-start'
-            mb={1}
+            justifyContent='flex-end'
+            alignItems='center'
+            sx={{
+              gap: 0.5,
+              p: 1,
+              borderBottom: '1px solid',
+              borderColor: 'divider',
+            }}
           >
-            <Box sx={{ flex: 1 }}>
-              <Stack direction='row' spacing={1} alignItems='center'>
-                <Typography variant='subtitle2' fontWeight={600} noWrap>
-                  {profile.name}
-                </Typography>
-                {candidate.self_apply && (
-                  <Chip
-                    label='Self-applied'
-                    size='small'
-                    color='info'
-                    sx={{ height: 20, fontSize: '0.7rem' }}
-                  />
-                )}
-              </Stack>
-              <Typography variant='caption' color='text.secondary' noWrap>
-                {user.email}
-              </Typography>
-            </Box>
+            <Button
+              startIcon={<SwapHoriz />}
+              onClick={onChangeStatus}
+              sx={{ textTransform: 'none', fontSize: '0.7rem' }}
+              // variant='outlined'
+              size='small'
+            >
+              Change Status
+            </Button>
             <IconButton size='small' onClick={handleMenuOpen}>
               <MoreVertIcon fontSize='small' />
             </IconButton>
           </Stack>
 
-          {/* Job Title */}
-          {profile.title && (
-            <Typography
-              variant='caption'
-              color='text.secondary'
-              sx={{ mb: 1, display: 'block' }}
+          <Box sx={{ pt: 2, px: 2 }}>
+            <Stack
+              direction='row'
+              alignItems='flex-start'
+              spacing={1}
+              sx={{ mb: 0.5 }}
             >
-              {profile.title}
+              <Typography variant='subtitle2' fontWeight={600} noWrap>
+                {profile.name}
+              </Typography>
+              <IconButton onClick={onDetails} size='small' sx={{ p: 0 }}>
+                <Info sx={{ fontSize: 16 }} />
+              </IconButton>
+            </Stack>
+            <Typography variant='caption' color='text.secondary' noWrap>
+              {user.email}
             </Typography>
-          )}
 
-          {/* Applied Date */}
-          <Stack
-            direction='row'
-            spacing={0.5}
-            alignItems='center'
-            sx={{ mt: 1 }}
-          >
-            <AccessTimeIcon sx={{ fontSize: 12, color: 'text.secondary' }} />
-            <Typography variant='caption' color='text.secondary'>
-              {candidate.self_apply ? 'Applied' : 'Added'}:{' '}
-              {formatDate(candidate.created_at)}
-            </Typography>
-          </Stack>
+            {/* Job Title */}
+            {profile.title && (
+              <Typography
+                variant='caption'
+                color='text.secondary'
+                sx={{ mb: 1, display: 'block' }}
+              >
+                {profile.title}
+              </Typography>
+            )}
+
+            {/* Applied Date */}
+            <Stack
+              sx={{ mt: 1 }}
+              direction='row'
+              spacing={0.5}
+              alignItems='center'
+            >
+              <Chip
+                icon={<AccessTimeIcon />}
+                label={candidate.self_apply ? 'Self-applied' : 'Added'}
+                size='small'
+                color={candidate.self_apply ? 'info' : 'default'}
+                sx={{ height: 20, fontSize: '0.75rem' }}
+              />
+
+              <Typography variant='caption' color='text.secondary'>
+                {formatDate(candidate.created_at)}
+              </Typography>
+            </Stack>
+          </Box>
 
           {/* Labels */}
           <Stack
@@ -213,13 +244,14 @@ export default function CandidateCard({
             spacing={0.5}
             flexWrap='wrap'
             justifyContent='flex-end'
-            sx={{ my: 1, gap: 0.5 }}
+            sx={{ p: 1, pb: 2, gap: 0.5 }}
           >
             {candidate.labels?.slice(0, 2).map((label) => (
               <Chip
                 key={label.id}
                 label={label.name}
                 size='small'
+                color='primary'
                 sx={{ height: 20, fontSize: '0.7rem' }}
               />
             ))}
@@ -245,43 +277,86 @@ export default function CandidateCard({
               Label
             </Button>
           </Stack>
+
+          {/* Groups */}
+          <Stack
+            direction='row'
+            spacing={0.5}
+            flexWrap='wrap'
+            justifyContent='flex-end'
+            sx={{ p: 1, pb: 2, gap: 0.5 }}
+          >
+            {candidate.groups?.slice(0, 2).map((group) => (
+              <Chip
+                key={group.id}
+                label={group.name}
+                size='small'
+                color='secondary'
+                sx={{
+                  height: 20,
+                  fontSize: '0.7rem',
+                  maxWidth: '100px',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                }}
+              />
+            ))}
+            {candidate.groups?.length > 2 && (
+              <Chip
+                label={`+${candidate.groups.length - 2}`}
+                size='small'
+                sx={{ height: 20, fontSize: '0.7rem' }}
+              />
+            )}
+            <Button
+              size='small'
+              startIcon={<AddIcon />}
+              onClick={() => onAddGroup?.()}
+              color='secondary'
+              sx={{
+                minWidth: 'auto',
+                px: 1,
+                height: 20,
+                fontSize: '0.7rem',
+                textTransform: 'none',
+              }}
+            >
+              Group
+            </Button>
+          </Stack>
         </CardContent>
 
         {/* Latest Note */}
-        {latestNote && (
-          <CardActionArea
-            onClick={onNotes}
-            sx={{
-              p: 2,
-              pt: 1,
-              bgcolor: 'grey.200',
-              borderTop: '1px solid',
-              borderColor: 'divider',
-              borderTopLeftRadius: 0,
-              borderTopRightRadius: 0,
-            }}
-          >
-            <Box>
-              <Box
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 1,
-                  mb: 1,
-                }}
-              >
-                <Stack direction='row' spacing={0.5} alignItems='center'>
-                  <DescriptionIcon
-                    sx={{ fontSize: 14, color: 'warning.main' }}
-                  />
-                  <Typography
-                    variant='body2'
-                    fontWeight={600}
-                    color='warning.main'
-                  >
-                    Latest Note
-                  </Typography>
-                </Stack>
+        <CardActionArea
+          onClick={onNotes}
+          sx={{
+            p: 2,
+            bgcolor: 'grey.200',
+            borderTop: '1px solid',
+            borderColor: 'divider',
+            borderTopLeftRadius: 0,
+            borderTopRightRadius: 0,
+          }}
+        >
+          <Box>
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 1,
+              }}
+            >
+              <Stack direction='row' spacing={0.5} alignItems='center'>
+                <DescriptionIcon sx={{ fontSize: 14, color: 'warning.main' }} />
+                <Typography
+                  variant='body2'
+                  fontWeight={600}
+                  color='warning.main'
+                >
+                  {latestNote ? 'Latest Note' : 'Notes'}
+                </Typography>
+              </Stack>
+              {latestNote && (
                 <Typography
                   variant='caption'
                   color='text.secondary'
@@ -289,27 +364,25 @@ export default function CandidateCard({
                 >
                   {formatDate(latestNote.created_at)}
                 </Typography>
-              </Box>
-              {latestNote.data?.message && (
-                <Typography
-                  variant='caption'
-                  color='text.secondary'
-                  sx={{
-                    display: '-webkit-box',
-                    WebkitLineClamp: 2,
-                    WebkitBoxOrient: 'vertical',
-                    overflow: 'hidden',
-                  }}
-                >
-                  {latestNote.data.message.slice(0, 100)}
-                  {latestNote.data.message.slice(0, 100).length > 0
-                    ? '...'
-                    : ''}
-                </Typography>
               )}
             </Box>
-          </CardActionArea>
-        )}
+            {latestNote?.data?.message && (
+              <Typography
+                variant='caption'
+                color='text.secondary'
+                sx={{
+                  mt: 1,
+                  display: '-webkit-box',
+                  WebkitLineClamp: 2,
+                  WebkitBoxOrient: 'vertical',
+                  overflow: 'hidden',
+                }}
+              >
+                {latestNote.data.message}...
+              </Typography>
+            )}
+          </Box>
+        </CardActionArea>
       </Card>
 
       {/* Action Menu */}
@@ -332,19 +405,6 @@ export default function CandidateCard({
           </ListItemIcon>
           Details
         </MenuItemComponent>
-        <MenuItemComponent onClick={() => handleAction(onGroup)}>
-          <ListItemIcon>
-            <GroupWorkIcon fontSize='small' />
-          </ListItemIcon>
-          Group
-        </MenuItemComponent>
-        <MenuItemComponent onClick={() => handleAction(onNotes)}>
-          <ListItemIcon>
-            <NoteAltIcon fontSize='small' />
-          </ListItemIcon>
-          Notes
-        </MenuItemComponent>
-
         <MenuItemComponent onClick={() => handleAction(onSchedule)}>
           <ListItemIcon>
             <EventIcon fontSize='small' />
@@ -358,12 +418,6 @@ export default function CandidateCard({
           Logs
         </MenuItemComponent>
 
-        <MenuItemComponent onClick={() => handleAction(onChangeStatus)}>
-          <ListItemIcon>
-            <SwapHoriz fontSize='small' />
-          </ListItemIcon>
-          Status
-        </MenuItemComponent>
         <MenuItemComponent onClick={() => handleAction(onRemove)}>
           <ListItemIcon>
             <DeleteIcon fontSize='small' color='error' />

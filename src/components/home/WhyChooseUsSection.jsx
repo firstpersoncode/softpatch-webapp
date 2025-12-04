@@ -1,3 +1,5 @@
+'use client';
+
 import {
   Box,
   Container,
@@ -8,6 +10,7 @@ import {
   Avatar,
   Chip,
   Stack,
+  useTheme,
 } from '@mui/material';
 import {
   WorkOutline,
@@ -18,9 +21,9 @@ import {
   Business as BusinessIcon,
 } from '@mui/icons-material';
 import Link from 'next/link';
-import { THEME_PRIMARY_COLOR } from '@/utils/constants';
 
 export default function WhyChooseUsSection() {
+  const theme = useTheme();
   const benefits = [
     {
       icon: <SmartToy />,
@@ -36,7 +39,7 @@ export default function WhyChooseUsSection() {
       description:
         'Real-time updates and transparent communication throughout the entire hiring process.',
       stats: '90% Faster Response',
-      color: '#4ecdc4',
+      color: '#6ec03aff',
     },
     {
       icon: <TrendingUp />,
@@ -44,7 +47,7 @@ export default function WhyChooseUsSection() {
       description:
         'Reduce hiring costs by up to 70% and time-to-hire by 60% with streamlined processes.',
       stats: '70% Cost Reduction',
-      color: '#ff6b6b',
+      color: '#ffa726',
     },
     {
       icon: <Groups />,
@@ -52,7 +55,7 @@ export default function WhyChooseUsSection() {
       description:
         'Access to largest pool of verified candidates and quality job opportunities in one place.',
       stats: '45K+ Active Users',
-      color: '#ffa726',
+      color: 'secondary.main',
     },
   ];
 
@@ -95,11 +98,11 @@ export default function WhyChooseUsSection() {
                   textAlign: 'center',
                   border: 'none',
                   borderRadius: 4,
-                  background: `linear-gradient(135deg, ${benefit.color}10 0%, ${benefit.color}05 100%)`,
+                  // background: `linear-gradient(135deg, ${benefit.color}10 0%, ${benefit.color}05 100%)`,
                   transition: 'all 0.3s ease',
                   '&:hover': {
                     transform: 'translateY(-10px)',
-                    boxShadow: `0 20px 60px ${benefit.color}30`,
+                    boxShadow: `0 20px 60px rgba(0,0,0,0.1)`,
                   },
                 }}
               >
@@ -156,7 +159,7 @@ export default function WhyChooseUsSection() {
           sx={{
             textAlign: 'center',
             p: 6,
-            background: `linear-gradient(135deg, ${THEME_PRIMARY_COLOR} 0%, #764ba2 100%)`,
+            background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.secondary.main} 100%)`,
             borderRadius: 4,
             color: 'white',
             position: 'relative',
@@ -223,7 +226,7 @@ export default function WhyChooseUsSection() {
                   size='large'
                   startIcon={<WorkOutline />}
                   sx={{
-                    bgcolor: '#ff6b6b',
+                    bgcolor: 'secondary.main',
                     color: 'white',
                     py: 2,
                     px: 4,
@@ -232,7 +235,7 @@ export default function WhyChooseUsSection() {
                     fontWeight: 600,
                     boxShadow: '0 8px 25px rgba(255, 107, 107, 0.4)',
                     '&:hover': {
-                      bgcolor: '#ff5252',
+                      bgcolor: 'secondary.main',
                       transform: 'translateY(-2px)',
                       boxShadow: '0 12px 35px rgba(255, 107, 107, 0.6)',
                     },
@@ -249,7 +252,7 @@ export default function WhyChooseUsSection() {
                   size='large'
                   startIcon={<BusinessIcon />}
                   sx={{
-                    bgcolor: '#4ecdc4',
+                    bgcolor: 'primary.main',
                     color: 'white',
                     py: 2,
                     px: 4,

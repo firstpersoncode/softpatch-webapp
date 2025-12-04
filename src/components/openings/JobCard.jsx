@@ -16,7 +16,9 @@ import {
 import Link from 'next/link';
 
 export default function JobCard({ job }) {
-  const frameworks = [...job.frameworks, ...job.optional_frameworks];
+  const frameworks = [...job.frameworks, ...job.optional_frameworks].sort((a, b) =>
+    b.name.localeCompare(a.name)
+  );
 
   const salaryRange = () => {
     if (!job.salary_min) return 'N/A';

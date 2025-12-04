@@ -176,14 +176,22 @@ export default function ManageTalentsDialog({
               </Box>
             </Box>
 
-            {talentsCountQuery.status === 'pending' && <LinearProgress />}
+            {talentsQuery.isFetching && (
+              <LinearProgress color='secondary' />
+            )}
           </Box>
 
           {/* Results (scrollable) */}
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
-            {talentsQuery.isFetching ? (
+            {talentsQuery.status === 'pending' ? (
+              <Paper sx={{ p: 3, textAlign: 'center' }}>
+                <Typography>
+                  Search for talents using the filters above.
+                </Typography>
+              </Paper>
+            ) : talentsQuery.isFetching ? (
               <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
-                <CircularProgress />
+                <CircularProgress color='secondary' />
               </Box>
             ) : talents.length === 0 ? (
               <Paper sx={{ p: 3, textAlign: 'center' }}>
@@ -244,6 +252,7 @@ export default function ManageTalentsDialog({
                 variant='contained'
                 disabled={selectedTalents.length === 0}
                 sx={{ textTransform: 'none' }}
+                color='secondary'
               >
                 Add Selected
               </Button>

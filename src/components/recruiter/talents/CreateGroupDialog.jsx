@@ -111,6 +111,7 @@ export default function CreateGroupDialog({ open, onClose }) {
               label='Group Name'
               placeholder='e.g., Frontend Developers'
               value={form.name}
+              color='secondary'
               onChange={(e) => {
                 setForm((prev) => ({ ...prev, name: e.target.value }));
                 setErrors((prev) => ({ ...prev, name: undefined }));
@@ -146,6 +147,7 @@ export default function CreateGroupDialog({ open, onClose }) {
                 onClick={() => setOpenManageTalents(true)}
                 variant='text'
                 sx={{ textTransform: 'none' }}
+                color='secondary'
               >
                 Add Talents
               </Button>
@@ -195,6 +197,7 @@ export default function CreateGroupDialog({ open, onClose }) {
             variant='contained'
             sx={{ textTransform: 'none' }}
             disabled={submitting}
+            color='secondary'
           >
             {submitting ? 'Creating...' : 'Create Group'}
           </Button>

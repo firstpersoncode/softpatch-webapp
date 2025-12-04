@@ -1,3 +1,5 @@
+'use client';
+
 import {
   Box,
   Container,
@@ -7,6 +9,7 @@ import {
   Card,
   CardContent,
   Avatar,
+  useTheme,
 } from '@mui/material';
 import {
   WorkOutline,
@@ -17,6 +20,7 @@ import {
 import Link from 'next/link';
 
 export default function JobSeekerBenefitsSection() {
+  const theme = useTheme();
   const benefits = [
     {
       icon: <Speed />,
@@ -182,7 +186,7 @@ export default function JobSeekerBenefitsSection() {
               size='large'
               startIcon={<WorkOutline />}
               sx={{
-                background: 'linear-gradient(45deg, #ff6b6b 30%, #4ecdc4 90%)',
+                background: `linear-gradient(45deg, ${theme.palette.secondary.main} 30%, #ffd09bff 90%)`,
                 color: 'white',
                 py: 2,
                 px: 4,

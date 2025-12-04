@@ -107,22 +107,23 @@ export const useGetAssessmentById = ({ enabled, id }) => {
   });
 };
 
-async function createAssessment(data) {
+async function createAssessment(assessment) {
   const res = await axios.post(
     `${BASE_API_URL}/recruiter/assessment`,
-    { ...data, file: undefined },
+    { ...assessment, file: undefined },
     {
       withCredentials: true,
     }
   );
 
-  const newAssessment = res.data.data;
-  if (data.file) {
+  const data = res.data
+  const newAssessmentId = data.data;
+  if (assessment.file) {
     const formData = new FormData();
-    formData.append('files', data.file);
+    formData.append('files', assessment.file);
 
     await axios.post(
-      `${BASE_API_URL}/recruiter/assessment/${newAssessment.id}/file`,
+      `${BASE_API_URL}/recruiter/assessment/${newAssessmentId}/file`,
       formData,
       {
         withCredentials: true,
@@ -133,7 +134,7 @@ async function createAssessment(data) {
     );
   }
 
-  return newAssessment;
+  return data;
 }
 
 export const useCreateAssessment = () => {
@@ -153,26 +154,27 @@ export const useCreateAssessment = () => {
   });
 };
 
-async function updateAssessment(data) {
+async function updateAssessment(assessment) {
   const res = await axios.put(
     `${BASE_API_URL}/recruiter/assessment`,
     {
-      ...data,
+      ...assessment,
       file: undefined,
-      should_update_file: !data.file || (data.file && !data.file.id),
+      should_update_file: !assessment.file || (assessment.file && !assessment.file.id),
     },
     {
       withCredentials: true,
     }
   );
 
-  const updatedAssessment = res.data.data;
-  if (data.file && !data.file.id) {
+  const data = res.data;
+  const updatedAssessmentId = data.data;
+  if (assessment.file && !assessment.file.id) {
     const formData = new FormData();
-    formData.append('files', data.file);
+    formData.append('files', assessment.file);
 
     await axios.post(
-      `${BASE_API_URL}/recruiter/assessment/${updatedAssessment.id}/file`,
+      `${BASE_API_URL}/recruiter/assessment/${updatedAssessmentId}/file`,
       formData,
       {
         withCredentials: true,
@@ -183,7 +185,7 @@ async function updateAssessment(data) {
     );
   }
 
-  return updatedAssessment;
+  return data;
 }
 
 export const useUpdateAssessment = () => {

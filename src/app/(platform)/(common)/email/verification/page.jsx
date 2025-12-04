@@ -1,7 +1,7 @@
 'use client';
 
 import { Container, Box, Fade } from '@mui/material';
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useRequestVerifyEmail, useVerifyEmail } from '@/services/user';
 import { useGlobalProvider } from '@/providers/GlobalProvider';
 import OTPVerification from '@/components/OTPVerification';
@@ -9,6 +9,7 @@ import { useRouter } from 'next/navigation';
 
 const VerifyEmail = () => {
   const {
+    session: { user },
     otpVerification: { setMode, redirectUrl },
   } = useGlobalProvider();
 
@@ -16,6 +17,11 @@ const VerifyEmail = () => {
 
   const verifyEmail = useVerifyEmail();
   const requestVerifyEmail = useRequestVerifyEmail();
+
+  const onSuccess = useCallback(() => {
+    router.replace(redirectUrl || (user ? `/${user.entity_role}/home` : '/'));
+    // window.location.href = redirectUrl || '/';
+  }, [user, router, redirectUrl]);
 
   useEffect(() => {
     setMode('verification');
@@ -41,10 +47,7 @@ const VerifyEmail = () => {
             <OTPVerification
               verifyService={verifyEmail}
               requestService={requestVerifyEmail}
-              onSuccess={() => {
-                router.replace(redirectUrl || '/');
-                // window.location.href = redirectUrl || '/';
-              }}
+              onSuccess={onSuccess}
             />
           </Box>
         </Fade>

@@ -32,6 +32,7 @@ export default function ResetPassword() {
   const [successMessage, setSuccessMessage] = useState(null);
 
   const {
+    session: { user },
     otpVerification: { form: _form, redirectUrl, setMode },
   } = useGlobalProvider();
   const changePassword = useChangePasswordService();
@@ -85,7 +86,7 @@ export default function ResetPassword() {
         "Password has been successfully changed. You'll be redirected shortly."
       );
       setTimeout(() => {
-        router.replace(redirectUrl || '/');
+        router.replace(redirectUrl || (user ? `/${user.entity_role}/home` : '/'));
       }, 3000);
     } catch (err) {
       const errorMessage =
@@ -95,7 +96,7 @@ export default function ResetPassword() {
     } finally {
       setSubmitting(false);
     }
-  }, [validation, changePassword, form.password, router, redirectUrl]);
+  }, [validation, user, changePassword, form.password, router, redirectUrl]);
 
   useEffect(() => {
     setMode('reset');

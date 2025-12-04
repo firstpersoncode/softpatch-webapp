@@ -157,7 +157,7 @@ export default function TopBar() {
             {userQuery.status === 'pending' ? (
               <CircularProgress size={24} />
             ) : user ? (
-              <Link href={`/${user.entity_role}`}>
+              <Link href={`/${user.entity_role}/home`}>
                 <Stack direction='row' alignItems='center' spacing={1}>
                   <IconButton size='small' color='primary'>
                     <AccountCircleOutlined />

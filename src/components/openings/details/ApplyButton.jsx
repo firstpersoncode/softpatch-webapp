@@ -109,7 +109,7 @@ export default function ApplyButton({ job }) {
           disabled={
             userQuery.status === 'pending' ||
             status === 'pending' ||
-            !talent ||
+            (user && !talent) ||
             isApplied
           }
           variant='contained'
@@ -128,11 +128,11 @@ export default function ApplyButton({ job }) {
           }
           endIcon={<Send />}
         >
-          {isApplied
+          {user && !talent
+            ? 'Only Talent Can Apply'
+            : isApplied
             ? 'Applied'
-            : talent
-            ? 'Apply Now'
-            : 'Only Talent Can Apply'}
+            : 'Apply Now'}
         </Button>
       </Box>
 

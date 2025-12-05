@@ -245,11 +245,11 @@ export default function CandidateListDialog({ open, onClose }) {
                     sx={{ flex: 1 }}
                   >
                     <ListItemText
-                      primary={candidate.talent.profile.name}
+                      primary={candidate.talent.profile?.name ?? candidate.talent.user?.email ?? 'Unnamed Talent'}
                       secondary={
                         <Stack spacing={0.5}>
                           <Typography variant='body2' color='text.secondary'>
-                            {candidate.talent.user.email}
+                            {candidate.talent.user?.email}
                           </Typography>
                           <Stack
                             sx={{ mt: 1 }}

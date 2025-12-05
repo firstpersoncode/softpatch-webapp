@@ -13,7 +13,6 @@ import {
   Box,
   Chip,
 } from '@mui/material';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 
 import CurrencySelect from '@/components/CurrencySelect';
 import CountrySelect from '@/components/CountrySelect';
@@ -32,7 +31,6 @@ import { useUpdateOpening } from '@/services/recruiter/opening';
 import { useSnackbar } from 'notistack';
 import { useRouter, useParams } from 'next/navigation';
 import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
-import { isEqual } from 'date-fns';
 import { useGlobalProvider } from '@/providers/GlobalProvider';
 import LabelSelect from '@/components/recruiter/LabelSelect';
 
@@ -59,8 +57,6 @@ export default function EditOpeningPage() {
     frameworks: [],
     optional_frameworks: [],
     years_of_experience: '',
-    start_date: null,
-    end_date: null,
   });
 
   const [errors, setErrors] = useState({});
@@ -130,18 +126,9 @@ export default function EditOpeningPage() {
       e.frameworks = 'At least one framework is required';
     if (!form.years_of_experience) e.years_of_experience = 'Required';
 
-    if (currentPipeline?.isActive) {
-      if (!form.start_date) e.start_date = 'Start date is required';
-      else if (
-        form.end_date &&
-        new Date(form.end_date) < new Date(form.start_date)
-      )
-        e.end_date = 'Finish date cannot be before start date';
-    }
-
     setErrors(e);
     return Object.keys(e).length === 0;
-  }, [form, currentPipeline]);
+  }, [form]);
 
   const onSubmit = useCallback(async () => {
     if (!validation()) {
@@ -169,29 +156,6 @@ export default function EditOpeningPage() {
         labels: form.labels,
       };
 
-      if (currentPipeline?.isActive) {
-        if (
-          form.start_date &&
-          currentPipeline.start_date &&
-          !isEqual(form.start_date, new Date(currentPipeline.start_date))
-        ) {
-          payload.start_date = new Date(form.start_date);
-        }
-
-        if (form.end_date) {
-          if (
-            !currentPipeline.end_date ||
-            !isEqual(form.end_date, new Date(currentPipeline.end_date))
-          ) {
-            payload.end_date = new Date(form.end_date);
-          }
-        } else {
-          if (currentPipeline.end_date) {
-            payload.end_date = null;
-          }
-        }
-      }
-
       await updateOpening.mutateAsync(payload);
       enqueueSnackbar('Opening updated successfully', { variant: 'success' });
       handleBack();
@@ -201,15 +165,7 @@ export default function EditOpeningPage() {
     } finally {
       setSubmitting(false);
     }
-  }, [
-    validation,
-    currentPipeline,
-    updateOpening,
-    form,
-    params.id,
-    enqueueSnackbar,
-    handleBack,
-  ]);
+  }, [validation, updateOpening, form, params.id, enqueueSnackbar, handleBack]);
 
   useEffect(() => {
     const checkSession = createCheckSession({
@@ -266,16 +222,6 @@ export default function EditOpeningPage() {
         frameworks: opening.frameworks || [],
         optional_frameworks: opening.optional_frameworks || [],
         years_of_experience: opening.years_of_experience || '',
-        start_date: currentPipeline?.isActive
-          ? currentPipeline.start_date
-            ? new Date(currentPipeline.start_date)
-            : null
-          : null,
-        end_date: currentPipeline?.isActive
-          ? currentPipeline.end_date
-            ? new Date(currentPipeline.end_date)
-            : null
-          : null,
         labels: opening.labels || [],
       });
       setIsInitialized(true);
@@ -383,6 +329,21 @@ export default function EditOpeningPage() {
                 value={form.description}
                 onChange={(v) => handleChange('description', v)}
                 helperText='Brief description of the opening'
+              />
+            </LabeledInput>
+          </Grid>
+
+          <Grid size={{ xs: 12, md: 12 }}>
+            <LabeledInput label='Minimum Years of experience' required>
+              <TextField
+                size='small'
+                type='number'
+                value={form.years_of_experience}
+                onChange={(e) =>
+                  handleChange('years_of_experience', e.target.value)
+                }
+                error={!!errors.years_of_experience}
+                helperText={errors.years_of_experience}
               />
             </LabeledInput>
           </Grid>
@@ -564,73 +525,6 @@ export default function EditOpeningPage() {
                 onChange={(_, v) => handleChange('labels', v)}
                 error={!!errors.labels}
                 helperText={errors.labels}
-              />
-            </LabeledInput>
-          </Grid>
-        </Grid>
-      </FormSection>
-
-      <FormSection title='Hiring Info' icon={<></>}>
-        <Grid container spacing={3}>
-          <Grid size={{ xs: 12, md: 12 }}>
-            <LabeledInput label='Minimum Years of experience' required>
-              <TextField
-                size='small'
-                type='number'
-                value={form.years_of_experience}
-                onChange={(e) =>
-                  handleChange('years_of_experience', e.target.value)
-                }
-                error={!!errors.years_of_experience}
-                helperText={errors.years_of_experience}
-              />
-            </LabeledInput>
-          </Grid>
-
-          <Grid size={{ xs: 12, md: 4 }}>
-            <LabeledInput label='Started at' required>
-              <DatePicker
-                value={form.start_date}
-                onChange={(v) => {
-                  if (form.end_date && new Date(v) > new Date(form.end_date)) {
-                    handleChange('end_date', null);
-                  }
-
-                  handleChange('start_date', v);
-                }}
-                minDate={new Date()}
-                slotProps={{
-                  textField: {
-                    id: 'start_date',
-                    name: 'start_date',
-                    fullWidth: true,
-                    error: Boolean(errors.start_date),
-                    helperText: errors.start_date
-                      ? errors.start_date
-                      : 'Both dates can be updated via hiring pipeline',
-                    size: 'small',
-                  },
-                }}
-              />
-            </LabeledInput>
-          </Grid>
-
-          <Grid size={{ xs: 12, md: 4 }}>
-            <LabeledInput label='Finished at'>
-              <DatePicker
-                value={form.end_date}
-                onChange={(v) => handleChange('end_date', v)}
-                minDate={new Date(form.start_date)}
-                slotProps={{
-                  textField: {
-                    id: 'end_date',
-                    name: 'end_date',
-                    fullWidth: true,
-                    error: Boolean(errors.end_date),
-                    helperText: errors.end_date,
-                    size: 'small',
-                  },
-                }}
               />
             </LabeledInput>
           </Grid>

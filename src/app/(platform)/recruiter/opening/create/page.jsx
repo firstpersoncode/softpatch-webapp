@@ -9,8 +9,8 @@ import {
   MenuItem,
   Button,
   Stack,
+  Alert,
 } from '@mui/material';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 
 import CurrencySelect from '@/components/CurrencySelect';
 import CountrySelect from '@/components/CountrySelect';
@@ -39,8 +39,8 @@ export default function CreateOpeningPage() {
   const [submitting, setSubmitting] = useState(false);
 
   const {
-      session: { createCheckSession },
-    } = useGlobalProvider();
+    session: { createCheckSession },
+  } = useGlobalProvider();
 
   const [form, setForm] = useState({
     title: '',
@@ -57,8 +57,6 @@ export default function CreateOpeningPage() {
     frameworks: [],
     optional_frameworks: [],
     years_of_experience: '',
-    start_date: null,
-    end_date: null,
   });
 
   const [errors, setErrors] = useState({});
@@ -99,13 +97,6 @@ export default function CreateOpeningPage() {
       e.frameworks = 'At least one framework is required';
     if (!form.years_of_experience) e.years_of_experience = 'Required';
 
-    if (!form.start_date) e.start_date = 'Start date is required';
-    else if (
-      form.end_date &&
-      new Date(form.end_date) < new Date(form.start_date)
-    )
-      e.end_date = 'Finish date cannot be before start date';
-
     setErrors(e);
     return Object.keys(e).length === 0;
   }, [form]);
@@ -132,8 +123,6 @@ export default function CreateOpeningPage() {
         optional_frameworks:
           form.optional_frameworks.length > 0 ? form.optional_frameworks : [],
         years_of_experience: Number(form.years_of_experience),
-        start_date: new Date(form.start_date),
-        end_date: form.end_date ? new Date(form.end_date) : null,
         labels: form.labels,
       });
       enqueueSnackbar('Opening created successfully', { variant: 'success' });
@@ -212,6 +201,21 @@ export default function CreateOpeningPage() {
                 value={form.description}
                 onChange={(v) => handleChange('description', v)}
                 helperText='Brief description of the opening'
+              />
+            </LabeledInput>
+          </Grid>
+
+          <Grid size={{ xs: 12, md: 12 }}>
+            <LabeledInput label='Minimum Years of experience' required>
+              <TextField
+                size='small'
+                type='number'
+                value={form.years_of_experience}
+                onChange={(e) =>
+                  handleChange('years_of_experience', e.target.value)
+                }
+                error={!!errors.years_of_experience}
+                helperText={errors.years_of_experience}
               />
             </LabeledInput>
           </Grid>
@@ -399,72 +403,12 @@ export default function CreateOpeningPage() {
         </Grid>
       </FormSection>
 
-      <FormSection title='Hiring Info' icon={<></>}>
-        <Grid container spacing={3}>
-          <Grid size={{ xs: 12, md: 12 }}>
-            <LabeledInput label='Minimum Years of experience' required>
-              <TextField
-                size='small'
-                type='number'
-                value={form.years_of_experience}
-                onChange={(e) =>
-                  handleChange('years_of_experience', e.target.value)
-                }
-                error={!!errors.years_of_experience}
-                helperText={errors.years_of_experience}
-              />
-            </LabeledInput>
-          </Grid>
-
-          <Grid size={{ xs: 12, md: 4 }}>
-            <LabeledInput label='Started at' required>
-              <DatePicker
-                value={form.start_date}
-                onChange={(v) => {
-                  if (form.end_date && new Date(v) > new Date(form.end_date)) {
-                    handleChange('end_date', null);
-                  }
-
-                  handleChange('start_date', v);
-                }}
-                minDate={new Date()}
-                slotProps={{
-                  textField: {
-                    id: 'start_date',
-                    name: 'start_date',
-                    fullWidth: true,
-                    error: Boolean(errors.start_date),
-                    helperText: errors.start_date
-                      ? errors.start_date
-                      : 'Both dates can be updated via hiring pipeline',
-                    size: 'small',
-                  },
-                }}
-              />
-            </LabeledInput>
-          </Grid>
-
-          <Grid size={{ xs: 12, md: 4 }}>
-            <LabeledInput label='Finished at'>
-              <DatePicker
-                value={form.end_date}
-                onChange={(v) => handleChange('end_date', v)}
-                minDate={new Date(form.start_date)}
-                slotProps={{
-                  textField: {
-                    id: 'end_date',
-                    name: 'end_date',
-                    fullWidth: true,
-                    error: Boolean(errors.end_date),
-                    helperText: errors.end_date,
-                    size: 'small',
-                  },
-                }}
-              />
-            </LabeledInput>
-          </Grid>
-        </Grid>
-      </FormSection>
+      <Alert severity='info' sx={{ mt: 3 }}>
+        Once created, you can set up the opening&apos;s hiring pipeline via the
+        opening table in dashboard page to start receiving applications.
+        <br />
+        Only openings with active pipelines will be visible to candidates.
+      </Alert>
 
       <Stack
         direction='row'

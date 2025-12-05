@@ -152,7 +152,7 @@ async function applyToOpening(application) {
     `${BASE_API_URL}/opening/apply`,
     {
       ...application,
-      resume: application.resume.location ? 'CURRENT_RESUME' : 'NEW_RESUME',
+      resume: application.resume.id ? 'CURRENT_RESUME' : 'NEW_RESUME',
     },
     {
       withCredentials: true,
@@ -160,7 +160,7 @@ async function applyToOpening(application) {
   );
   const data = res.data;
   const candidateId = data.data;
-  if (!application.resume.location && candidateId) {
+  if (!application.resume.id && candidateId) {
     const formData = new FormData();
     formData.append('files', application.resume);
     await axios.post(

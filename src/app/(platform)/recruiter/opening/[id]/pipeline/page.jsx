@@ -210,69 +210,96 @@ export default function OpeningPipelinePage() {
       <Container maxWidth='xl' sx={{ pb: 4 }}>
         <Header logoHref='/recruiter/home' onBack={handleBack} />
 
-        {/* Page Title */}
-        {openingDetailsQuery.status === 'pending' ? (
-          <Skeleton
-            variant='text'
-            width={300}
-            height={40}
-            sx={{ mt: 3, mb: 1 }}
-          />
-        ) : (
-          <Typography
-            variant='h5'
-            fontWeight='600'
-            sx={{ fontSize: '1.5rem', mt: 3, mb: 1 }}
-          >
-            {openingDetails?.title ?? 'Untitled'}
-          </Typography>
-        )}
-
-        {/* Pipeline Info */}
         <Stack
-          direction={{ xs: 'column', sm: 'row' }}
+          direction='row'
+          alignItems='flex-end'
           spacing={2}
-          justifyContent='space-between'
-          alignItems='flex-start'
-          sx={{ mb: 3 }}
+          sx={{ mt: 2, mb: 1, flexWrap: 'wrap' }}
         >
-          <Stack direction='row' spacing={2} alignItems='center'>
-            <Stack direction='row' spacing={1} alignItems='center'>
+          <Box>
+            {/* Page Title */}
+            {openingDetailsQuery.status === 'pending' ? (
+              <Skeleton variant='text' width={300} height={40} sx={{ mb: 1 }} />
+            ) : (
+              <Typography
+                variant='h5'
+                fontWeight='600'
+                sx={{ fontSize: '1.5rem', mb: 1 }}
+              >
+                {openingDetails?.title ?? 'Untitled'}
+              </Typography>
+            )}
+
+            {/* Pipeline Info */}
+            <Stack direction='row' spacing={2} alignItems='center'>
+              <Stack direction='row' spacing={1} alignItems='center'>
+                {pipelineQuery.status === 'pending' ? (
+                  <Skeleton variant='text' width={150} height={30} />
+                ) : (
+                  <>
+                    <Typography variant='body2' color='text.secondary'>
+                      Start:{' '}
+                      {format(new Date(pipeline.start_date), 'MMMM dd, yyyy')}
+                      {pipeline.end_date
+                        ? ` - End: ${format(
+                            new Date(pipeline.end_date),
+                            'MMMM dd, yyyy'
+                          )}`
+                        : ''}
+                    </Typography>
+                    <IconButton
+                      size='small'
+                      onClick={() => setDialogType('pipeline-dates')}
+                      sx={{ color: 'text.secondary' }}
+                    >
+                      <EditIcon fontSize='small' />
+                    </IconButton>
+                  </>
+                )}
+              </Stack>
               {pipelineQuery.status === 'pending' ? (
-                <Skeleton variant='text' width={150} height={30} />
+                <Skeleton variant='text' width={100} height={30} />
               ) : (
-                <>
-                  <Typography variant='body2' color='text.secondary'>
-                    Start:{' '}
-                    {format(new Date(pipeline.start_date), 'MMMM dd, yyyy')}
-                    {pipeline.end_date
-                      ? ` - End: ${format(
-                          new Date(pipeline.end_date),
-                          'MMMM dd, yyyy'
-                        )}`
-                      : ''}
-                  </Typography>
-                  <IconButton
-                    size='small'
-                    onClick={() => setDialogType('pipeline-dates')}
-                    sx={{ color: 'text.secondary' }}
-                  >
-                    <EditIcon fontSize='small' />
-                  </IconButton>
-                </>
+                <Chip
+                  label={!pipeline.finished_at ? 'Active' : 'Completed'}
+                  color={!pipeline.finished_at ? 'success' : 'default'}
+                  size='small'
+                />
               )}
             </Stack>
-            {pipelineQuery.status === 'pending' ? (
-              <Skeleton variant='text' width={100} height={30} />
-            ) : (
-              <Chip
-                label={!pipeline.finished_at ? 'Active' : 'Completed'}
-                color={!pipeline.finished_at ? 'success' : 'default'}
-                size='small'
+          </Box>
+
+          {/* Filter */}
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+            <Box sx={{ minWidth: 250, maxWidth: 300 }}>
+              <LabelSelect
+                value={filterCandidates.labels}
+                onChange={(_, v) => setFilterCandidates({ labels: v })}
+                placeholder='Filter by labels'
+                textFieldProps={{
+                  size: 'small',
+                }}
               />
-            )}
+            </Box>
+            <Box sx={{ minWidth: 250, maxWidth: 300 }}>
+              <GroupSelect
+                value={filterCandidates.groups}
+                color='secondary'
+                onChange={(_, v) => setFilterCandidates({ groups: v })}
+                placeholder='Filter by groups'
+                textFieldProps={{
+                  size: 'small',
+                }}
+              />
+            </Box>
           </Stack>
-          <Stack direction='column' spacing={1} alignItems='flex-end'>
+
+          <Stack
+            direction='column'
+            spacing={1}
+            alignItems='flex-end'
+            sx={{ flex: 1 }}
+          >
             <Badge
               badgeContent={
                 candidatesQuery.status === 'pending' ? (
@@ -313,35 +340,6 @@ export default function OpeningPipelinePage() {
           </Stack>
         </Stack>
 
-        {/* Filter */}
-        <Stack
-          direction={{ xs: 'column', sm: 'row' }}
-          spacing={2}
-          sx={{ mb: 3 }}
-        >
-          <Box sx={{ minWidth: 250, maxWidth: 300 }}>
-            <LabelSelect
-              value={filterCandidates.labels}
-              onChange={(_, v) => setFilterCandidates({ labels: v })}
-              placeholder='Filter by labels'
-              textFieldProps={{
-                size: 'small',
-              }}
-            />
-          </Box>
-          <Box sx={{ minWidth: 250, maxWidth: 300 }}>
-            <GroupSelect
-              value={filterCandidates.groups}
-              color='secondary'
-              onChange={(_, v) => setFilterCandidates({ groups: v })}
-              placeholder='Filter by groups'
-              textFieldProps={{
-                size: 'small',
-              }}
-            />
-          </Box>
-        </Stack>
-
         {/* Pipeline Bars */}
         <Box
           sx={{
@@ -350,7 +348,7 @@ export default function OpeningPipelinePage() {
             gap: { xs: 2, sm: 0 },
             display: 'flex',
             justifyContent: 'space-between',
-            height: '100vh',
+            height: 'calc(100vh - 250px)',
             overflowX: 'auto',
           }}
         >

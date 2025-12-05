@@ -22,6 +22,7 @@ import {
   Send,
   InsertDriveFileOutlined,
   Download,
+  Add,
 } from '@mui/icons-material';
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -42,6 +43,7 @@ export default function NotesDialog({ open, onClose, candidate }) {
   const [file, setFile] = useState(null);
   const [sendEmail, setSendEmail] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [openNewNoteDialog, setOpenNewNoteDialog] = useState(false);
 
   const {
     openingPipeline: {
@@ -95,6 +97,7 @@ export default function NotesDialog({ open, onClose, candidate }) {
       });
       setMessage('');
       if (file) setFile(null);
+      setOpenNewNoteDialog(false);
     } catch (error) {
       const errorMessage =
         error.response?.data || error.data || error.message || error;
@@ -121,201 +124,218 @@ export default function NotesDialog({ open, onClose, candidate }) {
         serviceError.message ||
         serviceError;
       enqueueSnackbar(errorMessage, { variant: 'error' });
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       if (submitting) setSubmitting(false);
     }
   }, [addCandidateNote.error, submitting, enqueueSnackbar]);
 
   return (
-    <Dialog
-      id='notes-dialog'
-      open={open}
-      onClose={onClose}
-      maxWidth='lg'
-      fullWidth
-      PaperProps={{
-        sx: { borderRadius: 2 },
-      }}
-    >
-      <DialogTitle>
-        <Stack
-          direction='row'
-          alignItems='center'
-          justifyContent='space-between'
-        >
-          <Typography variant='h6'>Notes</Typography>
-        </Stack>
-      </DialogTitle>
-      <DialogContent dividers sx={{ p: 0 }}>
-        <Grid container>
-          <Grid size={{ xs: 12, sm: 6.5 }}>
-            <Box sx={{ p: 2, position: 'sticky', top: 0 }}>
-              {/* Message Input */}
-              <Box sx={{ mb: 2 }}>
-                <RichTextField
-                  value={message}
-                  onChange={setMessage}
-                  // helperText='Write your note here'
-                />
-              </Box>
-
-              <Stack
-                sx={{
-                  flexDirection: { xs: 'column', sm: 'row' },
-                  justifyContent: { xs: 'flex-start', sm: 'space-between' },
-                  gap: 2,
-                }}
-              >
-                {/* File Upload */}
-                <Box>
-                  <input
-                    accept='.pdf'
-                    style={{ display: 'none' }}
-                    type='file'
-                    id='note-file-input'
-                    onChange={(e) => setFile(e.target.files?.[0] || null)}
-                  />
-                  <label htmlFor='note-file-input'>
-                    <Button
-                      component='span'
-                      startIcon={<AttachFileIcon />}
-                      variant='outlined'
-                      size='small'
-                      sx={{ textTransform: 'none' }}
-                    >
-                      {file ? file.name : 'Attach PDF'}
-                    </Button>
-                  </label>
-                  {file && (
-                    <IconButton
-                      size='small'
-                      onClick={() => setFile(null)}
-                      sx={{ ml: 1 }}
-                    >
-                      <CloseIcon fontSize='small' />
-                    </IconButton>
-                  )}
-                </Box>
-
-                <Stack
-                  direction='column'
-                  justifyContent='flex-start'
-                  sx={{
-                    alignItems: { xs: 'flex-start', sm: 'flex-end' },
-                  }}
-                >
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        checked={sendEmail}
-                        onChange={(e) => setSendEmail(e.target.checked)}
-                      />
-                    }
-                    label={
-                      <Typography
-                        variant='caption'
-                        sx={{ fontSize: '0.75rem' }}
-                      >
-                        Send this as email also
-                      </Typography>
-                    }
-                  />
-
-                  <Button
-                    fullWidth
-                    startIcon={<Send />}
-                    variant='contained'
-                    sx={{ textTransform: 'none' }}
-                    disabled={submitting || message.trim() === ''}
-                    onClick={onSubmit}
-                  >
-                    Send
-                  </Button>
-                </Stack>
-              </Stack>
-            </Box>
-          </Grid>
-          <Grid size={{ xs: 12, sm: 5.5 }}>
+    <>
+      <Dialog
+        id='notes-dialog'
+        open={open}
+        onClose={onClose}
+        maxWidth='sm'
+        fullWidth
+        PaperProps={{
+          sx: { borderRadius: 2 },
+        }}
+      >
+        <DialogTitle>
+          <Stack
+            direction='row'
+            alignItems='center'
+            justifyContent='space-between'
+          >
+            <Typography variant='h6'>Notes</Typography>
+          </Stack>
+        </DialogTitle>
+        <DialogContent dividers sx={{ p: 0 }}>
+          <Box
+            sx={{
+              p: 2,
+              bgcolor: 'grey.100',
+              boxShadow: 'inset 0 0 5px rgba(0,0,0,0.3)',
+            }}
+          >
             <Box
               sx={{
-                p: 2,
-                bgcolor: 'grey.100',
-                boxShadow: 'inset 0 0 5px rgba(0,0,0,0.3)',
+                textAlign: 'right',
+                mb: 2,
               }}
             >
-              {notes.length === 0 ? (
-                <Typography
-                  variant='body2'
-                  color='text.secondary'
-                  textAlign='center'
-                  sx={{ py: 3 }}
-                >
-                  No notes yet
-                </Typography>
-              ) : (
-                <Stack spacing={2}>
-                  {notes.map((note) => (
-                    <Card key={note.id} sx={{ borderRadius: 1 }}>
-                      <Box sx={{ py: 4, px: 2 }}>
-                        <RenderRichText content={note.content} />
-                        {note.file && (
-                          <Stack
-                            sx={{ mt: 2 }}
-                            direction='row'
-                            spacing={2}
-                            alignItems='center'
-                          >
-                            <Chip
-                              icon={<InsertDriveFileOutlined />}
-                              label={note.file.name}
-                              variant='outlined'
-                              sx={{ maxWidth: '200px' }}
-                            />
-                            <Button
-                              component={Link}
-                              href={note.file.location}
-                              target='_blank'
-                              size='small'
-                              startIcon={<Download />}
-                              sx={{ textTransform: 'none' }}
-                            >
-                              Download
-                            </Button>
-                          </Stack>
-                        )}
-                      </Box>
-
-                      <Divider />
-
-                      <Box
-                        sx={{
-                          p: 2,
-                          textAlign: 'right',
-                          bgcolor: 'grey.50',
-                        }}
-                      >
-                        <Typography
-                          variant='caption'
-                          color='text.secondary'
-                          sx={{ display: 'block', fontSize: '0.7rem' }}
+              <Button
+                variant='contained'
+                color='warning'
+                startIcon={<Add />}
+                onClick={() => setOpenNewNoteDialog(true)}
+                sx={{ textTransform: 'none' }}
+              >
+                Add Note
+              </Button>
+            </Box>
+            {notes.length === 0 ? (
+              <Typography
+                variant='body2'
+                color='text.secondary'
+                textAlign='center'
+                sx={{ py: 3 }}
+              >
+                No notes yet
+              </Typography>
+            ) : (
+              <Stack spacing={2}>
+                {notes.map((note) => (
+                  <Card key={note.id} sx={{ borderRadius: 1 }}>
+                    <Box sx={{ py: 4, px: 2 }}>
+                      <RenderRichText content={note.content} />
+                      {note.file && (
+                        <Stack
+                          sx={{ mt: 2 }}
+                          direction='row'
+                          spacing={2}
+                          alignItems='center'
                         >
-                          {formatDate(note.created_at)} •{' '}
-                          {note.owner?.profile?.name ?? 'System'}
-                        </Typography>
-                      </Box>
-                    </Card>
-                  ))}
-                </Stack>
+                          <Chip
+                            icon={<InsertDriveFileOutlined />}
+                            label={note.file.name}
+                            variant='outlined'
+                            sx={{ maxWidth: '200px' }}
+                          />
+                          <Button
+                            component={Link}
+                            href={note.file.location}
+                            target='_blank'
+                            size='small'
+                            startIcon={<Download />}
+                            sx={{ textTransform: 'none' }}
+                          >
+                            Download
+                          </Button>
+                        </Stack>
+                      )}
+                    </Box>
+
+                    <Divider />
+
+                    <Box
+                      sx={{
+                        p: 2,
+                        textAlign: 'right',
+                        bgcolor: 'grey.50',
+                      }}
+                    >
+                      <Typography
+                        variant='caption'
+                        color='text.secondary'
+                        sx={{ display: 'block', fontSize: '0.7rem' }}
+                      >
+                        {formatDate(note.created_at)} •{' '}
+                        {note.owner?.profile?.name ?? 'System'}
+                      </Typography>
+                    </Box>
+                  </Card>
+                ))}
+              </Stack>
+            )}
+          </Box>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, py: 2 }}>
+          <Button onClick={onClose} sx={{ textTransform: 'none' }}>
+            Close
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog
+        id='new-note-dialog'
+        open={openNewNoteDialog}
+        onClose={() => setOpenNewNoteDialog(false)}
+        maxWidth='md'
+        fullWidth
+      >
+        <DialogTitle>New Note</DialogTitle>
+        <DialogContent dividers>
+          {/* Message Input */}
+          <Box sx={{ mb: 2 }}>
+            <RichTextField
+              value={message}
+              onChange={setMessage}
+              // helperText='Write your note here'
+            />
+          </Box>
+
+          <Stack
+            sx={{
+              flexDirection: { xs: 'column', sm: 'row' },
+              justifyContent: { xs: 'flex-start', sm: 'space-between' },
+              gap: 2,
+            }}
+          >
+            {/* File Upload */}
+            <Box>
+              <input
+                accept='.pdf'
+                style={{ display: 'none' }}
+                type='file'
+                id='note-file-input'
+                onChange={(e) => setFile(e.target.files?.[0] || null)}
+              />
+              <label htmlFor='note-file-input'>
+                <Button
+                  component='span'
+                  startIcon={<AttachFileIcon />}
+                  variant='outlined'
+                  size='small'
+                  sx={{ textTransform: 'none' }}
+                >
+                  {file ? file.name : 'Attach PDF'}
+                </Button>
+              </label>
+              {file && (
+                <IconButton
+                  size='small'
+                  onClick={() => setFile(null)}
+                  sx={{ ml: 1 }}
+                >
+                  <CloseIcon fontSize='small' />
+                </IconButton>
               )}
             </Box>
-          </Grid>
-        </Grid>
-      </DialogContent>
-      <DialogActions sx={{ px: 3, py: 2 }}>
-        <Button onClick={onClose} sx={{ textTransform: 'none' }}>
-          Close
-        </Button>
-      </DialogActions>
-    </Dialog>
+
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={sendEmail}
+                  onChange={(e) => setSendEmail(e.target.checked)}
+                />
+              }
+              label={
+                <Typography variant='caption' sx={{ fontSize: '0.75rem' }}>
+                  Send this as email also
+                </Typography>
+              }
+            />
+          </Stack>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, py: 2 }}>
+          <Button
+            onClick={() => setOpenNewNoteDialog(false)}
+            sx={{ textTransform: 'none' }}
+          >
+            Close
+          </Button>
+          <Button
+            startIcon={<Send />}
+            variant='contained'
+            sx={{ textTransform: 'none' }}
+            disabled={submitting || message.trim() === ''}
+            onClick={onSubmit}
+            color='warning'
+          >
+            Send
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </>
   );
 }

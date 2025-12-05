@@ -430,7 +430,7 @@ export const useAddCandidateNote = (id) => {
 async function addCandidateSchedule(id, candidateId, schedule) {
   const res = await axios.post(
     `${BASE_API_URL}/recruiter/opening-pipeline/${id}/candidate/${candidateId}/schedule`,
-    { schedule },
+    schedule,
     {
       withCredentials: true,
     }

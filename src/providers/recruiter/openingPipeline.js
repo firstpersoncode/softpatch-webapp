@@ -5,7 +5,7 @@ import {
   useGetPipelineByOpeningId,
   useGetPipelineSchedules,
 } from '@/services/recruiter/opening-pipeline';
-import { endOfDay, startOfDay } from 'date-fns';
+import { endOfDay, endOfMonth, startOfDay, startOfMonth } from 'date-fns';
 import { useEffect, useState } from 'react';
 
 export const openingPipelineDefaultContext = {
@@ -27,8 +27,8 @@ export const openingPipelineDefaultContext = {
       status: 'pending',
     },
     filters: {
-      start_date: startOfDay(new Date()),
-      end_date: endOfDay(new Date()),
+      start_date: startOfMonth(startOfDay(new Date())),
+      end_date: endOfMonth(endOfDay(new Date())),
     },
   },
   candidates: {

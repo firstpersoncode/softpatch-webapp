@@ -12,6 +12,7 @@ import {
   CardContent,
   Stack,
   CardActionArea,
+  LinearProgress,
 } from '@mui/material';
 import {
   Close as CloseIcon,
@@ -21,6 +22,15 @@ import {
 import { DateCalendar, PickersDay } from '@mui/x-date-pickers';
 import Dialog from '@/components/Dialog';
 import Link from 'next/link';
+import {
+  endOfDay,
+  endOfMonth,
+  format,
+  isSameDay,
+  startOfDay,
+  startOfMonth,
+} from 'date-fns';
+import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
 // Mock schedule data
 const mockSchedules = [
   {
@@ -99,23 +109,40 @@ export default function ScheduleCalendar() {
   const [dayDialogOpen, setDayDialogOpen] = useState(false);
   const [calendarDate, setCalendarDate] = useState(new Date());
 
+  const {
+    openingPipeline: {
+      schedules: { data: schedules = [], query: schedulesQuery, setFilters },
+    },
+  } = useRecruiterProvider();
+
   // Get schedules for a specific date
   const getSchedulesForDate = (date) => {
-    const dateString = date.toISOString().split('T')[0];
-    return mockSchedules.filter((schedule) => schedule.date === dateString);
+    return schedules.filter((schedule) =>
+      isSameDay(new Date(schedule.start_date), date)
+    );
   };
 
   const handleDateChange = (newDate) => {
-    const schedules = getSchedulesForDate(newDate);
-    if (schedules.length > 0) {
+    const selectedSchedules = getSchedulesForDate(newDate);
+    if (selectedSchedules.length > 0) {
       setSelectedDate({
-        date: newDate.toISOString().split('T')[0],
-        schedules,
-        hasInterview: schedules.some((s) => s.type === 'Interview'),
-        hasDeadline: schedules.some((s) => s.type === 'Assessment Deadline'),
+        date: startOfDay(newDate),
+        schedules: selectedSchedules,
+        hasInterview: selectedSchedules.some((s) => s.type === 'interview'),
+        hasDeadline: selectedSchedules.some((s) => s.type === 'assessment'),
       });
       setDayDialogOpen(true);
     }
+  };
+
+  const handleMonthChange = (newDate) => {
+    console.log('Month changed to:', newDate);
+    const startDateOfMonth = startOfMonth(startOfDay(newDate));
+    const endDateOfMonth = endOfMonth(endOfDay(newDate));
+    setFilters({
+      start_date: startDateOfMonth,
+      end_date: endDateOfMonth,
+    });
   };
 
   //   const handleViewChange = (newDate) => {
@@ -135,9 +162,11 @@ export default function ScheduleCalendar() {
           backgroundColor: 'background.paper',
         }}
       >
+        {schedulesQuery.status === 'pending' && <LinearProgress />}
         <DateCalendar
           value={calendarDate}
           onChange={handleDateChange}
+          onMonthChange={handleMonthChange}
           // onViewChange={handleViewChange}
           views={['year', 'month', 'day']}
           openTo='day'
@@ -145,10 +174,10 @@ export default function ScheduleCalendar() {
             day: (props) => {
               const schedules = getSchedulesForDate(props.day);
               const hasInterview = schedules.some(
-                (s) => s.type === 'Interview'
+                (s) => s.type === 'interview'
               );
               const hasDeadline = schedules.some(
-                (s) => s.type === 'Assessment Deadline'
+                (s) => s.type === 'assessment'
               );
 
               return (
@@ -179,6 +208,8 @@ export default function ScheduleCalendar() {
                       bottom: 4,
                       width: '100%',
                       px: 0.5,
+                      zIndex: 100,
+                      pointerEvents: 'none',
                     }}
                   >
                     {hasInterview && (
@@ -189,6 +220,8 @@ export default function ScheduleCalendar() {
                           borderRadius: '50%',
                           backgroundColor: 'primary.main',
                           boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
+                          border: '1px solid',
+                          borderColor: 'white',
                         }}
                       />
                     )}
@@ -200,6 +233,8 @@ export default function ScheduleCalendar() {
                           borderRadius: '50%',
                           backgroundColor: 'error.main',
                           boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
+                          border: '1px solid',
+                          borderColor: 'white',
                         }}
                       />
                     )}
@@ -253,14 +288,14 @@ export default function ScheduleCalendar() {
               // margin: '4px',
               borderRadius: 2,
               '&:hover': {
-                backgroundColor: 'primary.50',
+                backgroundColor: 'info.light',
                 transform: 'scale(1.05)',
                 transition: 'all 0.2s ease',
               },
               '&.Mui-selected': {
-                backgroundColor: 'primary.main',
+                backgroundColor: 'info.main',
                 '&:hover': {
-                  backgroundColor: 'primary.dark',
+                  backgroundColor: 'info.dark',
                 },
               },
             },
@@ -343,29 +378,24 @@ export default function ScheduleCalendar() {
         maxWidth='xs'
         fullWidth
       >
-        <DialogTitle>
+        {/* <DialogTitle>
           <Typography variant='h6' sx={{ fontSize: '1rem' }}>
             {selectedDate?.date &&
-              new Date(selectedDate.date).toLocaleDateString('en-US', {
-                weekday: 'long',
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric',
-              })}
+              format(new Date(selectedDate.date), 'MMMM dd, yyyy')}
           </Typography>
-        </DialogTitle>
+        </DialogTitle> */}
 
-        <DialogContent>
+        <DialogContent sx={{ pt: 6 }}>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             {selectedDate?.schedules.map((schedule, index) => (
               <Card
                 key={index}
                 sx={{
                   backgroundColor:
-                    schedule.type === 'Interview' ? 'primary.50' : 'error.50',
+                    schedule.type === 'interview' ? 'primary.50' : 'error.50',
                   border: '1px solid',
                   borderColor:
-                    schedule.type === 'Interview'
+                    schedule.type === 'interview'
                       ? 'primary.main'
                       : 'error.main',
                   transition: 'all 0.2s ease',
@@ -373,7 +403,7 @@ export default function ScheduleCalendar() {
               >
                 <CardActionArea
                   LinkComponent={Link}
-                  href={`/recruiter/opening/${schedule.jobId}/pipeline?scheduleId=${schedule.id}&candidateId=${schedule.candidateId}`}
+                  href={`/recruiter/opening/${schedule.candidate.pipeline?.opening?.id}/pipeline?scheduleId=${schedule.id}&candidateId=${schedule.candidate.id}`}
                 >
                   <CardContent sx={{ p: 2 }}>
                     <Box
@@ -384,7 +414,7 @@ export default function ScheduleCalendar() {
                         mb: 1,
                       }}
                     >
-                      {schedule.type === 'Interview' ? (
+                      {schedule.type === 'interview' ? (
                         <ScheduleIcon color='primary' fontSize='small' />
                       ) : (
                         <AssignmentIcon color='error' fontSize='small' />
@@ -394,31 +424,50 @@ export default function ScheduleCalendar() {
                         fontWeight='600'
                         color='grey.700'
                       >
-                        {schedule.time}
+                        {format(new Date(schedule.start_date), 'MMM dd, p')}
+                        {schedule.end_date
+                          ? ` - ${
+                              isSameDay(
+                                new Date(schedule.start_date),
+                                new Date(schedule.end_date)
+                              )
+                                ? format(new Date(schedule.end_date), 'p')
+                                : format(
+                                    new Date(schedule.end_date),
+                                    'MMM dd, p'
+                                  )
+                            }`
+                          : ''}
                       </Typography>
                     </Box>
 
                     <Typography
                       variant='body2'
-                      fontWeight='500'
+                      fontWeight='600'
                       sx={{ mb: 0.5 }}
                     >
-                      {schedule.type}
+                      {schedule.type[0].toUpperCase() + schedule.type.slice(1)}
                     </Typography>
 
+                    <Typography variant='body2' sx={{ mb: 0.5 }}>
+                      {schedule.candidate?.talent?.profile?.name ??
+                        'Unknown Candidate'}
+                    </Typography>
                     <Typography
                       variant='body2'
                       color='grey.600'
-                      sx={{ mb: 0.5 }}
+                      sx={{ mb: 0.5, fontSize: '0.8rem' }}
                     >
-                      {schedule.candidate}
+                      for{' '}
+                      {schedule.candidate?.pipeline?.opening?.title ||
+                        'Unknown Job'}
                     </Typography>
 
-                    {schedule.interviewer && (
-                      <Typography variant='caption' color='grey.500'>
-                        with {schedule.interviewer}
-                      </Typography>
-                    )}
+                    <Typography variant='caption' color='grey.500'>
+                      with{' '}
+                      {schedule.owner?.recruiter?.profile?.name ??
+                        'Unknown Interviewer'}
+                    </Typography>
                   </CardContent>
                 </CardActionArea>
               </Card>

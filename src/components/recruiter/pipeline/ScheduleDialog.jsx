@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   DialogTitle,
   DialogContent,
@@ -16,85 +16,56 @@ import {
   ListItem,
   Divider,
   Chip,
+  CircularProgress,
 } from '@mui/material';
-import { Close as CloseIcon } from '@mui/icons-material';
+import { Add, Close as CloseIcon, History } from '@mui/icons-material';
 import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
 import Dialog from '@/components/Dialog';
+import { isBefore } from 'date-fns';
+import { useSnackbar } from 'notistack';
+import {
+  useAddCandidateSchedule,
+  useCancelCandidateSchedule,
+  useFinishCandidateSchedule,
+} from '@/services/recruiter/opening-pipeline';
+import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
 
 const SCHEDULE_TYPES = [
   { value: 'interview', label: 'Interview' },
   { value: 'assessment', label: 'Assessment' },
 ];
 
-export default function ScheduleDialog({
-  open,
-  onClose,
-  candidate,
-  activeSchedule = null,
-  pastSchedules = [],
-  assessments = [],
-  onSave,
-  onFinish,
-}) {
-  const [isEditing, setIsEditing] = useState(false);
-  const [formData, setFormData] = useState({
-    type: 'interview',
-    startDate: null,
-    endDate: null,
-    assessmentId: '',
-  });
+export default function ScheduleDialog({ open, onClose, candidate }) {
+  const [openCancelDialog, setOpenCancelDialog] = useState(false);
+  const [openFinishDialog, setOpenFinishDialog] = useState(false);
+  const [openCreateDialog, setOpenCreateDialog] = useState(false);
 
-  useEffect(() => {
-    if (open && !activeSchedule) {
-      // Show form immediately if no active schedule
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setIsEditing(true);
-      setFormData({
-        type: 'interview',
-        startDate: null,
-        endDate: null,
-        assessmentId: '',
-      });
-    } else if (open && activeSchedule) {
-      // Show schedule details if there's an active schedule
-      setIsEditing(false);
-    }
-  }, [open, activeSchedule]);
+  // const addCandidateSchedule = useAddCandidateSchedule(openingPipeline?.id);
+  // const cancelCandidateSchedule = useCancelCandidateSchedule(openingPipeline?.id);
+  // const finishCandidateSchedule = useFinishCandidateSchedule(openingPipeline?.id);
 
-  const handleEdit = () => {
-    setIsEditing(true);
-    setFormData({
-      type: activeSchedule.type,
-      startDate: new Date(activeSchedule.startDate),
-      endDate: new Date(activeSchedule.endDate),
-      assessmentId: activeSchedule.assessmentId || '',
-    });
-  };
+  const {
+    openingPipeline: {
+      candidates: { query: candidatesQuery },
+    },
+  } = useRecruiterProvider();
 
-  const handleSave = () => {
-    onSave?.(formData);
-    setIsEditing(false);
-    onClose();
-  };
+  const activeSchedule = useMemo(() => {
+    if (!candidate) return null;
+    return candidate.schedules.find(
+      (s) => s.status === 'pending' || s.status === 'confirmed'
+    );
+  }, [candidate]);
 
-  const handleFinish = () => {
-    onFinish?.(activeSchedule);
-    setIsEditing(true);
-    setFormData({
-      type: 'interview',
-      startDate: null,
-      endDate: null,
-      assessmentId: '',
-    });
-  };
-
-  const handleCancel = () => {
-    if (activeSchedule) {
-      setIsEditing(false);
-    } else {
-      onClose();
-    }
-  };
+  const pastSchedules = useMemo(() => {
+    if (!candidate) return [];
+    return candidate.schedules
+      .filter((s) => s.status === 'finished' || s.status === 'canceled')
+      .sort(
+        (a, b) =>
+          new Date(b.start_date).getTime() - new Date(a.start_date).getTime()
+      );
+  }, [candidate]);
 
   const formatDate = (dateString) => {
     if (!dateString) return 'N/A';
@@ -107,17 +78,12 @@ export default function ScheduleDialog({
     });
   };
 
-  const isFormValid = () => {
-    if (!formData.startDate || !formData.endDate) return false;
-    if (formData.type === 'assessment' && !formData.assessmentId) return false;
-    return true;
-  };
-
   return (
-    <Dialog
-      id='schedule-dialog'
-      open={open}
-      onClose={onClose}
+    <>
+      <Dialog
+        id='schedule-dialog'
+        open={open}
+        onClose={onClose}
         maxWidth='sm'
         fullWidth
         PaperProps={{
@@ -130,171 +96,134 @@ export default function ScheduleDialog({
             alignItems='center'
             justifyContent='space-between'
           >
-            <Typography variant='h6'>
-              Schedule - {candidate?.name || ''}
-            </Typography>
+            <Typography variant='h6'>Schedule</Typography>
           </Stack>
         </DialogTitle>
         <DialogContent dividers>
           {/* Active Schedule or Form */}
-          {isEditing ? (
-            <Stack spacing={2}>
-              <TextField
-                select
-                label='Type'
-                value={formData.type}
-                onChange={(e) =>
-                  setFormData({ ...formData, type: e.target.value })
-                }
-                fullWidth
-                disabled={activeSchedule && !isEditing}
+          {candidatesQuery.status === 'pending' ? (
+            <Box
+              sx={{
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'center',
+                alignItems: 'center',
+                minHeight: '150px',
+              }}
+            >
+              <CircularProgress />
+            </Box>
+          ) : !activeSchedule ? (
+            <Box
+              sx={{
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'center',
+                alignItems: 'center',
+                minHeight: '150px',
+              }}
+            >
+              <Typography variant='body1' sx={{ mb: 2 }}>
+                No active schedules for this candidate.
+              </Typography>
+              <Button
+                onClick={() => setOpenCreateDialog(true)}
+                sx={{ textTransform: 'none' }}
+                startIcon={<Add />}
+                variant='outlined'
               >
-                {SCHEDULE_TYPES.map((option) => (
-                  <MenuItem key={option.value} value={option.value}>
-                    {option.label}
-                  </MenuItem>
-                ))}
-              </TextField>
-
-              <DateTimePicker
-                label='Start Date & Time'
-                value={formData.startDate}
-                onChange={(newValue) =>
-                  setFormData({ ...formData, startDate: newValue })
-                }
-                slotProps={{
-                  textField: {
-                    fullWidth: true,
-                  },
-                }}
-              />
-
-              <DateTimePicker
-                label='End Date & Time'
-                value={formData.endDate}
-                onChange={(newValue) =>
-                  setFormData({ ...formData, endDate: newValue })
-                }
-                slotProps={{
-                  textField: {
-                    fullWidth: true,
-                  },
-                }}
-                minDateTime={formData.startDate || undefined}
-              />
-
-              {formData.type === 'assessment' && (
-                <TextField
-                  select
-                  label='Assessment'
-                  value={formData.assessmentId}
-                  onChange={(e) =>
-                    setFormData({ ...formData, assessmentId: e.target.value })
-                  }
-                  fullWidth
-                >
-                  {assessments.length === 0 ? (
-                    <MenuItem disabled>No assessments available</MenuItem>
-                  ) : (
-                    assessments.map((assessment) => (
-                      <MenuItem key={assessment.id} value={assessment.id}>
-                        {assessment.title}
-                      </MenuItem>
-                    ))
-                  )}
-                </TextField>
-              )}
-            </Stack>
+                Create Schedule
+              </Button>
+            </Box>
           ) : (
-            activeSchedule && (
-              <Box>
-                <Stack spacing={2}>
-                  <Box>
-                    <Typography variant='caption' color='text.secondary'>
-                      Type
-                    </Typography>
-                    <Typography variant='body1'>
-                      <Chip
-                        label={
-                          SCHEDULE_TYPES.find(
-                            (t) => t.value === activeSchedule.type
-                          )?.label
-                        }
-                        size='small'
-                        color='info'
-                      />
-                    </Typography>
-                  </Box>
+            <Box>
+              <Chip
+                label={
+                  SCHEDULE_TYPES.find((t) => t.value === activeSchedule.type)
+                    ?.label
+                }
+                size='small'
+                color='info'
+                sx={{ mb: 2 }}
+              />
 
-                  <Box>
-                    <Typography variant='caption' color='text.secondary'>
-                      Start Date & Time
-                    </Typography>
-                    <Typography variant='body1'>
-                      {formatDate(activeSchedule.startDate)}
-                    </Typography>
-                  </Box>
-
-                  <Box>
-                    <Typography variant='caption' color='text.secondary'>
-                      End Date & Time
-                    </Typography>
-                    <Typography variant='body1'>
-                      {formatDate(activeSchedule.endDate)}
-                    </Typography>
-                  </Box>
-
-                  {activeSchedule.type === 'assessment' &&
-                    activeSchedule.assessment && (
-                      <Box>
-                        <Typography variant='caption' color='text.secondary'>
-                          Assessment
-                        </Typography>
-                        <Typography variant='body1'>
-                          {activeSchedule.assessment.title}
-                        </Typography>
-                      </Box>
-                    )}
-                </Stack>
-
-                <Stack direction='row' spacing={1} justifyContent='flex-end' sx={{ mt: 3 }}>
-                  <Button
-                    variant='outlined'
-                    onClick={handleEdit}
-                    sx={{ textTransform: 'none' }}
-                  >
-                    Edit
-                  </Button>
-                  <Button
-                    variant='contained'
-                    color='success'
-                    onClick={handleFinish}
-                    sx={{ textTransform: 'none' }}
-                  >
-                    Finish
-                  </Button>
-                </Stack>
+              <Box sx={{ mb: 1 }}>
+                <Typography variant='caption' color='text.secondary'>
+                  Start Date & Time
+                </Typography>
+                <Typography variant='body1'>
+                  {formatDate(activeSchedule.start_date)}
+                </Typography>
               </Box>
-            )
+
+              <Box sx={{ mb: 1 }}>
+                <Typography variant='caption' color='text.secondary'>
+                  End Date & Time
+                </Typography>
+                <Typography variant='body1'>
+                  {formatDate(activeSchedule.end_date)}
+                </Typography>
+              </Box>
+
+              {activeSchedule.type === 'assessment' &&
+                activeSchedule.assessment?.assessment && (
+                  <Box sx={{ mb: 1 }}>
+                    <Typography variant='caption' color='text.secondary'>
+                      Assessment
+                    </Typography>
+                    <Typography variant='body1'>
+                      {activeSchedule.assessment.assessment.title}
+                    </Typography>
+                  </Box>
+                )}
+
+              <Stack
+                direction='row'
+                spacing={1}
+                justifyContent='flex-end'
+                sx={{ mt: 3 }}
+              >
+                <Button
+                  variant='outlined'
+                  color='error'
+                  onClick={() => setOpenCancelDialog(true)}
+                  sx={{ textTransform: 'none' }}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  variant='contained'
+                  color='success'
+                  onClick={() => setOpenFinishDialog(true)}
+                  sx={{ textTransform: 'none' }}
+                >
+                  Finish
+                </Button>
+              </Stack>
+            </Box>
           )}
 
           {/* Past Schedules */}
           {pastSchedules.length > 0 && (
             <>
               <Divider sx={{ my: 3 }} />
-              <Typography variant='subtitle2' gutterBottom>
-                History
-              </Typography>
+              <Stack
+                direction='row'
+                alignItems='center'
+                spacing={1}
+                sx={{ mb: 2 }}
+              >
+                <History />
+                <Typography variant='subtitle2' gutterBottom>
+                  History
+                </Typography>
+              </Stack>
               <List sx={{ py: 0 }}>
-                {pastSchedules.slice(0, 3).map((schedule, index) => (
+                {pastSchedules.map((schedule, index) => (
                   <Box key={index}>
                     <ListItem sx={{ px: 0, py: 1.5 }}>
                       <Stack spacing={0.5} sx={{ width: '100%' }}>
-                        <Stack
-                          direction='row'
-                          alignItems='center'
-                          spacing={1}
-                        >
+                        <Stack direction='row' alignItems='center' spacing={1}>
                           <Chip
                             label={
                               SCHEDULE_TYPES.find(
@@ -305,21 +234,33 @@ export default function ScheduleDialog({
                             variant='outlined'
                           />
                           {schedule.type === 'assessment' &&
-                            schedule.assessment && (
-                              <Typography variant='caption' color='text.secondary'>
-                                {schedule.assessment.title}
+                            schedule.assessment?.assessment && (
+                              <Typography
+                                variant='caption'
+                                color='text.secondary'
+                              >
+                                {schedule.assessment.assessment.title}
                               </Typography>
                             )}
                         </Stack>
-                        <Typography variant='caption' color='text.secondary'>
-                          {formatDate(schedule.startDate)} -{' '}
-                          {formatDate(schedule.endDate)}
-                        </Typography>
+                        <Stack direction='row' spacing={2} alignItems='center'>
+                          <Typography variant='caption' color='text.secondary'>
+                            {formatDate(schedule.start_date)} -{' '}
+                            {formatDate(schedule.end_date)}
+                          </Typography>
+                          <Chip
+                            label={schedule.status}
+                            size='small'
+                            color={
+                              schedule.status === 'finished'
+                                ? 'success'
+                                : 'default'
+                            }
+                          />
+                        </Stack>
                       </Stack>
                     </ListItem>
-                    {index < Math.min(pastSchedules.length, 3) - 1 && (
-                      <Divider />
-                    )}
+                    {index < pastSchedules.length - 1 && <Divider />}
                   </Box>
                 ))}
               </List>
@@ -327,26 +268,388 @@ export default function ScheduleDialog({
           )}
         </DialogContent>
         <DialogActions sx={{ px: 3, py: 2 }}>
-          {isEditing ? (
-            <>
-              <Button onClick={handleCancel} sx={{ textTransform: 'none' }}>
-                Cancel
-              </Button>
-              <Button
-                onClick={handleSave}
-                variant='contained'
-                disabled={!isFormValid()}
-                sx={{ textTransform: 'none' }}
-              >
-                Save
-              </Button>
-            </>
-          ) : (
-            <Button onClick={onClose} sx={{ textTransform: 'none' }}>
-              Close
-            </Button>
-          )}
+          <Button onClick={onClose} sx={{ textTransform: 'none' }}>
+            Close
+          </Button>
         </DialogActions>
       </Dialog>
+      <ScheduleCancelDialog
+        open={openCancelDialog}
+        onClose={() => setOpenCancelDialog(false)}
+        candidate={candidate}
+        schedule={activeSchedule}
+        onSubmit={onClose}
+      />
+      <ScheduleFinishDialog
+        open={openFinishDialog}
+        onClose={() => setOpenFinishDialog(false)}
+        candidate={candidate}
+        schedule={activeSchedule}
+        onSubmit={onClose}
+      />
+      <ScheduleCreateDialog
+        open={openCreateDialog}
+        candidate={candidate}
+        onClose={() => setOpenCreateDialog(false)}
+        onSubmit={onClose}
+      />
+    </>
   );
 }
+
+const ScheduleCancelDialog = ({
+  open,
+  onClose,
+  onSubmit,
+  schedule,
+  candidate,
+}) => {
+  const { enqueueSnackbar } = useSnackbar();
+  const [submitting, setSubmitting] = useState(false);
+
+  const {
+    openingPipeline: { data: openingPipeline },
+  } = useRecruiterProvider();
+
+  const cancelCandidateSchedule = useCancelCandidateSchedule(
+    openingPipeline?.id
+  );
+
+  const handleCancel = useCallback(async () => {
+    if (!schedule || !candidate) return;
+    try {
+      setSubmitting(true);
+      await cancelCandidateSchedule.mutateAsync({
+        candidateId: candidate.id,
+        scheduleId: schedule.id,
+      });
+      enqueueSnackbar('Schedule canceled successfully', {
+        variant: 'success',
+      });
+      onClose();
+      onSubmit();
+    } catch (err) {
+      const errorMessage = err.response?.data || err.data || err.message || err;
+      console.error(errorMessage);
+    } finally {
+      setSubmitting(false);
+    }
+  }, [
+    cancelCandidateSchedule,
+    candidate,
+    schedule,
+    enqueueSnackbar,
+    onClose,
+    onSubmit,
+  ]);
+
+  useEffect(() => {
+    if (cancelCandidateSchedule.error) {
+      const serviceError = cancelCandidateSchedule.error;
+      const errorMessage =
+        serviceError.response?.data?.message ||
+        serviceError.data?.message ||
+        serviceError.message ||
+        serviceError;
+      enqueueSnackbar(errorMessage, { variant: 'error' });
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (submitting) setSubmitting(false);
+    }
+  }, [cancelCandidateSchedule.error, submitting, enqueueSnackbar]);
+  return (
+    <Dialog
+      id='schedule-cancel-dialog'
+      open={open}
+      onClose={onClose}
+      maxWidth='xs'
+      fullWidth
+      PaperProps={{
+        sx: { borderRadius: 2 },
+      }}
+    >
+      <DialogTitle>
+        <Typography variant='h6'>Cancel Schedule</Typography>
+      </DialogTitle>
+      <DialogContent dividers>
+        <Typography>
+          Are you sure you want to cancel this schedule? This action cannot be
+          undone.
+        </Typography>
+      </DialogContent>
+      <DialogActions sx={{ px: 3, py: 2 }}>
+        <Button onClick={onClose} sx={{ textTransform: 'none' }}>
+          No
+        </Button>
+        <Button
+          disabled={submitting}
+          onClick={handleCancel}
+          variant='contained'
+          color='error'
+          sx={{ textTransform: 'none' }}
+        >
+          Yes, Cancel
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+};
+
+const ScheduleFinishDialog = ({
+  open,
+  onClose,
+  onSubmit,
+  schedule,
+  candidate,
+}) => {
+  const { enqueueSnackbar } = useSnackbar();
+  const [submitting, setSubmitting] = useState(false);
+
+  const {
+    openingPipeline: { data: openingPipeline },
+  } = useRecruiterProvider();
+
+  const finishCandidateSchedule = useFinishCandidateSchedule(
+    openingPipeline?.id
+  );
+
+  const handleFinish = useCallback(async () => {
+    if (!schedule || !candidate) return;
+    try {
+      setSubmitting(true);
+      await finishCandidateSchedule.mutateAsync({
+        candidateId: candidate.id,
+        scheduleId: schedule.id,
+      });
+      enqueueSnackbar('Schedule finished successfully', {
+        variant: 'success',
+      });
+      onClose();
+      onSubmit();
+    } catch (err) {
+      const errorMessage = err.response?.data || err.data || err.message || err;
+      console.error(errorMessage);
+    } finally {
+      setSubmitting(false);
+    }
+  }, [
+    finishCandidateSchedule,
+    candidate,
+    schedule,
+    enqueueSnackbar,
+    onClose,
+    onSubmit,
+  ]);
+
+  useEffect(() => {
+    if (finishCandidateSchedule.error) {
+      const serviceError = finishCandidateSchedule.error;
+      const errorMessage =
+        serviceError.response?.data?.message ||
+        serviceError.data?.message ||
+        serviceError.message ||
+        serviceError;
+      enqueueSnackbar(errorMessage, { variant: 'error' });
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (submitting) setSubmitting(false);
+    }
+  }, [finishCandidateSchedule.error, submitting, enqueueSnackbar]);
+  return (
+    <Dialog
+      id='schedule-finish-dialog'
+      open={open}
+      onClose={onClose}
+      maxWidth='xs'
+      fullWidth
+      PaperProps={{
+        sx: { borderRadius: 2 },
+      }}
+    >
+      <DialogTitle>
+        <Typography variant='h6'>Finish Schedule</Typography>
+      </DialogTitle>
+      <DialogContent dividers>
+        <Typography>
+          Are you sure you want to mark this schedule as completed?
+        </Typography>
+      </DialogContent>
+      <DialogActions sx={{ px: 3, py: 2 }}>
+        <Button onClick={onClose} sx={{ textTransform: 'none' }}>
+          No
+        </Button>
+        <Button
+          disabled={submitting}
+          onClick={handleFinish}
+          variant='contained'
+          color='success'
+          sx={{ textTransform: 'none' }}
+        >
+          Yes, Finish
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+};
+
+const ScheduleCreateDialog = ({ open, onClose, onSubmit, candidate }) => {
+  const { enqueueSnackbar } = useSnackbar();
+  const [errors, setErrors] = useState({});
+  const [submitting, setSubmitting] = useState(false);
+  const [form, setForm] = useState({
+    type: 'interview',
+    start_date: null,
+    end_date: null,
+  });
+
+  const {
+    openingPipeline: { data: openingPipeline },
+  } = useRecruiterProvider();
+
+  const addCandidateSchedule = useAddCandidateSchedule(openingPipeline?.id);
+
+  const validate = useCallback(() => {
+    const err = {};
+    if (!form.type) {
+      err.type = 'Type is required';
+    }
+
+    if (!form.start_date) {
+      err.start_date = 'Start date is required';
+    }
+    if (
+      form.end_date &&
+      isBefore(new Date(form.end_date), new Date(form.start_date))
+    ) {
+      err.end_date = 'End date cannot be before start date';
+    }
+
+    setErrors(err);
+    return Object.keys(err).length === 0;
+  }, [form]);
+
+  const handleSave = useCallback(async () => {
+    if (!candidate || !validate()) return;
+
+    try {
+      setSubmitting(true);
+      await addCandidateSchedule.mutateAsync({
+        candidateId: candidate.id,
+        schedule: form,
+      });
+      enqueueSnackbar('Schedule created successfully', {
+        variant: 'success',
+      });
+      onClose();
+      onSubmit();
+    } catch (err) {
+      const errorMessage = err.response?.data || err.data || err.message || err;
+      console.error(errorMessage);
+    } finally {
+      setSubmitting(false);
+    }
+  }, [
+    validate,
+    candidate,
+    addCandidateSchedule,
+    form,
+    enqueueSnackbar,
+    onClose,
+    onSubmit,
+  ]);
+
+  useEffect(() => {
+    if (addCandidateSchedule.error) {
+      const serviceError = addCandidateSchedule.error;
+      const errorMessage =
+        serviceError.response?.data?.message ||
+        serviceError.data?.message ||
+        serviceError.message ||
+        serviceError;
+      enqueueSnackbar(errorMessage, { variant: 'error' });
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (submitting) setSubmitting(false);
+    }
+  }, [addCandidateSchedule.error, submitting, enqueueSnackbar]);
+
+  return (
+    <Dialog
+      id='schedule-create-dialog'
+      open={open}
+      onClose={onClose}
+      maxWidth='sm'
+      fullWidth
+      PaperProps={{
+        sx: { borderRadius: 2 },
+      }}
+    >
+      <DialogTitle>
+        <Typography variant='h6'>Create Schedule</Typography>
+      </DialogTitle>
+      <DialogContent dividers>
+        <Stack spacing={2} sx={{ mt: 1 }}>
+          <TextField
+            select
+            label='Type'
+            value={form.type}
+            onChange={(e) =>
+              setForm((prev) => ({ ...prev, type: e.target.value }))
+            }
+            error={!!errors.type}
+            helperText={errors.type}
+            fullWidth
+          >
+            {SCHEDULE_TYPES.map((option) => (
+              <MenuItem key={option.value} value={option.value}>
+                {option.label}
+              </MenuItem>
+            ))}
+          </TextField>
+
+          <DateTimePicker
+            label='Start Date & Time'
+            value={form.start_date}
+            onChange={(newValue) =>
+              setForm((prev) => ({ ...prev, start_date: newValue }))
+            }
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                fullWidth
+                error={!!errors.start_date}
+                helperText={errors.start_date}
+              />
+            )}
+          />
+
+          <DateTimePicker
+            label='End Date & Time'
+            value={form.end_date}
+            onChange={(newValue) =>
+              setForm((prev) => ({ ...prev, end_date: newValue }))
+            }
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                fullWidth
+                error={!!errors.end_date}
+                helperText={errors.end_date}
+              />
+            )}
+          />
+        </Stack>
+      </DialogContent>
+      <DialogActions sx={{ px: 3, py: 2 }}>
+        <Button onClick={onClose} sx={{ textTransform: 'none' }}>
+          Cancel
+        </Button>
+        <Button
+          disabled={submitting}
+          onClick={handleSave}
+          variant='contained'
+          sx={{ textTransform: 'none' }}
+        >
+          Save
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+};

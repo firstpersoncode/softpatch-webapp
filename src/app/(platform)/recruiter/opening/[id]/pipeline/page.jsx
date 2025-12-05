@@ -177,7 +177,7 @@ export default function OpeningPipelinePage() {
     if (candidateId && scheduleId) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setSelectedCandidate(
-        candidates.find((c) => c.id === candidateId) || null
+        candidates.find((c) => c.id === Number(candidateId)) || null
       );
       setTimeout(() => {
         openDialog('schedule');

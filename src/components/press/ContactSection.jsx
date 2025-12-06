@@ -21,7 +21,7 @@ const contacts = [
   {
     icon: <LocationIcon />,
     label: 'Address',
-    value: 'San Francisco, CA',
+    value: process.env.NEXT_PUBLIC_SUPPORT_OFFICE,
     href: null,
   },
 ];

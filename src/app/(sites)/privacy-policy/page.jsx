@@ -515,7 +515,7 @@ export default function PrivacyPolicyPage() {
                 <Typography variant='body1' sx={{ mb: 1 }}>
                   <strong>Address:</strong> {APP_NAME}, Inc.
                   <br />
-                  123 Tech Street, San Francisco, CA 94102, USA
+                  {process.env.NEXT_PUBLIC_SUPPORT_OFFICE}
                 </Typography>
                 <Typography variant='body1'>
                   <strong>Phone:</strong>{' '}

@@ -164,8 +164,7 @@ export default function GDPRPage() {
                   <strong>Data Controller:</strong> {APP_NAME}, Inc.
                 </Typography>
                 <Typography variant='body1' sx={{ mb: 1 }}>
-                  <strong>Address:</strong> 123 Tech Street, San Francisco, CA
-                  94102, USA
+                  <strong>Address:</strong> {process.env.NEXT_PUBLIC_SUPPORT_OFFICE}
                 </Typography>
                 <Typography variant='body1' sx={{ mb: 1 }}>
                   <strong>EU Representative:</strong> {APP_NAME} Europe GDPR
@@ -791,7 +790,7 @@ export default function GDPRPage() {
                 <Typography variant='body1' sx={{ mb: 1 }}>
                   <strong>Address:</strong> {APP_NAME}, Inc.
                   <br />
-                  123 Tech Street, San Francisco, CA 94102, USA
+                  {process.env.NEXT_PUBLIC_SUPPORT_OFFICE}
                 </Typography>
                 <Typography variant='body1'>
                   <strong>Phone:</strong>{' '}

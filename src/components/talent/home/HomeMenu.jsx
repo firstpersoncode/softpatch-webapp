@@ -30,7 +30,7 @@ import {
 import Link from 'next/link';
 import { useState } from 'react';
 import { useTalentProvider } from '@/providers/talent/TalentProvider';
-import { signOut, useSignOut } from '@/services/session';
+import { useSignOut } from '@/services/session';
 import { usePathname, useRouter } from 'next/navigation';
 import { useGlobalProvider } from '@/providers/GlobalProvider';
 

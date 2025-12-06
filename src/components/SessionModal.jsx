@@ -18,7 +18,7 @@ import {
   ArrowBack,
   Close,
   Google,
-  LinkedIn,
+  // LinkedIn,
   LockOutlined,
   MailOutline,
   VisibilityOffOutlined,
@@ -26,7 +26,7 @@ import {
 } from '@mui/icons-material';
 import {
   signInGoogle,
-  signInLinkedIn,
+  // signInLinkedIn,
   useSignIn,
   useSignUp,
 } from '@/services/session';
@@ -156,20 +156,20 @@ export default function SessionModal({
     }
   }, [forRole, onClose]);
 
-  const handleSignInLinkedIn = useCallback(async () => {
-    try {
-      setSubmitting(true);
-      await signInLinkedIn(forRole);
-      onClose();
-    } catch (err) {
-      const errorMessage =
-        err.response?.data?.message || err.data?.message || err.message || err;
-      setError(errorMessage);
-      console.error(errorMessage);
-    } finally {
-      setSubmitting(false);
-    }
-  }, [forRole, onClose]);
+  // const handleSignInLinkedIn = useCallback(async () => {
+  //   try {
+  //     setSubmitting(true);
+  //     await signInLinkedIn(forRole);
+  //     onClose();
+  //   } catch (err) {
+  //     const errorMessage =
+  //       err.response?.data?.message || err.data?.message || err.message || err;
+  //     setError(errorMessage);
+  //     console.error(errorMessage);
+  //   } finally {
+  //     setSubmitting(false);
+  //   }
+  // }, [forRole, onClose]);
 
   useEffect(() => {
     if (open) {
@@ -365,7 +365,7 @@ export default function SessionModal({
             Sign In with Google
           </Button>
 
-          <Button
+          {/* <Button
             fullWidth
             disabled={submitting}
             onClick={handleSignInLinkedIn}
@@ -395,7 +395,7 @@ export default function SessionModal({
             }}
           >
             Sign In with LinkedIn
-          </Button>
+          </Button> */}
 
           {error && (
             <Typography
@@ -700,7 +700,7 @@ export default function SessionModal({
     handleSignIn,
     submitting,
     handleSignInGoogle,
-    handleSignInLinkedIn,
+    // handleSignInLinkedIn,
     error,
     onClose,
     cvisible,

@@ -5,7 +5,7 @@ import {
   signOut,
   useGetUser,
   validateGoogleToken,
-  validateLinkedInToken,
+  // validateLinkedInToken,
 } from '@/services/session';
 import debounce from 'lodash.debounce';
 import { useRouter } from 'next/navigation';
@@ -166,9 +166,10 @@ export function useSessionProvider({ urlHistory, otpVerification }) {
         try {
           if (provider === 'google') {
             await validateGoogleToken(token, maxAge);
-          } else if (provider === 'linkedin') {
-            await validateLinkedInToken(token);
           }
+          // else if (provider === 'linkedin') {
+          //   await validateLinkedInToken(token);
+          // }
         } catch (error) {
           console.error('Error during token validation:', error);
         }

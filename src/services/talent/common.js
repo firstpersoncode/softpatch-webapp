@@ -16,7 +16,7 @@ export const useGetEntity = ({ enabled }) => {
     queryFn: async () => {
       return getEntity();
     },
-    placeholderData: (prev) => prev,
+    // placeholderData: (prev) => prev,
     enabled,
   });
 };

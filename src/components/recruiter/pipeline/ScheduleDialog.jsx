@@ -17,6 +17,7 @@ import {
   Divider,
   Chip,
   CircularProgress,
+  Alert,
 } from '@mui/material';
 import { Add, Close as CloseIcon, History } from '@mui/icons-material';
 import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
@@ -29,6 +30,8 @@ import {
   useFinishCandidateSchedule,
 } from '@/services/recruiter/opening-pipeline';
 import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
+import { useGlobalProvider } from '@/providers/GlobalProvider';
+import { signInGoogle } from '@/services/session';
 
 const SCHEDULE_TYPES = [
   { value: 'interview', label: 'Interview' },
@@ -36,6 +39,7 @@ const SCHEDULE_TYPES = [
 ];
 
 export default function ScheduleDialog({ open, onClose, candidate }) {
+  const [isReady, setIsReady] = useState(false);
   const [openCancelDialog, setOpenCancelDialog] = useState(false);
   const [openFinishDialog, setOpenFinishDialog] = useState(false);
   const [openCreateDialog, setOpenCreateDialog] = useState(false);
@@ -43,6 +47,10 @@ export default function ScheduleDialog({ open, onClose, candidate }) {
   // const addCandidateSchedule = useAddCandidateSchedule(openingPipeline?.id);
   // const cancelCandidateSchedule = useCancelCandidateSchedule(openingPipeline?.id);
   // const finishCandidateSchedule = useFinishCandidateSchedule(openingPipeline?.id);
+
+  const {
+    session: { user, userQuery },
+  } = useGlobalProvider();
 
   const {
     openingPipeline: {
@@ -78,6 +86,14 @@ export default function ScheduleDialog({ open, onClose, candidate }) {
     });
   };
 
+  useEffect(() => {
+    if (open && userQuery.status !== 'pending' && !!user) {
+      if (user.provider !== 'google') signInGoogle('recruiter');
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      else setIsReady(true);
+    }
+  }, [open, userQuery.status, user]);
+
   return (
     <>
       <Dialog
@@ -100,8 +116,21 @@ export default function ScheduleDialog({ open, onClose, candidate }) {
           </Stack>
         </DialogTitle>
         <DialogContent dividers>
+          {user?.provider !== 'google' && (
+            <Alert
+              severity='warning'
+              sx={{
+                mb: 3,
+                borderRadius: 1,
+              }}
+            >
+              <Typography variant='body2' sx={{ textAlign: 'center' }}>
+                Please sign in with Google to manage schedules.
+              </Typography>
+            </Alert>
+          )}
           {/* Active Schedule or Form */}
-          {candidatesQuery.status === 'pending' ? (
+          {!isReady || candidatesQuery.status === 'pending' ? (
             <Box
               sx={{
                 display: 'flex',

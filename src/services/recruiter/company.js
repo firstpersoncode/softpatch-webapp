@@ -73,6 +73,12 @@ export const useCreateCompany = () => {
       queryClient.invalidateQueries({
         queryKey: ['recruiter', 'common', 'entity'],
       });
+      queryClient.invalidateQueries({
+        queryKey: ['recruiter', 'opening'],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ['recruiter', 'opening-pipeline'],
+      });
     },
   });
 };

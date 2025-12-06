@@ -166,8 +166,9 @@ export default function JobOpeningsTable() {
     setOpenFinishPipelineDialog(true);
   };
 
-  const confirmFinishPipeline = async (pipelineId) => {
-    await finishOpeningPipeline.mutateAsync(pipelineId);
+  const confirmFinishPipeline = async ({ pipelineId, openingId }) => {
+    if (!pipelineId) return;
+    await finishOpeningPipeline.mutateAsync({ pipelineId, openingId });
     setOpenFinishPipelineDialog(false);
     handleMenuClose();
   };
@@ -533,6 +534,20 @@ export default function JobOpeningsTable() {
                   // }}
                   key={job.id}
                   hover
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (job.isActive)
+                      router.push(`/recruiter/opening/${job.id}/pipeline`);
+                    else {
+                      setSelectedOpeningId(job.id);
+                      setTimeout(() => {
+                        handleStartOpeningPipeline();
+                      }, 300);
+                    }
+                  }}
+                  sx={{
+                    cursor: 'pointer',
+                  }}
                   // onClick={(e) => {
                   //   e.stopPropagation();
                   //   // router.push(`/recruiter/opening/${job.id}/pipeline`);
@@ -748,11 +763,13 @@ export default function JobOpeningsTable() {
       >
         <DialogTitle>Start Opening</DialogTitle>
         <DialogContent>
-          <OpeningPipelineForm
-            onSubmit={(form) => {
-              handleCreateOpening(form, selectedOpeningId);
-            }}
-          />
+          {selectedOpeningId && (
+            <OpeningPipelineForm
+              onSubmit={(form) => {
+                handleCreateOpening(form, selectedOpeningId);
+              }}
+            />
+          )}
         </DialogContent>
       </Dialog>
 
@@ -840,7 +857,12 @@ export default function JobOpeningsTable() {
             </Button>
             <Button
               variant='contained'
-              onClick={() => confirmFinishPipeline(selectedOpening.pipelineId)}
+              onClick={() =>
+                confirmFinishPipeline({
+                  pipelineId: selectedOpening?.pipelineId,
+                  openingId: selectedOpeningId,
+                })
+              }
               sx={{ textTransform: 'none' }}
             >
               Finish

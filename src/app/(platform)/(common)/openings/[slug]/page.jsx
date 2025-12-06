@@ -605,60 +605,64 @@ export default async function JobPage({ params }) {
                     value={job.company.profile.email}
                     icon={<Email fontSize='small' />}
                   />
-                  <InfoItem
-                    label='Website'
-                    value={
-                      <Link
-                        href={job.company.profile.website}
-                        target='_blank'
-                        rel='noopener noreferrer'
-                      >
-                        <Typography
-                          component='span'
-                          variant='caption'
-                          sx={{
-                            textDecoration: 'underline',
-                            color: 'primary.main',
-                            fontWeight: 600,
-                          }}
+                  {job.company.profile.website && (
+                    <InfoItem
+                      label='Website'
+                      value={
+                        <Link
+                          href={job.company.profile.website}
+                          target='_blank'
+                          rel='noopener noreferrer'
                         >
-                          {job.company.profile.website}
-                        </Typography>
-                      </Link>
-                    }
-                    icon={<Language fontSize='small' />}
-                  />
-                  <InfoItem
-                    label='Office'
-                    value={
-                      <>
-                        <Typography component='span' variant='body2'>
-                          {job.company.profile.address}
-                        </Typography>
-                        <Divider
-                          component='span'
-                          sx={{ my: 0.5, display: 'block' }}
-                        />
-                        <Stack
-                          component='span'
-                          direction='row'
-                          spacing={1}
-                          alignItems='center'
-                        >
-                          <Language
-                            fontSize='small'
+                          <Typography
+                            component='span'
+                            variant='caption'
                             sx={{
-                              color: 'grey.400',
+                              textDecoration: 'underline',
+                              color: 'primary.main',
+                              fontWeight: 600,
                             }}
-                          />
-                          <Typography component='span' variant='body2'>
-                            {job.company.profile.country}
+                          >
+                            {job.company.profile.website}
                           </Typography>
-                        </Stack>
-                      </>
-                    }
-                    icon={<LocationOn fontSize='small' />}
-                  />
+                        </Link>
+                      }
+                      icon={<Language fontSize='small' />}
+                    />
+                  )}
+                  {job.company.profile.address && (
+                    <InfoItem
+                      label='Office'
+                      value={
+                        <>
+                          <Typography component='span' variant='body2'>
+                            {job.company.profile.address}
+                          </Typography>
+                          <Divider
+                            component='span'
+                            sx={{ my: 0.5, display: 'block' }}
+                          />
+                          <Stack
+                            component='span'
+                            direction='row'
+                            spacing={1}
+                            alignItems='center'
+                          >
+                            <Language
+                              fontSize='small'
+                              sx={{
+                                color: 'grey.400',
+                              }}
+                            />
+                            <Typography component='span' variant='body2'>
+                              {job.company.profile.country}
+                            </Typography>
+                          </Stack>
+                        </>
+                      }
+                      icon={<LocationOn fontSize='small' />}
+                    />
+                  )}
                 </Section>
               )}
             </Grid>

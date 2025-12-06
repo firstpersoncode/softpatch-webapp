@@ -158,18 +158,27 @@ async function finishOpeningPipeline(id) {
 export const useFinishOpeningPipeline = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (id) => {
-      return finishOpeningPipeline(id);
+    mutationFn: async ({ pipelineId, openingId }) => {
+      return finishOpeningPipeline(pipelineId, openingId);
     },
-    onSuccess: (_, id) => {
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({
         queryKey: ['recruiter', 'opening', 'list'],
       });
       queryClient.invalidateQueries({
         queryKey: ['recruiter', 'opening', 'detail'],
       });
+
       queryClient.invalidateQueries({
-        queryKey: ['recruiter', 'opening-pipeline', id],
+        queryKey: [
+          'recruiter',
+          'opening-pipeline',
+          'opening',
+          variables.openingId,
+        ],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ['recruiter', 'opening-pipeline', variables.pipelineId],
       });
     },
   });
@@ -196,6 +205,10 @@ export const useUpdateOpeningPipelineDates = (id, openingId) => {
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ['recruiter', 'opening-pipeline', 'opening', openingId],
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: ['recruiter', 'opening-pipeline', id],
       });
 
       queryClient.invalidateQueries({

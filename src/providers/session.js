@@ -158,13 +158,14 @@ export function useSessionProvider({ urlHistory, otpVerification }) {
       const hash = url.hash;
       const _params = new URLSearchParams(hash.replace('#', '?'));
       const token = _params.get('token');
+      const maxAge = _params.get('maxAge');
       const provider = _params.get('provider');
       const isNewUser = !!Number(_params.get('new_user'));
 
       if (token && provider) {
         try {
           if (provider === 'google') {
-            await validateGoogleToken(token);
+            await validateGoogleToken(token, maxAge);
           } else if (provider === 'linkedin') {
             await validateLinkedInToken(token);
           }

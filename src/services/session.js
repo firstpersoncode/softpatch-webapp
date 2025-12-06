@@ -79,19 +79,23 @@ export const useSignUp = () => {
 export async function signInGoogle(role) {
   const res = await axios.post(
     `${BASE_API_URL}/session/signin/google`,
-    { role, frontendUrl: window.location.href },
+    {
+      entityRole: role,
+      frontendUrl: window.location.href,
+      callbackUrl: `${process.env.NEXT_PUBLIC_BASE_API_URL}/session/signin/google/callback`,
+    },
     {
       withCredentials: true,
     }
   );
 
-  const redirectUrl = res.data.redirectUrl;
+  const redirectUrl = res.data.data;
   window.location.href = redirectUrl;
 }
 
-export async function validateGoogleToken(token) {
+export async function validateGoogleToken(token, maxAge) {
   await axios.get(
-    `${BASE_API_URL}/session/signin/google/validate?token=${token}`,
+    `${BASE_API_URL}/session/signin/google/validate?token=${token}&maxAge=${maxAge}`,
     {
       withCredentials: true,
     }

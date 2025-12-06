@@ -28,17 +28,18 @@ export default function FinishPipelineDialog({ open, onClose }) {
   const finishOpeningPipeline = useFinishOpeningPipeline();
 
   const confirmFinishPipeline = useCallback(async () => {
-    if (!openingDetails) return;
+    if (!openingDetails || !openingDetails.pipelines[0]) return;
     try {
       setSubmitting(true);
-      await finishOpeningPipeline.mutateAsync(openingDetails.id);
+      await finishOpeningPipeline.mutateAsync({
+        pipelineId: openingDetails.pipelines[0].id,
+        openingId: openingDetails.id,
+      });
       onClose();
       enqueueSnackbar('Pipeline finished successfully, redirecting...', {
         variant: 'success',
       });
-      setTimeout(() => {
-        router.push('/recruiter/pipelines');
-      }, 1000);
+      router.push('/recruiter/home');
     } catch (error) {
       const errorMessage =
         error.response?.data || error.data || error.message || error;

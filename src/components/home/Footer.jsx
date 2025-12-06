@@ -20,6 +20,7 @@ import Link from 'next/link';
 export default function Footer() {
   const footerLinks = {
     Platform: [
+      { label: 'Openings', href: '/openings' },
       { label: 'For Job Seekers', href: '/talent' },
       { label: 'For Recruiters', href: '/recruiter' },
     ],

@@ -310,6 +310,7 @@ export default function TalentGroupTable({ onCreate, onEdit, onDelete }) {
                   </Typography>
                   <Button
                     variant='contained'
+                    color='secondary'
                     startIcon={<AddIcon />}
                     onClick={onCreate}
                     sx={{ borderRadius: 2, textTransform: 'none' }}

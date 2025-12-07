@@ -157,22 +157,24 @@ export default function NotesDialog({ open, onClose, candidate }) {
               boxShadow: 'inset 0 0 5px rgba(0,0,0,0.3)',
             }}
           >
-            <Box
-              sx={{
-                textAlign: 'right',
-                mb: 2,
-              }}
-            >
-              <Button
-                variant='contained'
-                color='warning'
-                startIcon={<Add />}
-                onClick={() => setOpenNewNoteDialog(true)}
-                sx={{ textTransform: 'none' }}
+            {!openingPipeline?.finished_at && (
+              <Box
+                sx={{
+                  textAlign: 'right',
+                  mb: 2,
+                }}
               >
-                Add Note
-              </Button>
-            </Box>
+                <Button
+                  variant='contained'
+                  color='warning'
+                  startIcon={<Add />}
+                  onClick={() => setOpenNewNoteDialog(true)}
+                  sx={{ textTransform: 'none' }}
+                >
+                  Add Note
+                </Button>
+              </Box>
+            )}
             {notes.length === 0 ? (
               <Typography
                 variant='body2'

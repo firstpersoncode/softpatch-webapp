@@ -27,11 +27,9 @@ import {
   Description as DescriptionIcon,
   History as HistoryIcon,
   SwapHoriz,
-  GroupWork as GroupWorkIcon,
   Info,
 } from '@mui/icons-material';
-import Markdown from 'react-markdown';
-import rehypeRaw from 'rehype-raw';
+import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
 
 export default function CandidateCard({
   candidate,
@@ -46,6 +44,10 @@ export default function CandidateCard({
   onMenuOpen,
 }) {
   const [anchorEl, setAnchorEl] = useState(null);
+
+  const {
+    openingPipeline: { data: pipeline },
+  } = useRecruiterProvider();
 
   const handleMenuOpen = (event) => {
     event.stopPropagation();
@@ -126,13 +128,16 @@ export default function CandidateCard({
         }}
       >
         {/* Latest Schedule */}
-        {latestSchedule && (
+        {latestSchedule?.type && (
           <CardActionArea
             onClick={onSchedule}
             sx={{
               p: 1,
               px: 2,
-              bgcolor: 'info.main',
+              bgcolor:
+                latestSchedule.type === 'interview'
+                  ? 'info.main'
+                  : 'secondary.main',
               display: 'flex',
               justifyContent: 'flex-start',
               gap: 1,
@@ -144,7 +149,8 @@ export default function CandidateCard({
             <Stack direction='row' spacing={0.5} alignItems='center'>
               <EventIcon sx={{ fontSize: 14, color: '#fff' }} />
               <Typography variant='body2' fontWeight={600} color='#fff'>
-                {latestSchedule.type}
+                {latestSchedule.type.charAt(0).toUpperCase() +
+                  latestSchedule.type.slice(1)}
               </Typography>
             </Stack>
             <Divider
@@ -194,9 +200,11 @@ export default function CandidateCard({
               alignItems='center'
               sx={{ gap: 1 }}
             >
-              <IconButton size='small' sx={{ p: 0 }} onClick={onChangeStatus}>
-                <SwapHoriz />
-              </IconButton>
+              {!pipeline?.finished_at && (
+                <IconButton size='small' sx={{ p: 0 }} onClick={onChangeStatus}>
+                  <SwapHoriz />
+                </IconButton>
+              )}
               <IconButton size='small' sx={{ p: 0 }} onClick={handleMenuOpen}>
                 <MoreVertIcon fontSize='small' />
               </IconButton>
@@ -228,21 +236,23 @@ export default function CandidateCard({
             justifyContent='flex-start'
             sx={{ px: 1, mb: 0.5, gap: 0.5 }}
           >
-            <Button
-              size='small'
-              startIcon={<AddIcon />}
-              onClick={() => onAddLabel?.()}
-              sx={{
-                minWidth: 'auto',
-                p: 0,
-                px: 1,
-                height: 20,
-                fontSize: '0.7rem',
-                textTransform: 'none',
-              }}
-            >
-              Label
-            </Button>
+            {!pipeline?.finished_at && (
+              <Button
+                size='small'
+                startIcon={<AddIcon />}
+                onClick={() => onAddLabel?.()}
+                sx={{
+                  minWidth: 'auto',
+                  p: 0,
+                  px: 1,
+                  height: 20,
+                  fontSize: '0.7rem',
+                  textTransform: 'none',
+                }}
+              >
+                Label
+              </Button>
+            )}
             {candidate.labels?.slice(0, 2).map((label) => (
               <Chip
                 key={label.id}
@@ -269,22 +279,24 @@ export default function CandidateCard({
             justifyContent='flex-start'
             sx={{ px: 1, gap: 0.5 }}
           >
-            <Button
-              size='small'
-              startIcon={<AddIcon />}
-              onClick={() => onAddGroup?.()}
-              color='secondary'
-              sx={{
-                minWidth: 'auto',
-                p: 0,
-                px: 1,
-                height: 20,
-                fontSize: '0.7rem',
-                textTransform: 'none',
-              }}
-            >
-              Group
-            </Button>
+            {!pipeline?.finished_at && (
+              <Button
+                size='small'
+                startIcon={<AddIcon />}
+                onClick={() => onAddGroup?.()}
+                color='secondary'
+                sx={{
+                  minWidth: 'auto',
+                  p: 0,
+                  px: 1,
+                  height: 20,
+                  fontSize: '0.7rem',
+                  textTransform: 'none',
+                }}
+              >
+                Group
+              </Button>
+            )}
             {candidate.groups?.slice(0, 2).map((group) => (
               <Chip
                 key={group.id}
@@ -404,12 +416,14 @@ export default function CandidateCard({
           Logs
         </MenuItemComponent>
 
-        <MenuItemComponent onClick={() => handleAction(onRemove)}>
-          <ListItemIcon>
-            <DeleteIcon fontSize='small' color='error' />
-          </ListItemIcon>
-          <Typography color='error.main'>Remove</Typography>
-        </MenuItemComponent>
+        {!pipeline?.finished_at && (
+          <MenuItemComponent onClick={() => handleAction(onRemove)}>
+            <ListItemIcon>
+              <DeleteIcon fontSize='small' color='error' />
+            </ListItemIcon>
+            <Typography color='error.main'>Remove</Typography>
+          </MenuItemComponent>
+        )}
       </Menu>
     </>
   );

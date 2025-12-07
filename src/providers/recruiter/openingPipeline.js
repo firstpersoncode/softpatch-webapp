@@ -6,7 +6,7 @@ import {
   useGetPipelineSchedules,
 } from '@/services/recruiter/opening-pipeline';
 import { endOfDay, endOfMonth, startOfDay, startOfMonth } from 'date-fns';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 export const openingPipelineDefaultContext = {
   isReady: false,
@@ -87,9 +87,9 @@ export function useOpeningPipelineProvider({ company, opening }) {
     _setFilterCandidates((prev) => ({ ...prev, ...newFilters }));
   };
 
-  const setFilterSchedules = (newFilters) => {
+  const setFilterSchedules = useCallback((newFilters) => {
     _setFilterSchedules((prev) => ({ ...prev, ...newFilters }));
-  };
+  }, []);
 
   const { data: schedules, ...schedulesQuery } = useGetPipelineSchedules({
     enabled: isReady && !!company.data,

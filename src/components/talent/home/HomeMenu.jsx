@@ -31,7 +31,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useTalentProvider } from '@/providers/talent/TalentProvider';
 import { useSignOut } from '@/services/session';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useGlobalProvider } from '@/providers/GlobalProvider';
 
 export default function HomeMenu() {
@@ -47,7 +47,6 @@ export default function HomeMenu() {
   const isTablet = useMediaQuery(theme.breakpoints.between('sm', 'md'));
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profileMenuRef, setProfileMenuRef] = useState(null);
-  const router = useRouter();
 
   const signOut = useSignOut();
 
@@ -503,7 +502,8 @@ export default function HomeMenu() {
           setUser(null);
           setForRole(null);
 
-          router.replace('/');
+          // router.replace('/');
+          window.location.href = '/';
         }}
       >
         <ListItemIcon sx={{ minWidth: { xs: 40, sm: 25 } }}>

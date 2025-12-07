@@ -7,7 +7,6 @@ import {
   DialogActions,
   Button,
   Typography,
-  IconButton,
   Stack,
   Box,
   TextField,
@@ -18,11 +17,19 @@ import {
   Chip,
   CircularProgress,
   Alert,
+  Card,
 } from '@mui/material';
-import { Add, Close as CloseIcon, History } from '@mui/icons-material';
-import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
+import { Add, Google, History, Launch } from '@mui/icons-material';
 import Dialog from '@/components/Dialog';
-import { isBefore } from 'date-fns';
+import {
+  endOfDay,
+  endOfMonth,
+  format,
+  isBefore,
+  setHours,
+  startOfDay,
+  startOfMonth,
+} from 'date-fns';
 import { useSnackbar } from 'notistack';
 import {
   useAddCandidateSchedule,
@@ -32,6 +39,9 @@ import {
 import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
 import { useGlobalProvider } from '@/providers/GlobalProvider';
 import { signInGoogle } from '@/services/session';
+import ScheduleCalendar from '../ScheduleCalendar';
+import AssessmentList from './AssessmentList';
+import Link from 'next/link';
 
 const SCHEDULE_TYPES = [
   { value: 'interview', label: 'Interview' },
@@ -39,41 +49,45 @@ const SCHEDULE_TYPES = [
 ];
 
 export default function ScheduleDialog({ open, onClose, candidate }) {
-  const [isReady, setIsReady] = useState(false);
   const [openCancelDialog, setOpenCancelDialog] = useState(false);
   const [openFinishDialog, setOpenFinishDialog] = useState(false);
   const [openCreateDialog, setOpenCreateDialog] = useState(false);
-
-  // const addCandidateSchedule = useAddCandidateSchedule(openingPipeline?.id);
-  // const cancelCandidateSchedule = useCancelCandidateSchedule(openingPipeline?.id);
-  // const finishCandidateSchedule = useFinishCandidateSchedule(openingPipeline?.id);
+  const [openDayDialog, setOpenDayDialog] = useState(false);
+  const [selectedDate, setSelectedDate] = useState(null);
+  const [selectedSlot, setSelectedSlot] = useState(null);
 
   const {
-    session: { user, userQuery },
+    session: { user },
   } = useGlobalProvider();
 
   const {
     openingPipeline: {
-      candidates: { query: candidatesQuery },
+      data: openingPipeline,
+      candidates: { data: candidates, query: candidatesQuery },
     },
   } = useRecruiterProvider();
 
+  const selectedCandidate = useMemo(() => {
+    if (!candidates || !candidates.length || !candidate) return null;
+    return candidates.find((c) => c.id === candidate.id);
+  }, [candidates, candidate]);
+
   const activeSchedule = useMemo(() => {
-    if (!candidate) return null;
-    return candidate.schedules.find(
+    if (!selectedCandidate) return null;
+    return selectedCandidate.schedules.find(
       (s) => s.status === 'pending' || s.status === 'confirmed'
     );
-  }, [candidate]);
+  }, [selectedCandidate]);
 
   const pastSchedules = useMemo(() => {
-    if (!candidate) return [];
-    return candidate.schedules
+    if (!selectedCandidate) return [];
+    return selectedCandidate.schedules
       .filter((s) => s.status === 'finished' || s.status === 'canceled')
       .sort(
         (a, b) =>
           new Date(b.start_date).getTime() - new Date(a.start_date).getTime()
       );
-  }, [candidate]);
+  }, [selectedCandidate]);
 
   const formatDate = (dateString) => {
     if (!dateString) return 'N/A';
@@ -85,14 +99,6 @@ export default function ScheduleDialog({ open, onClose, candidate }) {
       minute: '2-digit',
     });
   };
-
-  useEffect(() => {
-    if (open && userQuery.status !== 'pending' && !!user) {
-      if (user.provider !== 'google') signInGoogle('recruiter');
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      else setIsReady(true);
-    }
-  }, [open, userQuery.status, user]);
 
   return (
     <>
@@ -116,21 +122,59 @@ export default function ScheduleDialog({ open, onClose, candidate }) {
           </Stack>
         </DialogTitle>
         <DialogContent dividers>
-          {user?.provider !== 'google' && (
+          {!openingPipeline?.finished_at && user?.provider !== 'google' && (
             <Alert
               severity='warning'
               sx={{
                 mb: 3,
                 borderRadius: 1,
+                flexDirection: 'column',
+                justifyContent: 'center',
+                alignItems: 'center',
               }}
             >
-              <Typography variant='body2' sx={{ textAlign: 'center' }}>
-                Please sign in with Google to manage schedules.
+              <Typography variant='body2' sx={{ textAlign: 'center', mb: 1 }}>
+                Please sign in with Google to sync your schedules with Google
+                Calendar.
               </Typography>
+              <Typography variant='body2' sx={{ textAlign: 'center' }}>
+                Make sure to use the same email associated with your recruiter
+                account.
+              </Typography>
+              <Box sx={{ mt: 2, textAlign: 'center' }}>
+                <Button
+                  startIcon={<Google />}
+                  variant='contained'
+                  onClick={() => signInGoogle('recruiter')}
+                  sx={{
+                    textTransform: 'none',
+                    py: 1.25,
+                    fontWeight: 600,
+                    borderRadius: 1.5,
+                    backgroundColor: '#4787f5',
+                    color: 'white',
+                    boxShadow: (theme) =>
+                      `0 4px 12px ${theme.palette.primary.main}40`,
+                    transition: 'all 0.2s',
+                    '&:hover': {
+                      backgroundColor: '#639cff',
+                      color: 'white',
+                      boxShadow: (theme) =>
+                        `0 6px 16px ${theme.palette.primary.main}60`,
+                      transform: 'translateY(-2px)',
+                    },
+                    '&:active': {
+                      transform: 'translateY(0)',
+                    },
+                  }}
+                >
+                  Sign in with Google
+                </Button>
+              </Box>
             </Alert>
           )}
           {/* Active Schedule or Form */}
-          {!isReady || candidatesQuery.status === 'pending' ? (
+          {candidatesQuery.status === 'pending' ? (
             <Box
               sx={{
                 display: 'flex',
@@ -143,93 +187,116 @@ export default function ScheduleDialog({ open, onClose, candidate }) {
               <CircularProgress />
             </Box>
           ) : !activeSchedule ? (
-            <Box
-              sx={{
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'center',
-                alignItems: 'center',
-                minHeight: '150px',
-              }}
-            >
-              <Typography variant='body1' sx={{ mb: 2 }}>
-                No active schedules for this candidate.
-              </Typography>
-              <Button
-                onClick={() => setOpenCreateDialog(true)}
-                sx={{ textTransform: 'none' }}
-                startIcon={<Add />}
-                variant='outlined'
+            !openingPipeline?.finished_at && (
+              <Box
+                sx={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  minHeight: '150px',
+                }}
               >
-                Create Schedule
-              </Button>
-            </Box>
-          ) : (
-            <Box>
-              <Chip
-                label={
-                  SCHEDULE_TYPES.find((t) => t.value === activeSchedule.type)
-                    ?.label
-                }
-                size='small'
-                color='info'
-                sx={{ mb: 2 }}
-              />
-
-              <Box sx={{ mb: 1 }}>
-                <Typography variant='caption' color='text.secondary'>
-                  Start Date & Time
+                <Typography variant='body1' sx={{ mb: 2 }}>
+                  No active schedules for this candidate.
                 </Typography>
-                <Typography variant='body1'>
-                  {formatDate(activeSchedule.start_date)}
-                </Typography>
-              </Box>
-
-              <Box sx={{ mb: 1 }}>
-                <Typography variant='caption' color='text.secondary'>
-                  End Date & Time
-                </Typography>
-                <Typography variant='body1'>
-                  {formatDate(activeSchedule.end_date)}
-                </Typography>
-              </Box>
-
-              {activeSchedule.type === 'assessment' &&
-                activeSchedule.assessment?.assessment && (
-                  <Box sx={{ mb: 1 }}>
-                    <Typography variant='caption' color='text.secondary'>
-                      Assessment
-                    </Typography>
-                    <Typography variant='body1'>
-                      {activeSchedule.assessment.assessment.title}
-                    </Typography>
-                  </Box>
-                )}
-
-              <Stack
-                direction='row'
-                spacing={1}
-                justifyContent='flex-end'
-                sx={{ mt: 3 }}
-              >
                 <Button
+                  onClick={() => setOpenCreateDialog(true)}
+                  sx={{ textTransform: 'none' }}
+                  startIcon={<Add />}
                   variant='outlined'
-                  color='error'
-                  onClick={() => setOpenCancelDialog(true)}
-                  sx={{ textTransform: 'none' }}
                 >
-                  Cancel
+                  Create Schedule
                 </Button>
-                <Button
-                  variant='contained'
-                  color='success'
-                  onClick={() => setOpenFinishDialog(true)}
-                  sx={{ textTransform: 'none' }}
+              </Box>
+            )
+          ) : (
+            !openingPipeline?.finished_at && (
+              <Box>
+                <Chip
+                  label={
+                    SCHEDULE_TYPES.find((t) => t.value === activeSchedule.type)
+                      ?.label
+                  }
+                  size='small'
+                  color={
+                    activeSchedule.type === 'interview' ? 'info' : 'secondary'
+                  }
+                  sx={{ mb: 2 }}
+                />
+
+                <Box sx={{ mb: 1 }}>
+                  <Typography variant='caption' color='text.secondary'>
+                    Start Date & Time
+                  </Typography>
+                  <Typography variant='body1'>
+                    {formatDate(activeSchedule.start_date)}
+                  </Typography>
+                </Box>
+
+                <Box sx={{ mb: 1 }}>
+                  <Typography variant='caption' color='text.secondary'>
+                    End Date & Time
+                  </Typography>
+                  <Typography variant='body1'>
+                    {formatDate(activeSchedule.end_date)}
+                  </Typography>
+                </Box>
+
+                {activeSchedule.type === 'assessment' &&
+                  activeSchedule.assessment?.assessment && (
+                    <Box sx={{ mb: 1 }}>
+                      <Typography
+                        variant='caption'
+                        color='text.secondary'
+                        sx={{ display: 'block' }}
+                      >
+                        Assessment
+                      </Typography>
+                      <Link
+                        target='_blank'
+                        rel='noopener noreferrer'
+                        href={`/assessments/scheduled/${activeSchedule.assessment.assessment.title
+                          .replace(/[^a-zA-Z]/g, '-')
+                          .toLowerCase()}?schedule=${
+                          activeSchedule.id
+                        }&candidate=${candidate.id}`}
+                      >
+                        <Button
+                          endIcon={<Launch />}
+                          sx={{ textTransform: 'none', p: 0, fontWeight: 600 }}
+                        >
+                          {activeSchedule.assessment.assessment.title}
+                        </Button>
+                      </Link>
+                    </Box>
+                  )}
+
+                <Stack
+                  direction='row'
+                  spacing={1}
+                  justifyContent='flex-end'
+                  sx={{ mt: 3 }}
                 >
-                  Finish
-                </Button>
-              </Stack>
-            </Box>
+                  <Button
+                    variant='outlined'
+                    color='error'
+                    onClick={() => setOpenCancelDialog(true)}
+                    sx={{ textTransform: 'none' }}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    variant='contained'
+                    color='success'
+                    onClick={() => setOpenFinishDialog(true)}
+                    sx={{ textTransform: 'none' }}
+                  >
+                    Finish
+                  </Button>
+                </Stack>
+              </Box>
+            )
           )}
 
           {/* Past Schedules */}
@@ -307,32 +374,41 @@ export default function ScheduleDialog({ open, onClose, candidate }) {
         onClose={() => setOpenCancelDialog(false)}
         candidate={candidate}
         schedule={activeSchedule}
-        onSubmit={onClose}
       />
       <ScheduleFinishDialog
         open={openFinishDialog}
         onClose={() => setOpenFinishDialog(false)}
         candidate={candidate}
         schedule={activeSchedule}
-        onSubmit={onClose}
       />
       <ScheduleCreateDialog
         open={openCreateDialog}
-        candidate={candidate}
+        candidate={selectedCandidate}
         onClose={() => setOpenCreateDialog(false)}
-        onSubmit={onClose}
+        onClickDate={(date) => {
+          setSelectedDate(date);
+          setOpenDayDialog(true);
+        }}
+        selected={selectedSlot}
+      />
+      <DayDialog
+        open={openDayDialog}
+        onClose={() => setOpenDayDialog(false)}
+        selectedDate={selectedDate}
+        onSelectSlot={(slot) => {
+          // setOpenDayDialog(false);
+          // setOpenCreateDialog(false);
+          // setTimeout(() => {
+          //   setOpenCreateDialog(true);
+          // }, 300);
+          setSelectedSlot(slot);
+        }}
       />
     </>
   );
 }
 
-const ScheduleCancelDialog = ({
-  open,
-  onClose,
-  onSubmit,
-  schedule,
-  candidate,
-}) => {
+const ScheduleCancelDialog = ({ open, onClose, schedule, candidate }) => {
   const { enqueueSnackbar } = useSnackbar();
   const [submitting, setSubmitting] = useState(false);
 
@@ -356,21 +432,13 @@ const ScheduleCancelDialog = ({
         variant: 'success',
       });
       onClose();
-      onSubmit();
     } catch (err) {
       const errorMessage = err.response?.data || err.data || err.message || err;
       console.error(errorMessage);
     } finally {
       setSubmitting(false);
     }
-  }, [
-    cancelCandidateSchedule,
-    candidate,
-    schedule,
-    enqueueSnackbar,
-    onClose,
-    onSubmit,
-  ]);
+  }, [cancelCandidateSchedule, candidate, schedule, enqueueSnackbar, onClose]);
 
   useEffect(() => {
     if (cancelCandidateSchedule.error) {
@@ -423,13 +491,7 @@ const ScheduleCancelDialog = ({
   );
 };
 
-const ScheduleFinishDialog = ({
-  open,
-  onClose,
-  onSubmit,
-  schedule,
-  candidate,
-}) => {
+const ScheduleFinishDialog = ({ open, onClose, schedule, candidate }) => {
   const { enqueueSnackbar } = useSnackbar();
   const [submitting, setSubmitting] = useState(false);
 
@@ -453,21 +515,13 @@ const ScheduleFinishDialog = ({
         variant: 'success',
       });
       onClose();
-      onSubmit();
     } catch (err) {
       const errorMessage = err.response?.data || err.data || err.message || err;
       console.error(errorMessage);
     } finally {
       setSubmitting(false);
     }
-  }, [
-    finishCandidateSchedule,
-    candidate,
-    schedule,
-    enqueueSnackbar,
-    onClose,
-    onSubmit,
-  ]);
+  }, [finishCandidateSchedule, candidate, schedule, enqueueSnackbar, onClose]);
 
   useEffect(() => {
     if (finishCandidateSchedule.error) {
@@ -519,7 +573,13 @@ const ScheduleFinishDialog = ({
   );
 };
 
-const ScheduleCreateDialog = ({ open, onClose, onSubmit, candidate }) => {
+const ScheduleCreateDialog = ({
+  open,
+  onClose,
+  onClickDate,
+  candidate,
+  selected,
+}) => {
   const { enqueueSnackbar } = useSnackbar();
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
@@ -527,10 +587,14 @@ const ScheduleCreateDialog = ({ open, onClose, onSubmit, candidate }) => {
     type: 'interview',
     start_date: null,
     end_date: null,
+    assessment: null,
   });
 
   const {
-    openingPipeline: { data: openingPipeline },
+    openingPipeline: {
+      data: openingPipeline,
+      schedules: { setFilters },
+    },
   } = useRecruiterProvider();
 
   const addCandidateSchedule = useAddCandidateSchedule(openingPipeline?.id);
@@ -550,6 +614,9 @@ const ScheduleCreateDialog = ({ open, onClose, onSubmit, candidate }) => {
     ) {
       err.end_date = 'End date cannot be before start date';
     }
+    if (form.type === 'assessment' && !form.assessment) {
+      err.assessment = 'Assessment is required';
+    }
 
     setErrors(err);
     return Object.keys(err).length === 0;
@@ -562,13 +629,17 @@ const ScheduleCreateDialog = ({ open, onClose, onSubmit, candidate }) => {
       setSubmitting(true);
       await addCandidateSchedule.mutateAsync({
         candidateId: candidate.id,
-        schedule: form,
+        schedule: {
+          type: form.type,
+          start_date: form.start_date,
+          end_date: form.end_date,
+          assessment_id: form.assessment ? form.assessment.id : null,
+        },
       });
       enqueueSnackbar('Schedule created successfully', {
         variant: 'success',
       });
       onClose();
-      onSubmit();
     } catch (err) {
       const errorMessage = err.response?.data || err.data || err.message || err;
       console.error(errorMessage);
@@ -582,8 +653,22 @@ const ScheduleCreateDialog = ({ open, onClose, onSubmit, candidate }) => {
     form,
     enqueueSnackbar,
     onClose,
-    onSubmit,
   ]);
+
+  useEffect(() => {
+    if (open) {
+      setForm({
+        type: 'interview',
+        start_date: null,
+        end_date: null,
+        assessment: null,
+      });
+      setFilters({
+        start_date: startOfMonth(startOfDay(new Date())),
+        end_date: endOfMonth(endOfDay(new Date())),
+      });
+    }
+  }, [open, setFilters]);
 
   useEffect(() => {
     if (addCandidateSchedule.error) {
@@ -598,6 +683,16 @@ const ScheduleCreateDialog = ({ open, onClose, onSubmit, candidate }) => {
       if (submitting) setSubmitting(false);
     }
   }, [addCandidateSchedule.error, submitting, enqueueSnackbar]);
+
+  useEffect(() => {
+    if (selected) {
+      setForm((prev) => ({
+        ...prev,
+        start_date: selected.start_date,
+        end_date: selected.end_date,
+      }));
+    }
+  }, [selected]);
 
   return (
     <Dialog
@@ -633,37 +728,87 @@ const ScheduleCreateDialog = ({ open, onClose, onSubmit, candidate }) => {
             ))}
           </TextField>
 
-          <DateTimePicker
-            label='Start Date & Time'
-            value={form.start_date}
-            onChange={(newValue) =>
-              setForm((prev) => ({ ...prev, start_date: newValue }))
-            }
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                fullWidth
-                error={!!errors.start_date}
-                helperText={errors.start_date}
-              />
-            )}
-          />
+          {form.type === 'interview' && (
+            <Alert severity='info'>
+              Please select the Interview&apos;s start and end date & time slot
+              by clicking on the calendar below.
+            </Alert>
+          )}
 
-          <DateTimePicker
-            label='End Date & Time'
-            value={form.end_date}
-            onChange={(newValue) =>
-              setForm((prev) => ({ ...prev, end_date: newValue }))
-            }
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                fullWidth
-                error={!!errors.end_date}
-                helperText={errors.end_date}
-              />
-            )}
+          {form.type === 'assessment' && (
+            <Alert severity='error'>
+              Please select the Assessment&apos;s deadline date & time slot by
+              clicking on the calendar below.
+            </Alert>
+          )}
+
+          <ScheduleCalendar
+            selected={form.start_date}
+            onClickDate={onClickDate}
           />
+          {form.start_date && (
+            <Typography variant='body2'>
+              Start: {format(new Date(form.start_date), 'MMMM dd, yyyy. p')}
+            </Typography>
+          )}
+
+          {form.end_date && (
+            <Typography variant='body2'>
+              End: {format(new Date(form.end_date), 'MMMM dd, yyyy. p')}
+            </Typography>
+          )}
+
+          {(errors.start_date || errors.end_date) && (
+            <>
+              {errors.start_date && (
+                <Typography
+                  variant='caption'
+                  color='error'
+                  sx={{ mt: 1, display: 'block' }}
+                >
+                  {errors.start_date}
+                </Typography>
+              )}
+              {errors.end_date && (
+                <Typography
+                  variant='caption'
+                  color='error'
+                  sx={{ mt: 1, display: 'block' }}
+                >
+                  {errors.end_date}
+                </Typography>
+              )}
+            </>
+          )}
+
+          {form.type === 'assessment' && (
+            <Box
+              sx={{
+                bgcolor: 'grey.50',
+                p: 2,
+                borderRadius: 1,
+                border: '1px solid',
+                borderColor: 'grey.200',
+              }}
+            >
+              <AssessmentList
+                selected={form.assessment}
+                onClickAssessment={(assessment) => {
+                  setForm((prev) => ({ ...prev, assessment }));
+                }}
+              />
+
+              {errors.assessment && (
+                <Typography
+                  variant='caption'
+                  color='error'
+                  sx={{ mt: 1, display: 'block' }}
+                >
+                  {errors.assessment}
+                </Typography>
+              )}
+            </Box>
+          )}
         </Stack>
       </DialogContent>
       <DialogActions sx={{ px: 3, py: 2 }}>
@@ -680,5 +825,131 @@ const ScheduleCreateDialog = ({ open, onClose, onSubmit, candidate }) => {
         </Button>
       </DialogActions>
     </Dialog>
+  );
+};
+
+const DayDialog = ({ open, onClose, onSelectSlot, selectedDate }) => {
+  const hourSlots = useMemo(() => {
+    return Array.from({ length: 24 }, (_, i) => {
+      const hour = i.toString().padStart(2, '0');
+      return `${hour}:00`;
+    });
+  }, []);
+
+  return (
+    <Dialog
+      id='day-schedule-dialog'
+      open={open}
+      onClose={onClose}
+      maxWidth='xs'
+      fullWidth
+    >
+      <DialogTitle>
+        <Typography variant='h6' sx={{ fontSize: '1rem' }}>
+          {selectedDate?.date &&
+            format(new Date(selectedDate.date), 'MMMM dd, yyyy')}
+        </Typography>
+      </DialogTitle>
+
+      <DialogContent sx={{ pt: 6 }}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+          {hourSlots.map((slot, index) => (
+            <Slot
+              slot={slot}
+              schedules={selectedDate?.schedules}
+              onSelectSlot={(selected) => {
+                const startDate = setHours(
+                  new Date(selectedDate.date),
+                  parseInt(selected.startHour.split(':')[0], 10)
+                );
+                const endDate = setHours(
+                  new Date(selectedDate.date),
+                  parseInt(selected.endHour.split(':')[0], 10)
+                );
+                onSelectSlot({ start_date: startDate, end_date: endDate });
+                onClose();
+              }}
+              key={index}
+            />
+          ))}
+        </Box>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+const Slot = ({ slot, schedules, onSelectSlot }) => {
+  const selectedSlot = useMemo(() => {
+    if (!schedules || schedules.length === 0) return false;
+
+    const selectedSlots = schedules.map((s) => {
+      const startHour = new Date(s.start_date).getHours();
+      const endHour = new Date(s.end_date).getHours();
+      return { ...s, startHour, endHour };
+    });
+
+    const slotHour = parseInt(slot.split(':')[0], 10);
+    return selectedSlots.find(
+      (s) => slotHour >= s.startHour && slotHour < s.endHour
+    );
+  }, [slot, schedules]);
+
+  return (
+    <>
+      <Button
+        fullWidth
+        size='large'
+        variant='contained'
+        sx={{
+          height: 64,
+          fontWeight: 600,
+          textTransform: 'none',
+          fontSize: '1.2rem',
+        }}
+        disabled={!!selectedSlot}
+        onClick={() =>
+          onSelectSlot({
+            startHour: slot,
+            endHour: `${(parseInt(slot.split(':')[0], 10) + 1)
+              .toString()
+              .padStart(2, '0')}:00`,
+          })
+        }
+      >
+        {slot} -{' '}
+        {`${(parseInt(slot.split(':')[0], 10) + 1)
+          .toString()
+          .padStart(2, '0')}:00`}
+      </Button>
+
+      {selectedSlot && (
+        <Card
+          sx={{
+            mt: -2,
+            backgroundColor:
+              selectedSlot.type === 'interview' ? 'primary.50' : 'error.50',
+            border: '1px solid',
+            borderColor:
+              selectedSlot.type === 'interview' ? 'primary.main' : 'error.main',
+          }}
+        >
+          <Stack
+            flexDirection='row'
+            alignItems='flex-start'
+            sx={{ p: 2, gap: 1 }}
+          >
+            <Typography variant='body2' fontWeight='600' sx={{ mb: 0.5 }}>
+              {selectedSlot.type[0].toUpperCase() + selectedSlot.type.slice(1)}
+            </Typography>
+
+            <Typography variant='body2' sx={{ mb: 0.5 }}>
+              with{' '}
+              {selectedSlot.candidate?.talent?.profile?.name ??
+                'Unknown Candidate'}
+            </Typography>
+          </Stack>
+        </Card>
+      )}
+    </>
   );
 };

@@ -136,9 +136,18 @@ export const useCreateOpeningPipeline = () => {
     mutationFn: async (data) => {
       return createOpeningPipeline(data);
     },
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({
         queryKey: ['recruiter', 'opening', 'list'],
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: [
+          'recruiter',
+          'opening-pipeline',
+          'opening',
+          variables.id,
+        ],
       });
     },
   });

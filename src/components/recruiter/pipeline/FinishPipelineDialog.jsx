@@ -8,7 +8,6 @@ import {
   DialogContent,
   DialogActions,
 } from '@mui/material';
-import { useRouter } from 'next/navigation';
 import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
 import { useFinishOpeningPipeline } from '@/services/recruiter/opening-pipeline';
 import Dialog from '@/components/Dialog';
@@ -16,7 +15,6 @@ import { useSnackbar } from 'notistack';
 
 export default function FinishPipelineDialog({ open, onClose }) {
   const { enqueueSnackbar } = useSnackbar();
-  const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
 
   const {
@@ -36,10 +34,9 @@ export default function FinishPipelineDialog({ open, onClose }) {
         openingId: openingDetails.id,
       });
       onClose();
-      enqueueSnackbar('Pipeline finished successfully, redirecting...', {
+      enqueueSnackbar('Pipeline finished successfully', {
         variant: 'success',
       });
-      router.push('/recruiter/home');
     } catch (error) {
       const errorMessage =
         error.response?.data || error.data || error.message || error;
@@ -48,7 +45,7 @@ export default function FinishPipelineDialog({ open, onClose }) {
     } finally {
       setSubmitting(false);
     }
-  }, [finishOpeningPipeline, openingDetails, onClose, router, enqueueSnackbar]);
+  }, [finishOpeningPipeline, openingDetails, onClose, enqueueSnackbar]);
 
   useEffect(() => {
     if (finishOpeningPipeline.error) {

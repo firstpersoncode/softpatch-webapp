@@ -172,21 +172,27 @@ export default function CandidateListDialog({ open, onClose }) {
               {candidatesQuery.isFetching ? (
                 <CircularProgress size={20} color='secondary' />
               ) : (
-                <Chip size='small' label={candidates.length} color='secondary' />
+                <Chip
+                  size='small'
+                  label={candidates.length}
+                  color='secondary'
+                />
               )}
               <Typography variant='h6'>
                 Candidate{candidates.length !== 1 ? 's' : ''}
               </Typography>
             </Stack>
-            <Button
-              variant='contained'
-              onClick={() => setAddCandidatesOpen(true)}
-              startIcon={<Add />}
-              sx={{ textTransform: 'none' }}
-              color='secondary'
-            >
-              Add Candidates
-            </Button>
+            {!pipeline?.finished_at && (
+              <Button
+                variant='contained'
+                onClick={() => setAddCandidatesOpen(true)}
+                startIcon={<Add />}
+                sx={{ textTransform: 'none' }}
+                color='secondary'
+              >
+                Add Candidates
+              </Button>
+            )}
           </Stack>
         </DialogTitle>
         {candidatesQuery.isFetching && <LinearProgress />}
@@ -199,33 +205,35 @@ export default function CandidateListDialog({ open, onClose }) {
             </Box>
           ) : (
             <List sx={{ pt: 0 }}>
-              <ListItem
-                disablePadding
-                sx={{
-                  borderBottom: '1px solid',
-                  borderColor: 'divider',
-                  bgcolor: 'grey.50',
-                }}
-              >
-                <Checkbox
-                  checked={selectedCandidates.length === candidates.length}
-                  indeterminate={
-                    selectedCandidates.length > 0 &&
-                    selectedCandidates.length < candidates.length
-                  }
-                  onChange={handleSelectAll}
-                  sx={{ ml: 1 }}
-                />
-                <ListItemButton onClick={handleSelectAll} sx={{ flex: 1 }}>
-                  <ListItemText
-                    primary={
-                      <Typography variant='caption' fontWeight={600}>
-                        Select All
-                      </Typography>
+              {!pipeline?.finished_at && (
+                <ListItem
+                  disablePadding
+                  sx={{
+                    borderBottom: '1px solid',
+                    borderColor: 'divider',
+                    bgcolor: 'grey.50',
+                  }}
+                >
+                  <Checkbox
+                    checked={selectedCandidates.length === candidates.length}
+                    indeterminate={
+                      selectedCandidates.length > 0 &&
+                      selectedCandidates.length < candidates.length
                     }
+                    onChange={handleSelectAll}
+                    sx={{ ml: 1 }}
                   />
-                </ListItemButton>
-              </ListItem>
+                  <ListItemButton onClick={handleSelectAll} sx={{ flex: 1 }}>
+                    <ListItemText
+                      primary={
+                        <Typography variant='caption' fontWeight={600}>
+                          Select All
+                        </Typography>
+                      }
+                    />
+                  </ListItemButton>
+                </ListItem>
+              )}
               {candidates.map((candidate) => (
                 <ListItem
                   key={candidate.id}
@@ -235,17 +243,23 @@ export default function CandidateListDialog({ open, onClose }) {
                     borderColor: 'divider',
                   }}
                 >
-                  <Checkbox
-                    checked={selectedCandidates.includes(candidate.id)}
-                    onChange={() => handleToggleCandidate(candidate.id)}
-                    sx={{ ml: 1 }}
-                  />
+                  {!pipeline?.finished_at && (
+                    <Checkbox
+                      checked={selectedCandidates.includes(candidate.id)}
+                      onChange={() => handleToggleCandidate(candidate.id)}
+                      sx={{ ml: 1 }}
+                    />
+                  )}
                   <ListItemButton
                     onClick={() => setViewingCandidate(candidate.talent)}
                     sx={{ flex: 1 }}
                   >
                     <ListItemText
-                      primary={candidate.talent.profile?.name ?? candidate.talent.user?.email ?? 'Unnamed Talent'}
+                      primary={
+                        candidate.talent.profile?.name ??
+                        candidate.talent.user?.email ??
+                        'Unnamed Talent'
+                      }
                       secondary={
                         <Stack spacing={0.5}>
                           <Typography variant='body2' color='text.secondary'>
@@ -284,34 +298,38 @@ export default function CandidateListDialog({ open, onClose }) {
           )}
         </DialogContent>
         <DialogActions sx={{ px: 3, py: 2 }}>
-          <Button
-            disabled={
-              submitting ||
-              candidatesQuery.isFetching ||
-              selectedCandidates.length === 0
-            }
-            variant='outlined'
-            onClick={handleReject}
-            startIcon={<CancelIcon />}
-            color='error'
-            sx={{ textTransform: 'none' }}
-          >
-            Reject
-          </Button>
-          <Button
-            disabled={
-              submitting ||
-              candidatesQuery.isFetching ||
-              selectedCandidates.length === 0
-            }
-            variant='outlined'
-            startIcon={<CheckCircleIcon />}
-            color='success'
-            onClick={handleAccept}
-            sx={{ textTransform: 'none' }}
-          >
-            Accept
-          </Button>
+          {!pipeline?.finished_at && (
+            <>
+              <Button
+                disabled={
+                  submitting ||
+                  candidatesQuery.isFetching ||
+                  selectedCandidates.length === 0
+                }
+                variant='outlined'
+                onClick={handleReject}
+                startIcon={<CancelIcon />}
+                color='error'
+                sx={{ textTransform: 'none' }}
+              >
+                Reject
+              </Button>
+              <Button
+                disabled={
+                  submitting ||
+                  candidatesQuery.isFetching ||
+                  selectedCandidates.length === 0
+                }
+                variant='outlined'
+                startIcon={<CheckCircleIcon />}
+                color='success'
+                onClick={handleAccept}
+                sx={{ textTransform: 'none' }}
+              >
+                Accept
+              </Button>
+            </>
+          )}
           <Button onClick={handleClose} sx={{ textTransform: 'none' }}>
             Close
           </Button>

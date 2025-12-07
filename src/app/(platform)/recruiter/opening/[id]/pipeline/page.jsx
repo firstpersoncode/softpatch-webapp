@@ -38,44 +38,6 @@ import FinishPipelineDialog from '@/components/recruiter/pipeline/FinishPipeline
 import AddGroupDialog from '@/components/recruiter/pipeline/AddGroupDialog';
 import GroupSelect from '@/components/recruiter/pipeline/GroupSelect';
 
-const MOCK_ASSESSMENTS = [
-  { id: '1', title: 'JavaScript Fundamentals' },
-  { id: '2', title: 'React Advanced Concepts' },
-  { id: '3', title: 'Node.js Backend Development' },
-  { id: '4', title: 'System Design' },
-];
-
-const MOCK_ACTIVE_SCHEDULE = {
-  type: 'interview',
-  startDate: '2024-02-10T14:00:00Z',
-  endDate: '2024-02-10T15:00:00Z',
-};
-
-const MOCK_PAST_SCHEDULES = [
-  {
-    type: 'assessment',
-    startDate: '2024-01-22T09:00:00Z',
-    endDate: '2024-01-25T23:59:00Z',
-    assessment: { title: 'JavaScript Fundamentals' },
-  },
-  {
-    type: 'interview',
-    startDate: '2024-01-28T10:00:00Z',
-    endDate: '2024-01-28T11:00:00Z',
-  },
-  {
-    type: 'interview',
-    startDate: '2024-01-15T14:00:00Z',
-    endDate: '2024-01-15T15:00:00Z',
-  },
-  {
-    type: 'assessment',
-    startDate: '2024-01-10T00:00:00Z',
-    endDate: '2024-01-12T23:59:00Z',
-    assessment: { title: 'React Advanced Concepts' },
-  },
-];
-
 export default function OpeningPipelinePage() {
   const router = useRouter();
   const params = useParams();
@@ -181,6 +143,11 @@ export default function OpeningPipelinePage() {
       );
       setTimeout(() => {
         openDialog('schedule');
+        window.history.replaceState(
+          {},
+          document.title,
+          window.location.pathname
+        );
       }, 500);
     }
   }, [openDialog, candidates]);
@@ -213,7 +180,7 @@ export default function OpeningPipelinePage() {
         <Stack
           direction='row'
           alignItems='flex-end'
-          spacing={2}
+          spacing={3}
           sx={{ mt: 2, mb: 1, flexWrap: 'wrap' }}
         >
           <Box>
@@ -221,13 +188,20 @@ export default function OpeningPipelinePage() {
             {openingDetailsQuery.status === 'pending' ? (
               <Skeleton variant='text' width={300} height={40} sx={{ mb: 1 }} />
             ) : (
-              <Typography
-                variant='h5'
-                fontWeight='600'
-                sx={{ fontSize: '1.5rem', mb: 1 }}
+              <Stack
+                direction='row'
+                spacing={1}
+                gap={1}
+                alignItems='center'
               >
-                {openingDetails?.title ?? 'Untitled'}
-              </Typography>
+                <Typography variant='h4' fontWeight={600}>
+                  {openingDetails?.title || 'Untitled Opening'}
+                </Typography>
+                <Typography variant='h6' color='text.secondary'>
+                  at{' '}
+                  {openingDetails?.company?.profile?.name || 'Unknown Company'}
+                </Typography>
+              </Stack>
             )}
 
             {/* Pipeline Info */}
@@ -235,7 +209,7 @@ export default function OpeningPipelinePage() {
               <Stack direction='row' spacing={1} alignItems='center'>
                 {pipelineQuery.status === 'pending' ? (
                   <Skeleton variant='text' width={150} height={30} />
-                ) : (
+                ) : !pipeline?.finished_at ? (
                   <>
                     <Typography variant='body2' color='text.secondary'>
                       Start:{' '}
@@ -255,6 +229,11 @@ export default function OpeningPipelinePage() {
                       <EditIcon fontSize='small' />
                     </IconButton>
                   </>
+                ) : (
+                  <Typography variant='body2' color='text.secondary'>
+                    Finished:{' '}
+                    {format(new Date(pipeline.finished_at), 'MMMM dd, yyyy')}
+                  </Typography>
                 )}
               </Stack>
               {pipelineQuery.status === 'pending' ? (
@@ -659,9 +638,6 @@ export default function OpeningPipelinePage() {
         open={dialogType === 'schedule'}
         onClose={closeDialog}
         candidate={selectedCandidate}
-        activeSchedule={MOCK_ACTIVE_SCHEDULE}
-        pastSchedules={MOCK_PAST_SCHEDULES}
-        assessments={MOCK_ASSESSMENTS}
         onSave={(data) => console.log('Save schedule:', data)}
         onFinish={(schedule) => console.log('Finish schedule:', schedule)}
       />

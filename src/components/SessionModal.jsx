@@ -156,21 +156,6 @@ export default function SessionModal({
     }
   }, [forRole, onClose]);
 
-  // const handleSignInLinkedIn = useCallback(async () => {
-  //   try {
-  //     setSubmitting(true);
-  //     await signInLinkedIn(forRole);
-  //     onClose();
-  //   } catch (err) {
-  //     const errorMessage =
-  //       err.response?.data?.message || err.data?.message || err.message || err;
-  //     setError(errorMessage);
-  //     console.error(errorMessage);
-  //   } finally {
-  //     setSubmitting(false);
-  //   }
-  // }, [forRole, onClose]);
-
   useEffect(() => {
     if (open) {
       setMode(initialMode);
@@ -222,117 +207,127 @@ export default function SessionModal({
             </Box>
           )}
 
-          <TextField
-            fullWidth
-            label='Email Address'
-            placeholder='Enter your email address'
-            value={form.email}
-            onChange={(e) => {
-              setForm((prev) => ({ ...prev, email: e.target.value }));
-              setErrors((errs) => ({ ...errs, email: undefined }));
-            }}
-            error={Boolean(errors.email)}
-            helperText={errors.email}
-            sx={{
-              mb: 3,
-              '& .MuiOutlinedInput-root': {
-                borderRadius: 1.5,
-                transition: 'all 0.2s',
-                '&:hover': {
-                  boxShadow: '0 0 0 1px rgba(0,0,0,0.05)',
-                },
-                '&.Mui-focused': {
+          {forRole !== 'recruiter' && (
+            <>
+              <TextField
+                fullWidth
+                label='Email Address'
+                placeholder='Enter your email address'
+                value={form.email}
+                onChange={(e) => {
+                  setForm((prev) => ({ ...prev, email: e.target.value }));
+                  setErrors((errs) => ({ ...errs, email: undefined }));
+                }}
+                error={Boolean(errors.email)}
+                helperText={errors.email}
+                sx={{
+                  mb: 3,
+                  '& .MuiOutlinedInput-root': {
+                    borderRadius: 1.5,
+                    transition: 'all 0.2s',
+                    '&:hover': {
+                      boxShadow: '0 0 0 1px rgba(0,0,0,0.05)',
+                    },
+                    '&.Mui-focused': {
+                      boxShadow: (theme) =>
+                        `0 0 0 2px ${theme.palette.primary.light}`,
+                    },
+                  },
+                }}
+                InputProps={{
+                  startAdornment: (
+                    <MailOutline
+                      sx={{
+                        mr: 1.5,
+                        color: errors.email ? 'error.main' : 'text.secondary',
+                      }}
+                    />
+                  ),
+                }}
+              />
+
+              <TextField
+                fullWidth
+                type={visible ? 'text' : 'password'}
+                label='Password'
+                placeholder='Enter your password'
+                value={form.password}
+                onChange={(e) => {
+                  setForm((prev) => ({ ...prev, password: e.target.value }));
+                  setErrors((errs) => ({ ...errs, password: undefined }));
+                }}
+                error={Boolean(errors.password)}
+                helperText={errors.password}
+                sx={{
+                  mb: 4,
+                  '& .MuiOutlinedInput-root': {
+                    borderRadius: 1.5,
+                    transition: 'all 0.2s',
+                    '&:hover': {
+                      boxShadow: '0 0 0 1px rgba(0,0,0,0.05)',
+                    },
+                    '&.Mui-focused': {
+                      boxShadow: (theme) =>
+                        `0 0 0 2px ${theme.palette.primary.light}`,
+                    },
+                  },
+                }}
+                InputProps={{
+                  startAdornment: (
+                    <LockOutlined
+                      sx={{
+                        mr: 1.5,
+                        color: errors.password
+                          ? 'error.main'
+                          : 'text.secondary',
+                      }}
+                    />
+                  ),
+                  endAdornment: (
+                    <IconButton
+                      onClick={() => setVisible((v) => !v)}
+                      sx={{ color: 'text.secondary' }}
+                    >
+                      {visible ? (
+                        <VisibilityOutlined />
+                      ) : (
+                        <VisibilityOffOutlined />
+                      )}
+                    </IconButton>
+                  ),
+                }}
+              />
+
+              <Button
+                fullWidth
+                size='large'
+                variant='contained'
+                onClick={handleSignIn}
+                disabled={submitting}
+                sx={{
+                  textTransform: 'none',
+                  py: 1.5,
+                  fontWeight: 600,
+                  borderRadius: 1.5,
                   boxShadow: (theme) =>
-                    `0 0 0 2px ${theme.palette.primary.light}`,
-                },
-              },
-            }}
-            InputProps={{
-              startAdornment: (
-                <MailOutline
-                  sx={{
-                    mr: 1.5,
-                    color: errors.email ? 'error.main' : 'text.secondary',
-                  }}
-                />
-              ),
-            }}
-          />
+                    `0 4px 12px ${theme.palette.primary.main}40`,
+                  transition: 'all 0.2s',
+                  '&:hover': {
+                    boxShadow: (theme) =>
+                      `0 6px 16px ${theme.palette.primary.main}60`,
+                    transform: 'translateY(-2px)',
+                  },
+                  '&:active': {
+                    transform: 'translateY(0)',
+                  },
+                }}
+              >
+                {submitting ? 'Signing In...' : 'Sign In'}
+              </Button>
 
-          <TextField
-            fullWidth
-            type={visible ? 'text' : 'password'}
-            label='Password'
-            placeholder='Enter your password'
-            value={form.password}
-            onChange={(e) => {
-              setForm((prev) => ({ ...prev, password: e.target.value }));
-              setErrors((errs) => ({ ...errs, password: undefined }));
-            }}
-            error={Boolean(errors.password)}
-            helperText={errors.password}
-            sx={{
-              mb: 4,
-              '& .MuiOutlinedInput-root': {
-                borderRadius: 1.5,
-                transition: 'all 0.2s',
-                '&:hover': {
-                  boxShadow: '0 0 0 1px rgba(0,0,0,0.05)',
-                },
-                '&.Mui-focused': {
-                  boxShadow: (theme) =>
-                    `0 0 0 2px ${theme.palette.primary.light}`,
-                },
-              },
-            }}
-            InputProps={{
-              startAdornment: (
-                <LockOutlined
-                  sx={{
-                    mr: 1.5,
-                    color: errors.password ? 'error.main' : 'text.secondary',
-                  }}
-                />
-              ),
-              endAdornment: (
-                <IconButton
-                  onClick={() => setVisible((v) => !v)}
-                  sx={{ color: 'text.secondary' }}
-                >
-                  {visible ? <VisibilityOutlined /> : <VisibilityOffOutlined />}
-                </IconButton>
-              ),
-            }}
-          />
-
-          <Button
-            fullWidth
-            size='large'
-            variant='contained'
-            onClick={handleSignIn}
-            disabled={submitting}
-            sx={{
-              textTransform: 'none',
-              py: 1.5,
-              fontWeight: 600,
-              borderRadius: 1.5,
-              boxShadow: (theme) =>
-                `0 4px 12px ${theme.palette.primary.main}40`,
-              transition: 'all 0.2s',
-              '&:hover': {
-                boxShadow: (theme) =>
-                  `0 6px 16px ${theme.palette.primary.main}60`,
-                transform: 'translateY(-2px)',
-              },
-              '&:active': {
-                transform: 'translateY(0)',
-              },
-            }}
-          >
-            {submitting ? 'Signing In...' : 'Sign In'}
-          </Button>
-
-          <Divider sx={{ my: 4 }}>Or</Divider>
+              <Divider sx={{ my: 4 }}>Or</Divider>
+            </>
+          )}
 
           <Button
             fullWidth
@@ -341,6 +336,7 @@ export default function SessionModal({
             startIcon={<Google />}
             size='large'
             sx={{
+              my: 3,
               textTransform: 'none',
               py: 1.25,
               fontWeight: 600,
@@ -365,38 +361,6 @@ export default function SessionModal({
             Sign In with Google
           </Button>
 
-          {/* <Button
-            fullWidth
-            disabled={submitting}
-            onClick={handleSignInLinkedIn}
-            startIcon={<LinkedIn />}
-            size='large'
-            sx={{
-              textTransform: 'none',
-              mt: 3,
-              py: 1.25,
-              fontWeight: 600,
-              borderRadius: 1.5,
-              backgroundColor: '#127eb8',
-              color: 'white',
-              boxShadow: (theme) =>
-                `0 4px 12px ${theme.palette.primary.main}40`,
-              transition: 'all 0.2s',
-              '&:hover': {
-                backgroundColor: '#429dcf',
-                color: 'white',
-                boxShadow: (theme) =>
-                  `0 6px 16px ${theme.palette.primary.main}60`,
-                transform: 'translateY(-2px)',
-              },
-              '&:active': {
-                transform: 'translateY(0)',
-              },
-            }}
-          >
-            Sign In with LinkedIn
-          </Button> */}
-
           {error && (
             <Typography
               sx={{
@@ -412,50 +376,54 @@ export default function SessionModal({
             </Typography>
           )}
 
-          <Stack
-            sx={{
-              flexDirection: { md: 'row' },
-              justifyContent: 'center',
-              alignItems: 'center',
-              mt: 4,
-              mb: 2,
-            }}
-          >
-            <Typography variant='body2' color='text.secondary'>
-              Don&apos;t have an account?
-            </Typography>
-            <Button
-              sx={{
-                textTransform: 'none',
-                fontWeight: 600,
-                ml: 1,
-              }}
-              color='primary'
-              variant='text'
-              onClick={() => {
-                setMode('sign-up');
-                setErrors({});
-              }}
-            >
-              Sign Up
-            </Button>
-          </Stack>
+          {forRole !== 'recruiter' && (
+            <>
+              <Stack
+                sx={{
+                  flexDirection: { md: 'row' },
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  mt: 4,
+                  mb: 2,
+                }}
+              >
+                <Typography variant='body2' color='text.secondary'>
+                  Don&apos;t have an account?
+                </Typography>
+                <Button
+                  sx={{
+                    textTransform: 'none',
+                    fontWeight: 600,
+                    ml: 1,
+                  }}
+                  color='primary'
+                  variant='text'
+                  onClick={() => {
+                    setMode('sign-up');
+                    setErrors({});
+                  }}
+                >
+                  Sign Up
+                </Button>
+              </Stack>
 
-          <Button
-            fullWidth
-            sx={{
-              textTransform: 'none',
-              color: 'primary.main',
-            }}
-            variant='text'
-            LinkComponent={Link}
-            href='/password/change/request'
-            onClick={() => {
-              onClose();
-            }}
-          >
-            Forgot your password?
-          </Button>
+              <Button
+                fullWidth
+                sx={{
+                  textTransform: 'none',
+                  color: 'primary.main',
+                }}
+                variant='text'
+                LinkComponent={Link}
+                href='/password/change/request'
+                onClick={() => {
+                  onClose();
+                }}
+              >
+                Forgot your password?
+              </Button>
+            </>
+          )}
         </DialogContent>
       );
     } else if (mode === 'sign-up') {

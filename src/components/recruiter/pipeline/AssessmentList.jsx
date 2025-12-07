@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Box,
   TablePagination,
@@ -16,29 +16,36 @@ import {
   Card,
   CardActionArea,
   CardContent,
+  Radio,
 } from '@mui/material';
 import { Search as SearchIcon, Clear } from '@mui/icons-material';
 import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
 import LabelSelect from '../LabelSelect';
+import FrameworkSelect from '@/components/FrameworkSelect';
 
-export default function TalentGroupList({ onClickGroup }) {
+export default function AssessmentList({ onClickAssessment, selected }) {
   const [searchTerm, setSearchTerm] = useState('');
 
   const {
-    talentGroup: {
-      data: talentGroups = [],
-      query: talentGroupsQuery,
+    assessment: {
+      data: assessments = [],
+      query: assessmentsQuery,
       filters,
       setFilters,
-      count: { data: talentGroupsCount, query: talentGroupsCountQuery },
+      count: { data: assessmentsCount, query: assessmentsCountQuery },
+      setIsReady,
     },
   } = useRecruiterProvider();
 
-  const isLoading = talentGroupsQuery.status === 'pending'; // Replace with actual loading state
+  const isLoading = assessmentsQuery.status === 'pending'; // Replace with actual loading state
 
   const handleChangePage = (event, newPage) => {
     setFilters({ page: newPage + 1 });
   };
+
+  useEffect(() => {
+    setIsReady(true);
+  }, [setIsReady]);
 
   return (
     <>
@@ -66,7 +73,7 @@ export default function TalentGroupList({ onClickGroup }) {
           }}
         >
           <TextField
-            placeholder='Search groups...'
+            placeholder='Search assessments...'
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             size='small'
@@ -101,6 +108,7 @@ export default function TalentGroupList({ onClickGroup }) {
             disabled={isLoading || !searchTerm}
             variant='contained'
             size='small'
+            color='secondary'
             startIcon={<SearchIcon />}
             sx={{
               borderRadius: 2,
@@ -114,9 +122,9 @@ export default function TalentGroupList({ onClickGroup }) {
         </Stack>
 
         <Stack direction='row' spacing={2} alignItems='center'>
-          {/* Labels Filter (UI-only, non-functional) */}
           <Box sx={{ minWidth: 150, flex: { xs: 1, sm: 'none' } }}>
             <LabelSelect
+              color='secondary'
               limitTags={3}
               value={filters.labels}
               placeholder='Labels'
@@ -125,6 +133,20 @@ export default function TalentGroupList({ onClickGroup }) {
               textFieldProps={{
                 size: 'small',
                 placeholder: 'Labels',
+              }}
+            />
+          </Box>
+
+          <Box sx={{ minWidth: 150, flex: { xs: 1, sm: 'none' } }}>
+            <FrameworkSelect
+              limitTags={3}
+              value={filters.frameworks}
+              placeholder='Frameworks'
+              disableCloseOnSelect
+              onChange={(_, v) => setFilters({ frameworks: v })}
+              textFieldProps={{
+                size: 'small',
+                placeholder: 'Frameworks',
               }}
             />
           </Box>
@@ -151,53 +173,75 @@ export default function TalentGroupList({ onClickGroup }) {
         </Stack>
       </Box>
 
-      {talentGroupsQuery.isFetching && <LinearProgress color='secondary' />}
+      {assessmentsQuery.isFetching && <LinearProgress color='secondary' />}
       {isLoading ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 2 }}>
           <CircularProgress color='secondary' />
         </Box>
-      ) : talentGroups.length === 0 ? (
+      ) : assessments.length === 0 ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 2 }}>
           <Typography variant='h6' color='grey.600'>
-            No talent groups found
+            No assessments found
           </Typography>
         </Box>
       ) : (
-        talentGroups.map((group) => (
+        assessments.map((assessment) => (
           <Card
-            variant='outlined'
-            key={group.id}
-            sx={{ mb: 1, borderBottomWidth: 4, borderColor: 'secondary.main' }}
+            key={assessment.id}
+            variant={selected?.id === assessment.id ? 'outlined' : 'elevation'}
+            sx={{
+              mb: 1,
+              borderWidth: selected?.id === assessment.id ? 1 : 0,
+              borderBottomWidth: selected?.id === assessment.id ? 4 : 0,
+              borderColor: 'secondary.main',
+            }}
           >
-            <CardActionArea onClick={() => onClickGroup(group)}>
+            <CardActionArea
+              onClick={() => {
+                onClickAssessment(
+                  selected?.id === assessment.id ? null : assessment
+                );
+              }}
+            >
               <CardContent sx={{ p: 2 }}>
-                <Stack
-                  direction='row'
-                  justifyContent='space-between'
-                  alignItems='flex-start'
-                  mb={1}
-                  spacing={2}
-                >
-                  <Typography variant='h6'>{group.name}</Typography>
-                  <Chip
-                    label={`${group.talents.length} Talent${
-                      group.talents.length !== 1 ? 's' : ''
-                    }`}
-                    color='secondary'
-                    variant='filled'
-                  />
+                <Stack direction='row' gap={2} alignItems='center'>
+                  <Radio color='secondary' checked={selected?.id === assessment.id} />
+                  <Box sx={{ flex: 1 }}>
+                    <Stack
+                      direction='row'
+                      justifyContent='space-between'
+                      alignItems='flex-start'
+                      spacing={2}
+                    >
+                      <Typography variant='h6'>{assessment.title}</Typography>
+                      <Chip
+                        label={assessment.level}
+                        color='secondary'
+                        variant='filled'
+                      />
+                    </Stack>
+                    {assessment.labels?.length > 0 && (
+                      <Box
+                        sx={{
+                          mt: 1,
+                          display: 'flex',
+                          gap: 1,
+                          flexWrap: 'wrap',
+                        }}
+                      >
+                        {assessment.labels.map((label) => (
+                          <Chip
+                            key={label.id}
+                            label={label.name}
+                            size='small'
+                            variant='outlined'
+                            // color='secondary'
+                          />
+                        ))}
+                      </Box>
+                    )}
+                  </Box>
                 </Stack>
-                <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-                  {group.labels.map((label) => (
-                    <Chip
-                      key={label.id}
-                      label={label.name}
-                      size='small'
-                      variant='outlined'
-                      // color='secondary'
-                    />
-                  ))}
-                </Box>
               </CardContent>
             </CardActionArea>
           </Card>
@@ -205,14 +249,14 @@ export default function TalentGroupList({ onClickGroup }) {
       )}
 
       {/* Pagination */}
-      {!talentGroupsCount || talentGroupsCountQuery.status === 'pending' ? (
+      {!assessmentsCount || assessmentsCountQuery.status === 'pending' ? (
         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
           <Skeleton width={250} height={50} />
         </Box>
       ) : (
         <TablePagination
           component='div'
-          count={talentGroupsCount}
+          count={assessmentsCount}
           page={filters.page - 1}
           onPageChange={handleChangePage}
           rowsPerPage={filters.limit}

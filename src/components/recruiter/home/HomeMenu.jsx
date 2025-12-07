@@ -32,7 +32,6 @@ import {
 } from '@mui/material';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { useGlobalProvider } from '@/providers/GlobalProvider';
 import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
 import {
@@ -63,7 +62,6 @@ export default function HomeMenu() {
   const [inviteMemberDialogOpen, setInviteMemberDialogOpen] = useState(false);
   const [companyMenuRef, setCompanyMenuRef] = useState(null);
   const [newCompanyDialogOpen, setNewCompanyDialogOpen] = useState(false);
-  const router = useRouter();
 
   const switchAgency = useSwitchAgency();
   const switchCompany = useSwitchCompany();
@@ -823,7 +821,8 @@ export default function HomeMenu() {
           setUser(null);
           setForRole(null);
 
-          router.replace('/');
+          // router.replace('/');
+          window.location.href = '/';
         }}
       >
         <ListItemIcon sx={{ minWidth: { xs: 40, sm: 25 } }}>

@@ -101,6 +101,7 @@ export default function TalentGroupList({ onClickGroup }) {
             disabled={isLoading || !searchTerm}
             variant='contained'
             size='small'
+            color='secondary'
             startIcon={<SearchIcon />}
             sx={{
               borderRadius: 2,
@@ -118,6 +119,7 @@ export default function TalentGroupList({ onClickGroup }) {
           <Box sx={{ minWidth: 150, flex: { xs: 1, sm: 'none' } }}>
             <LabelSelect
               limitTags={3}
+              color='secondary'
               value={filters.labels}
               placeholder='Labels'
               disableCloseOnSelect

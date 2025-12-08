@@ -40,7 +40,7 @@ export const getStatus = (status) => {
     case 'interview':
       return { label: 'Interview', color: 'primary' };
     case 'assessment':
-      return { label: 'Assessment', color: 'primary' };
+      return { label: 'Assessment', color: 'secondary' };
     case 'shortlisted':
       return { label: 'Shortlisted', color: 'success' };
     case 'offered':

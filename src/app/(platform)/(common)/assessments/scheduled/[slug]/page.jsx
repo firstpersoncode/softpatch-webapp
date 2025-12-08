@@ -47,7 +47,7 @@ export default function AssessmentPage() {
       },
       setIsReady,
     },
-    session: { createCheckSession },
+    session: { user, createCheckSession },
   } = useGlobalProvider();
 
   const existingFile = useMemo(() => {
@@ -75,10 +75,6 @@ export default function AssessmentPage() {
         '<code style="padding: 8px; display: block; overflow-x: auto;">git clone git@github.com:username/repository.git</code>'
       );
   }, [scheduledAssessment]);
-
-  const handleBack = useCallback(() => {
-    router.replace('/assessments');
-  }, [router]);
 
   useEffect(() => {
     const checkSession = createCheckSession({
@@ -111,7 +107,7 @@ export default function AssessmentPage() {
     const candidateId = qs.get('candidate');
 
     if (!scheduleId || !candidateId) {
-      router.replace('/assessments');
+      router.replace(user?.entity_role ? `/${user.entity_role}/home` : '/');
       return;
     }
 
@@ -119,11 +115,9 @@ export default function AssessmentPage() {
       scheduleId,
       candidateId,
     });
-  }, [setFilters, router]);
+  }, [setFilters, router, user]);
 
   useEffect(() => {
-
-
     if (
       scheduledAssessment &&
       scheduledAssessment.schedule &&
@@ -136,7 +130,9 @@ export default function AssessmentPage() {
         const distance = endTime - now;
 
         if (distance < 0) {
-          setCountdown(format(new Date(scheduledAssessment.schedule.end_date), 'p'));
+          setCountdown(
+            format(new Date(scheduledAssessment.schedule.end_date), 'p')
+          );
           clearInterval(countdownRef.current);
           return;
         }
@@ -145,13 +141,13 @@ export default function AssessmentPage() {
         const hours = Math.floor(
           (distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)
         );
-        const minutes = Math.floor(
-          (distance % (1000 * 60 * 60)) / (1000 * 60)
-        );
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
         const seconds = Math.floor((distance % (1000 * 60)) / 1000);
 
         setCountdown(
-          `${days > 0 ? `${days}d ` : ''}${hours.toString().padStart(2, '0')}h ${minutes
+          `${days > 0 ? `${days}d ` : ''}${hours
+            .toString()
+            .padStart(2, '0')}h ${minutes
             .toString()
             .padStart(2, '0')}m ${seconds.toString().padStart(2, '0')}s`
         );
@@ -167,7 +163,7 @@ export default function AssessmentPage() {
   if (scheduledAssessmentQuery.status === 'pending' || !scheduledAssessment) {
     return (
       <Container maxWidth='md' sx={{ pb: 4 }}>
-        <Header logoHref='/assessments' onBack={handleBack} />
+        <Header logoHref={`/${user?.entity_role}/home`} />
         <Box
           sx={{
             display: 'flex',
@@ -186,7 +182,7 @@ export default function AssessmentPage() {
   if (scheduledAssessmentQuery.error) {
     return (
       <Container maxWidth='md' sx={{ pb: 4 }}>
-        <Header logoHref='/assessments' onBack={handleBack} />
+        <Header />
         <Box
           sx={{
             display: 'flex',
@@ -205,7 +201,7 @@ export default function AssessmentPage() {
 
   return (
     <Container maxWidth='lg' sx={{ pb: 4 }}>
-      <Header logoHref='/assessments' onBack={handleBack} />
+      <Header logoHref={`/${user?.entity_role}/home`} />
       <Stack direction='row' alignItems='center' spacing={2} sx={{ mb: 3 }}>
         <Typography
           variant='h5'
@@ -390,17 +386,6 @@ export default function AssessmentPage() {
           )}
         </Grid>
       </Grid>
-
-      <Stack
-        direction='row'
-        justifyContent='flex-end'
-        spacing={2}
-        sx={{ mt: 2 }}
-      >
-        <Button onClick={handleBack} variant='outlined' sx={{ px: 3, py: 1 }}>
-          Back
-        </Button>
-      </Stack>
     </Container>
   );
 }

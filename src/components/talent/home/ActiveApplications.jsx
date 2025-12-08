@@ -2,6 +2,7 @@
 
 import { useTalentProvider } from '@/providers/talent/TalentProvider';
 import { getStatus } from '@/utils/constants';
+import { Business, Launch } from '@mui/icons-material';
 import {
   Typography,
   Grid,
@@ -15,6 +16,7 @@ import {
   CardActionArea,
   TablePagination,
 } from '@mui/material';
+import { format } from 'date-fns';
 import Link from 'next/link';
 import { useMemo } from 'react';
 
@@ -42,6 +44,12 @@ const ActiveApplications = ({
       title: opening.pipeline.opening.title,
       company: opening.pipeline.opening.company,
       status: opening.notes[0]?.data?.status ?? 'pending',
+      schedule: opening.schedules[0]
+        ? {
+            ...opening.schedules[0],
+            assessment: opening.schedules[0].assessment?.assessment,
+          }
+        : null,
     }));
   }, [maxLength, _openings]);
 
@@ -101,29 +109,100 @@ const ActiveApplications = ({
           <Stack spacing={2}>
             {openings.map((opening, index) => (
               <Card key={index} variant='outlined'>
-                <CardActionArea
-                  // LinkComponent={Link}
-                  // href={`/talent/applications/${opening.id}`}
-                >
-                  <CardContent>
-                    <Grid container spacing={2} alignItems='center'>
-                      <Grid size={{ xs: 8 }}>
-                        <Typography variant='h6' fontWeight='600'>
-                          {opening.title}
-                        </Typography>
+                <CardContent>
+                  <Grid container spacing={2} alignItems='center'>
+                    <Grid size={{ xs: 8 }}>
+                      <Typography variant='h6' fontWeight='600'>
+                        {opening.title}
+                      </Typography>
+                      <Stack direction='row' spacing={1} alignItems='center'>
+                        <Business fontSize='small' color='action' />
                         <Typography variant='body2' color='text.secondary'>
-                          {opening.company.profile.name}
+                          at {opening.company.profile.name}
                         </Typography>
-                      </Grid>
-                      <Grid size={{ xs: 4 }} sx={{ textAlign: 'right' }}>
-                        <Chip
-                          label={getStatus(opening.status).label}
-                          color={getStatus(opening.status).color}
-                        />
-                      </Grid>
+                      </Stack>
                     </Grid>
-                  </CardContent>
-                </CardActionArea>
+                    <Grid size={{ xs: 4 }} sx={{ textAlign: 'right' }}>
+                      <Chip
+                        label={getStatus(opening.status).label}
+                        color={getStatus(opening.status).color}
+                      />
+                      {opening.schedule && (
+                        <Box sx={{ mt: 1 }}>
+                          {opening.schedule.type === 'assessment' &&
+                          opening.schedule.assessment ? (
+                            <>
+                              <Typography
+                                variant='caption'
+                                color='text.secondary'
+                              >
+                                Deadline on{' '}
+                                {format(
+                                  new Date(opening.schedule.end_date),
+                                  'MMM dd, yyyy, p'
+                                )}
+                              </Typography>
+
+                              <Link
+                                target='_blank'
+                                rel='noopener noreferrer'
+                                href={`/assessments/scheduled/${opening.schedule.assessment.title
+                                  .replace(/[^a-zA-Z]/g, '-')
+                                  .toLowerCase()}?schedule=${
+                                  opening.schedule.id
+                                }&candidate=${opening.id}`}
+                              >
+                                <Button
+                                  sx={{
+                                    textTransform: 'none',
+                                    textDecoration: 'underline',
+                                    color: 'primary.main',
+                                    p: 0,
+                                  }}
+                                  endIcon={<Launch fontSize='small' />}
+                                >
+                                  {opening.schedule.assessment.title}
+                                </Button>
+                              </Link>
+                            </>
+                          ) : opening.schedule.type === 'interview' &&
+                            opening.schedule.googleConferenceLink ? (
+                            <>
+                              <Typography
+                                variant='caption'
+                                color='text.secondary'
+                              >
+                                Interview on{' '}
+                                {format(
+                                  new Date(opening.schedule.start_date),
+                                  'MMM dd, yyyy, p'
+                                )}
+                              </Typography>
+
+                              <Link
+                                target='_blank'
+                                rel='noopener noreferrer'
+                                href={opening.schedule.googleConferenceLink}
+                              >
+                                <Button
+                                  sx={{
+                                    textTransform: 'none',
+                                    textDecoration: 'underline',
+                                    color: 'primary.main',
+                                    p: 0,
+                                  }}
+                                  endIcon={<Launch fontSize='small' />}
+                                >
+                                  Google Meet Link
+                                </Button>
+                              </Link>
+                            </>
+                          ) : null}
+                        </Box>
+                      )}
+                    </Grid>
+                  </Grid>
+                </CardContent>
               </Card>
             ))}
 

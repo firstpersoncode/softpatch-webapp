@@ -1,7 +1,9 @@
+import InfoItem from '@/components/InfoItem';
 import Logo from '@/components/Logo';
 import ApplyButton from '@/components/openings/details/ApplyButton';
 import BackButton from '@/components/openings/details/BackButton';
 import RenderRichText from '@/components/RenderRichText';
+import Section from '@/components/Section';
 import { getOpeningBySlug, getOpenings } from '@/services/opening';
 import {
   AccessTime,
@@ -102,86 +104,6 @@ const Header = () => {
       </Link>
       <Box sx={{ flexGrow: 1 }} />
     </Box>
-  );
-};
-
-const Section = ({ title, icon, children }) => {
-  return (
-    <Paper
-      elevation={0}
-      sx={{
-        mb: 3,
-        borderRadius: 1,
-        border: '1px solid',
-        borderColor: 'divider',
-        overflow: 'hidden',
-      }}
-    >
-      <Stack
-        direction='row'
-        alignItems='center'
-        spacing={1.5}
-        sx={{
-          px: 2.5,
-          py: 2,
-          borderBottom: '1px solid',
-          borderColor: 'grey.50',
-          bgcolor: 'grey.25',
-        }}
-      >
-        <Box sx={{ color: 'primary.main', display: 'flex' }}>{icon}</Box>
-        <Typography
-          variant='h6'
-          component='h3'
-          sx={{
-            fontSize: '0.875rem',
-            fontWeight: '600',
-            color: 'grey.900',
-          }}
-        >
-          {title}
-        </Typography>
-      </Stack>
-      <Box sx={{ p: 2.5, whiteSpace: 'pre-line', wordBreak: 'break-word' }}>
-        {children}
-      </Box>
-    </Paper>
-  );
-};
-
-const InfoItem = ({ label, value, icon }) => {
-  if (!value) return null;
-
-  return (
-    <Stack direction='row' spacing={1.5} alignItems='flex-start' sx={{ mb: 2 }}>
-      {icon && <Box sx={{ color: 'grey.500', display: 'flex' }}>{icon}</Box>}
-      <Box>
-        <Typography
-          variant='caption'
-          sx={{
-            color: 'grey.500',
-            textTransform: 'uppercase',
-            letterSpacing: '0.05em',
-            fontWeight: '500',
-            fontSize: '0.65rem',
-            display: 'block',
-            mb: 0.25,
-          }}
-        >
-          {label}
-        </Typography>
-        <Typography
-          variant='body2'
-          sx={{
-            color: 'grey.900',
-            fontWeight: '500',
-            fontSize: '0.8rem',
-          }}
-        >
-          {value}
-        </Typography>
-      </Box>
-    </Stack>
   );
 };
 

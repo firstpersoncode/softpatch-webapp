@@ -31,12 +31,11 @@ import { useRouter, useParams } from 'next/navigation';
 import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
 import { useGlobalProvider } from '@/providers/GlobalProvider';
 import LabelSelect from '@/components/recruiter/LabelSelect';
+import { ASSESSMENT_DEFAULT_PREREQUISITES, ASSESSMENT_LEVELS } from '@/utils/constants';
 
 const RichTextField = dynamic(() => import('@/components/RichTextField'), {
   ssr: false,
 });
-
-const LEVELS = ['Beginner', 'Intermediate', 'Advance'];
 
 export default function EditAssessmentPage() {
   const { enqueueSnackbar } = useSnackbar();
@@ -44,6 +43,7 @@ export default function EditAssessmentPage() {
   const [isInitialized, setIsInitialized] = useState(false);
   const [form, setForm] = useState({
     title: '',
+    prerequisites: ASSESSMENT_DEFAULT_PREREQUISITES,
     description: '',
     level: '',
     min_score: '',
@@ -53,14 +53,18 @@ export default function EditAssessmentPage() {
   });
 
   const [errors, setErrors] = useState({});
+  const prerequisitesRef = useRef();
   const descriptionRef = useRef();
   const router = useRouter();
   const params = useParams();
   const updateAssessment = useUpdateAssessment();
-  
+
   const {
     assessment: {
-      assessmentDetails: { data: assessmentDetails, query: assessmentDetailsQuery },
+      assessmentDetails: {
+        data: assessmentDetails,
+        query: assessmentDetailsQuery,
+      },
       setSelectedAssessment,
       setIsReady,
     },
@@ -91,9 +95,13 @@ export default function EditAssessmentPage() {
 
   const validation = useCallback(() => {
     const e = {};
-    
+
     if (!form.title.trim()) {
       e.title = 'Title is required';
+    }
+
+    if (!form.prerequisites.trim()) {
+      e.prerequisites = 'Prerequisites is required';
     }
 
     if (!form.description.trim()) {
@@ -139,6 +147,7 @@ export default function EditAssessmentPage() {
       const payload = {
         id: params.id,
         title: form.title.trim(),
+        prerequisites: form.prerequisites.trim(),
         description: form.description.trim(),
         level: form.level,
         min_score: form.min_score ? Number(form.min_score) : null,
@@ -148,7 +157,9 @@ export default function EditAssessmentPage() {
       };
 
       await updateAssessment.mutateAsync(payload);
-      enqueueSnackbar('Assessment updated successfully', { variant: 'success' });
+      enqueueSnackbar('Assessment updated successfully', {
+        variant: 'success',
+      });
       handleBack();
     } catch (err) {
       const errorMessage = err.response?.data || err.data || err.message || err;
@@ -206,6 +217,7 @@ export default function EditAssessmentPage() {
     if (assessmentDetails && !isInitialized) {
       setForm({
         title: assessmentDetails.title || '',
+        prerequisites: assessmentDetails.prerequisites || '',
         description: assessmentDetails.description || '',
         level: assessmentDetails.level || '',
         min_score: assessmentDetails.min_score || '',
@@ -311,7 +323,7 @@ export default function EditAssessmentPage() {
                 helperText={errors.level}
                 placeholder='Select difficulty level'
               >
-                {LEVELS.map((level) => (
+                {ASSESSMENT_LEVELS.map((level) => (
                   <MenuItem key={level} value={level}>
                     {level}
                   </MenuItem>
@@ -321,19 +333,76 @@ export default function EditAssessmentPage() {
           </Grid>
 
           <Grid size={{ xs: 12 }}>
+            <Grid container>
+              <Grid size={{ xs: 9.5 }}>
+                <LabeledInput label='Prerequisites' required>
+                  <RichTextField
+                    ref={prerequisitesRef}
+                    value={form.prerequisites}
+                    onChange={(v) => handleChange('prerequisites', v)}
+                    error={Boolean(errors.prerequisites)}
+                    helperText={
+                      errors.prerequisites ||
+                      'Detailed prerequisites of the assessment'
+                    }
+                  />
+                </LabeledInput>
+              </Grid>
+              <Grid size={{ xs: 2.5 }}>
+                <Box sx={{ bgcolor: 'grey.100', p: 2, mt: 3, borderRadius: 1 }}>
+                  <Typography variant='body2' sx={{ mb: 2 }}>
+                    Variables
+                  </Typography>
+                  <Stack gap={1}>
+                    <Stack>
+                      <Typography sx={{ fontWeight: 600 }} variant='body2'>
+                        {'{{candidate_email}}'}
+                      </Typography>
+                      <Typography variant='caption'>
+                        Candidate&apos;s registered email address
+                      </Typography>
+                    </Stack>
+                    <Stack>
+                      <Typography sx={{ fontWeight: 600 }} variant='body2'>
+                        {'{{repository_https}}'}
+                      </Typography>
+                      <Typography variant='caption'>
+                        HTTPS Git repository link
+                      </Typography>
+                    </Stack>
+                    <Stack>
+                      <Typography sx={{ fontWeight: 600 }} variant='body2'>
+                        {'{{repository_ssh}}'}
+                      </Typography>
+                      <Typography variant='caption'>
+                        SSH Git repository link
+                      </Typography>
+                    </Stack>
+                  </Stack>
+                </Box>
+              </Grid>
+            </Grid>
+          </Grid>
+
+          <Grid size={{ xs: 12 }}>
             <LabeledInput label='Description' required>
               <RichTextField
                 ref={descriptionRef}
                 value={form.description}
                 onChange={(v) => handleChange('description', v)}
                 error={Boolean(errors.description)}
-                helperText={errors.description || 'Detailed description of the assessment'}
+                helperText={
+                  errors.description || 'Detailed description of the assessment'
+                }
               />
             </LabeledInput>
           </Grid>
 
           <Grid size={{ xs: 12, md: 6 }}>
-            <LabeledInput label='Minimum Score' tooltip='Optional minimum passing score (1-100)'>
+            <LabeledInput
+              label='Minimum Score'
+              tooltip='Optional minimum passing score (1-100)'
+            >
               <TextField
                 id='min_score'
                 name='min_score'
@@ -346,7 +415,7 @@ export default function EditAssessmentPage() {
                 error={Boolean(errors.min_score)}
                 helperText={errors.min_score}
                 InputProps={{
-                  inputProps: { min: 1, max: 100 }
+                  inputProps: { min: 1, max: 100 },
                 }}
               />
             </LabeledInput>
@@ -426,10 +495,7 @@ export default function EditAssessmentPage() {
                     spacing={1}
                     sx={{ mt: 2 }}
                   >
-                    <InsertDriveFileOutlined
-                      color='action'
-                      fontSize='small'
-                    />
+                    <InsertDriveFileOutlined color='action' fontSize='small' />
                     <Link
                       href={fileLink}
                       target='_blank'
@@ -488,9 +554,9 @@ export default function EditAssessmentPage() {
         spacing={2}
         sx={{ mt: 2 }}
       >
-        <Button 
-          onClick={handleBack} 
-          variant='outlined' 
+        <Button
+          onClick={handleBack}
+          variant='outlined'
           sx={{ px: 3, py: 1 }}
           disabled={submitting}
         >

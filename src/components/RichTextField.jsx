@@ -41,8 +41,9 @@ export default forwardRef(function RichTextField(
         theme='snow'
         modules={{
           toolbar: [
-            [{ header: [1, 2, 3, 4, false] }],
+            [{ header: [1, 2, 3, 4, false] }, { size: ['small', false, 'large', 'huge'] }],
             ['bold', 'italic', 'underline', 'strike', 'blockquote'],
+            [{ color: [] }, { background: [] }],
             [
               { list: 'ordered' },
               { list: 'bullet' },
@@ -50,6 +51,7 @@ export default forwardRef(function RichTextField(
               { indent: '+1' },
             ],
             ['link'],
+
             // ['clean'],
           ],
           // autoDetectUrl: true,

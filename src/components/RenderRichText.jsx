@@ -6,18 +6,23 @@ export default function RenderRichText({ content }) {
   return (
     <Box
       sx={{
-        color: 'grey.700',
-        lineHeight: 1.6,
-        fontSize: '0.8rem',
-        '& p': { mb: 1.5, fontSize: '0.8rem' },
+        // fontSize: '0.8rem',
+        '& p': {
+          mb: 1.5,
+          // fontSize: '0.8rem',
+          // color: 'grey.700',
+          lineHeight: 1.6,
+        },
         '& ul, & ol': { pl: 2, mb: 1.5 },
-        '& li': { mb: 0.5, fontSize: '0.8rem' },
+        '& ol:has(li[data-list="bullet"])': { listStyleType: 'disc' },
+        '& li': { mb: 0.5 },
         '& h1, & h2, & h3, & h4, & h5, & h6': {
           fontWeight: 600,
           mb: 1,
           mt: 1.5,
-          fontSize: '0.875rem',
+          // fontSize: '0.875rem',
         },
+        '& a': { textDecoration: 'underline' },
         '& strong': { fontWeight: 600 },
         '& em': { fontStyle: 'italic' },
         '& code': {
@@ -25,7 +30,7 @@ export default function RenderRichText({ content }) {
           px: 0.5,
           py: 0.25,
           borderRadius: 0.5,
-          fontSize: '0.75rem',
+          // fontSize: '0.75rem',
         },
         '& pre': {
           bgcolor: 'grey.50',
@@ -33,6 +38,16 @@ export default function RenderRichText({ content }) {
           borderRadius: 1,
           overflow: 'auto',
         },
+
+        '& .ql-size-small': {
+          fontSize: '0.75rem',
+        },
+        '& .ql-size-large': {
+          fontSize: '1.25rem',
+        },
+        '& .ql-size-huge': {
+          fontSize: '1.5rem',
+        }
       }}
     >
       <Markdown rehypePlugins={[rehypeRaw]}>{content}</Markdown>

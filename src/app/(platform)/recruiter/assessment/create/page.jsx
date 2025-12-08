@@ -29,12 +29,11 @@ import { useSnackbar } from 'notistack';
 import { useRouter } from 'next/navigation';
 import { useGlobalProvider } from '@/providers/GlobalProvider';
 import LabelSelect from '@/components/recruiter/LabelSelect';
+import { ASSESSMENT_DEFAULT_PREREQUISITES, ASSESSMENT_LEVELS } from '@/utils/constants';
 
 const RichTextField = dynamic(() => import('@/components/RichTextField'), {
   ssr: false,
 });
-
-const LEVELS = ['Beginner', 'Intermediate', 'Advance'];
 
 export default function CreateAssessmentPage() {
   const { enqueueSnackbar } = useSnackbar();
@@ -46,6 +45,7 @@ export default function CreateAssessmentPage() {
 
   const [form, setForm] = useState({
     title: '',
+    prerequisites: ASSESSMENT_DEFAULT_PREREQUISITES,
     description: '',
     level: '',
     min_score: '',
@@ -55,6 +55,7 @@ export default function CreateAssessmentPage() {
   });
 
   const [errors, setErrors] = useState({});
+  const prerequisitesRef = useRef();
   const descriptionRef = useRef();
   const router = useRouter();
   const createAssessment = useCreateAssessment();
@@ -76,9 +77,13 @@ export default function CreateAssessmentPage() {
 
   const validation = useCallback(() => {
     const e = {};
-    
+
     if (!form.title.trim()) {
       e.title = 'Title is required';
+    }
+
+    if (!form.prerequisites.trim()) {
+      e.prerequisites = 'Prerequisites are required';
     }
 
     if (!form.description.trim()) {
@@ -123,6 +128,7 @@ export default function CreateAssessmentPage() {
       setSubmitting(true);
       await createAssessment.mutateAsync({
         title: form.title.trim(),
+        prerequisites: form.prerequisites.trim(),
         description: form.description.trim(),
         level: form.level,
         min_score: form.min_score ? Number(form.min_score) : null,
@@ -130,7 +136,9 @@ export default function CreateAssessmentPage() {
         labels: form.labels,
         file: form.file,
       });
-      enqueueSnackbar('Assessment created successfully', { variant: 'success' });
+      enqueueSnackbar('Assessment created successfully', {
+        variant: 'success',
+      });
       handleBack();
     } catch (err) {
       const errorMessage = err.response?.data || err.data || err.message || err;
@@ -210,7 +218,7 @@ export default function CreateAssessmentPage() {
                 helperText={errors.level}
                 placeholder='Select difficulty level'
               >
-                {LEVELS.map((level) => (
+                {ASSESSMENT_LEVELS.map((level) => (
                   <MenuItem key={level} value={level}>
                     {level}
                   </MenuItem>
@@ -220,19 +228,76 @@ export default function CreateAssessmentPage() {
           </Grid>
 
           <Grid size={{ xs: 12 }}>
+            <Grid container>
+              <Grid size={{ xs: 9.5 }}>
+                <LabeledInput label='Prerequisites' required>
+                  <RichTextField
+                    ref={prerequisitesRef}
+                    value={form.prerequisites}
+                    onChange={(v) => handleChange('prerequisites', v)}
+                    error={Boolean(errors.prerequisites)}
+                    helperText={
+                      errors.prerequisites ||
+                      'Detailed prerequisites of the assessment'
+                    }
+                  />
+                </LabeledInput>
+              </Grid>
+              <Grid size={{ xs: 2.5 }}>
+                <Box sx={{ bgcolor: 'grey.100', p: 2, mt: 3, borderRadius: 1 }}>
+                  <Typography variant='body2' sx={{ mb: 2 }}>
+                    Variables
+                  </Typography>
+                  <Stack gap={1}>
+                    <Stack>
+                      <Typography sx={{ fontWeight: 600 }} variant='body2'>
+                        {'{{candidate_email}}'}
+                      </Typography>
+                      <Typography variant='caption'>
+                        Candidate&apos;s registered email address
+                      </Typography>
+                    </Stack>
+                    <Stack>
+                      <Typography sx={{ fontWeight: 600 }} variant='body2'>
+                        {'{{repository_https}}'}
+                      </Typography>
+                      <Typography variant='caption'>
+                        HTTPS Git repository link
+                      </Typography>
+                    </Stack>
+                    <Stack>
+                      <Typography sx={{ fontWeight: 600 }} variant='body2'>
+                        {'{{repository_ssh}}'}
+                      </Typography>
+                      <Typography variant='caption'>
+                        SSH Git repository link
+                      </Typography>
+                    </Stack>
+                  </Stack>
+                </Box>
+              </Grid>
+            </Grid>
+          </Grid>
+
+          <Grid size={{ xs: 12 }}>
             <LabeledInput label='Description' required>
               <RichTextField
                 ref={descriptionRef}
                 value={form.description}
                 onChange={(v) => handleChange('description', v)}
                 error={Boolean(errors.description)}
-                helperText={errors.description || 'Detailed description of the assessment'}
+                helperText={
+                  errors.description || 'Detailed description of the assessment'
+                }
               />
             </LabeledInput>
           </Grid>
 
           <Grid size={{ xs: 12, md: 6 }}>
-            <LabeledInput label='Minimum Score' tooltip='Optional minimum passing score (1-100)'>
+            <LabeledInput
+              label='Minimum Score'
+              tooltip='Optional minimum passing score (1-100)'
+            >
               <TextField
                 id='min_score'
                 name='min_score'
@@ -245,7 +310,7 @@ export default function CreateAssessmentPage() {
                 error={Boolean(errors.min_score)}
                 helperText={errors.min_score}
                 InputProps={{
-                  inputProps: { min: 1, max: 100 }
+                  inputProps: { min: 1, max: 100 },
                 }}
               />
             </LabeledInput>
@@ -325,10 +390,7 @@ export default function CreateAssessmentPage() {
                     spacing={1}
                     sx={{ mt: 2 }}
                   >
-                    <InsertDriveFileOutlined
-                      color='action'
-                      fontSize='small'
-                    />
+                    <InsertDriveFileOutlined color='action' fontSize='small' />
                     <Link
                       href={fileLink}
                       target='_blank'
@@ -387,9 +449,9 @@ export default function CreateAssessmentPage() {
         spacing={2}
         sx={{ mt: 2 }}
       >
-        <Button 
-          onClick={handleBack} 
-          variant='outlined' 
+        <Button
+          onClick={handleBack}
+          variant='outlined'
           sx={{ px: 3, py: 1 }}
           disabled={submitting}
         >

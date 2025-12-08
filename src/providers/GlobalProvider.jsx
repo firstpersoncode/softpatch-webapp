@@ -13,12 +13,14 @@ import {
   useDialogWithRouterStateProvider,
 } from './dialogWithRouterState';
 import { openingDefaultContext, useOpeningProvider } from './opening';
+import { assessmentDefaultContext, useAssessmentProvider } from './assessment';
 
 const defaultContext = {
   session: sessionDefaultContext,
   urlHistory: urlHistoryDefaultContext,
   otpVerification: otpVerificationDefaultContext,
   opening: openingDefaultContext,
+  assessment: assessmentDefaultContext,
   dialogWithRouterState: dialogWithRouterStateDefaultContext,
 };
 
@@ -32,6 +34,7 @@ export default function GlobalProvider({ children }) {
     otpVerification: otpVerificationContext,
   });
   const openingContext = useOpeningProvider();
+  const assessmentContext = useAssessmentProvider();
   const dialogWithRouterStateContext = useDialogWithRouterStateProvider();
 
   return (
@@ -41,6 +44,7 @@ export default function GlobalProvider({ children }) {
         urlHistory: urlHistoryContext,
         otpVerification: otpVerificationContext,
         opening: openingContext,
+        assessment: assessmentContext,
         dialogWithRouterState: dialogWithRouterStateContext,
       }}
     >

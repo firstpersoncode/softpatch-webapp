@@ -15,6 +15,7 @@ import {
 import {
   AttachFile,
   Close,
+  GitHub,
   InsertDriveFileOutlined,
 } from '@mui/icons-material';
 import Link from 'next/link';
@@ -29,7 +30,11 @@ import { useSnackbar } from 'notistack';
 import { useRouter } from 'next/navigation';
 import { useGlobalProvider } from '@/providers/GlobalProvider';
 import LabelSelect from '@/components/recruiter/LabelSelect';
-import { ASSESSMENT_DEFAULT_PREREQUISITES, ASSESSMENT_LEVELS } from '@/utils/constants';
+import {
+  ASSESSMENT_DEFAULT_PREREQUISITES,
+  ASSESSMENT_LEVELS,
+} from '@/utils/constants';
+import { signInGithub } from '@/services/session';
 
 const RichTextField = dynamic(() => import('@/components/RichTextField'), {
   ssr: false,
@@ -40,7 +45,7 @@ export default function CreateAssessmentPage() {
   const [submitting, setSubmitting] = useState(false);
 
   const {
-    session: { createCheckSession },
+    session: { user, createCheckSession },
   } = useGlobalProvider();
 
   const [form, setForm] = useState({
@@ -176,6 +181,37 @@ export default function CreateAssessmentPage() {
       if (submitting) setSubmitting(false);
     }
   }, [createAssessment.error, submitting, enqueueSnackbar]);
+
+  if (!user?.github_username) {
+    return (
+      <Container maxWidth='md' sx={{ pb: 4 }}>
+        <Header logoHref='/recruiter/home' onBack={handleBack} />
+        <Box sx={{ textAlign: 'center', my: 10 }}>
+          <Typography variant='h6' sx={{ mb: 2 }}>
+            GitHub Authorization Required
+          </Typography>
+          <Typography sx={{ mb: 3 }}>
+            Please authorize your GitHub account first before creating
+            assessments.
+          </Typography>
+          <Button
+            variant='contained'
+            sx={{
+              px: 3,
+              py: 1,
+              textTransform: 'none',
+              bgcolor: '#292d30',
+              '&:hover': { bgcolor: '#1f2224' },
+            }}
+            onClick={() => signInGithub('recruiter')}
+            startIcon={<GitHub />}
+          >
+            Authorize GitHub
+          </Button>
+        </Box>
+      </Container>
+    );
+  }
 
   return (
     <Container maxWidth='md' sx={{ pb: 4 }}>

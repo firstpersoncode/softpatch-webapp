@@ -32,6 +32,7 @@ import Section from '@/components/Section';
 import InfoItem from '@/components/InfoItem';
 import { format } from 'date-fns';
 import Link from 'next/link';
+import { signInGithub } from '@/services/session';
 
 export default function AssessmentPage() {
   const router = useRouter();
@@ -68,11 +69,19 @@ export default function AssessmentPage() {
       )
       .replace(
         '{{repository_https}}',
-        '<code style="padding: 8px; display: block; overflow-x: auto;">git clone https://github.com/username/repository.git</code>'
+          `<pre><code style="padding: 8px; font-size: 0.75rem;">git clone ${
+            scheduledAssessment.repository
+              ? scheduledAssessment.repository.clone_url
+              : 'Loading clone url ...'
+          }</code></pre>`
       )
       .replace(
         '{{repository_ssh}}',
-        '<code style="padding: 8px; display: block; overflow-x: auto;">git clone git@github.com:username/repository.git</code>'
+        `<pre><code style="padding: 8px; font-size: 0.75rem;">git clone ${
+          scheduledAssessment.repository
+            ? scheduledAssessment.repository.git_url
+            : 'Loading ssh url ...'
+        }</code></pre>`
       );
   }, [scheduledAssessment]);
 
@@ -163,7 +172,7 @@ export default function AssessmentPage() {
   if (scheduledAssessmentQuery.status === 'pending' || !scheduledAssessment) {
     return (
       <Container maxWidth='md' sx={{ pb: 4 }}>
-        <Header logoHref={`/${user?.entity_role}/home`} />
+        <Header logoHref={user ? `/${user.entity_role}/home` : '/'} />
         <Box
           sx={{
             display: 'flex',
@@ -182,7 +191,7 @@ export default function AssessmentPage() {
   if (scheduledAssessmentQuery.error) {
     return (
       <Container maxWidth='md' sx={{ pb: 4 }}>
-        <Header />
+        <Header logoHref={user ? `/${user.entity_role}/home` : '/'} />
         <Box
           sx={{
             display: 'flex',
@@ -194,6 +203,37 @@ export default function AssessmentPage() {
           <Typography color='error'>
             Failed to load assessment details. Please try again.
           </Typography>
+        </Box>
+      </Container>
+    );
+  }
+
+  if (!!user && !user.github_username) {
+    return (
+      <Container maxWidth='md' sx={{ pb: 4 }}>
+        <Header logoHref={`/${user.entity_role}/home`} />
+        <Box sx={{ textAlign: 'center', my: 10 }}>
+          <Typography variant='h6' sx={{ mb: 2 }}>
+            GitHub Authorization Required
+          </Typography>
+          <Typography sx={{ mb: 3 }}>
+            Please authorize your GitHub account first before working on the
+            assessment.
+          </Typography>
+          <Button
+            variant='contained'
+            sx={{
+              px: 3,
+              py: 1,
+              textTransform: 'none',
+              bgcolor: '#292d30',
+              '&:hover': { bgcolor: '#1f2224' },
+            }}
+            onClick={() => signInGithub('talent')}
+            startIcon={<GitHub />}
+          >
+            Authorize GitHub
+          </Button>
         </Box>
       </Container>
     );
@@ -257,22 +297,26 @@ export default function AssessmentPage() {
               <InfoItem
                 label='Repository Link'
                 value={
-                  <Link
-                    href='https://github.com/firstpersoncode/mockingjar'
-                    target='_blank'
-                    rel='noopener noreferrer'
-                  >
-                    <Typography
-                      component='span'
-                      sx={{
-                        textDecoration: 'underline',
-                        color: 'primary.main',
-                        fontSize: '0.9rem',
-                      }}
+                  scheduledAssessment.repository ? (
+                    <Link
+                      href={scheduledAssessment.repository.html_url}
+                      target='_blank'
+                      rel='noopener noreferrer'
                     >
-                      https://github.com/firstpersoncode/mockingjar
-                    </Typography>
-                  </Link>
+                      <Typography
+                        component='span'
+                        sx={{
+                          textDecoration: 'underline',
+                          color: 'primary.main',
+                          fontSize: '0.9rem',
+                        }}
+                      >
+                        {scheduledAssessment.repository.html_url}
+                      </Typography>
+                    </Link>
+                  ) : (
+                    <Skeleton width={150} />
+                  )
                 }
                 icon={<GitHub fontSize='small' />}
               />

@@ -108,6 +108,38 @@ export async function validateGoogleToken(token, maxAge) {
   // window.location.reload();
 }
 
+export async function signInGithub(role) {
+  const res = await axios.post(
+    `${BASE_API_URL}/session/signin/github`,
+    {
+      entityRole: role,
+      frontendUrl: window.location.href,
+    },
+    {
+      withCredentials: true,
+    }
+  );
+
+  const redirectUrl = res.data.data;
+  window.location.href = redirectUrl;
+}
+
+export async function validateGithubToken(token, maxAge) {
+  await axios.get(
+    `${BASE_API_URL}/session/signin/github/validate?token=${token}&maxAge=${maxAge}`,
+    {
+      withCredentials: true,
+    }
+  );
+
+  window.history.replaceState(
+    {},
+    document.title,
+    window.location.pathname + window.location.search
+  );
+  // window.location.reload();
+}
+
 export async function signOut() {
   return axios.get(`${BASE_API_URL}/session/signout`, {
     withCredentials: true,

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   signOut,
   useGetUser,
+  validateGithubToken,
   validateGoogleToken,
   // validateLinkedInToken,
 } from '@/services/session';
@@ -163,13 +164,14 @@ export function useSessionProvider({ urlHistory, otpVerification }) {
       const isNewUser = !!Number(_params.get('new_user'));
 
       if (token && provider) {
+        console.log(_params.get('provider'), "FUUUUCK!");
         try {
           if (provider === 'google') {
             await validateGoogleToken(token, maxAge);
           }
-          // else if (provider === 'linkedin') {
-          //   await validateLinkedInToken(token);
-          // }
+          else if (provider === 'github') {
+            await validateGithubToken(token, maxAge);
+          }
         } catch (error) {
           console.error('Error during token validation:', error);
         }

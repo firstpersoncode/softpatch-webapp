@@ -19,7 +19,7 @@ import {
   Alert,
   Card,
 } from '@mui/material';
-import { Add, Google, History, Launch } from '@mui/icons-material';
+import { Add, GitHub, Google, History, Launch } from '@mui/icons-material';
 import Dialog from '@/components/Dialog';
 import {
   endOfDay,
@@ -38,7 +38,7 @@ import {
 } from '@/services/recruiter/opening-pipeline';
 import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
 import { useGlobalProvider } from '@/providers/GlobalProvider';
-import { signInGoogle } from '@/services/session';
+import { signInGithub, signInGoogle } from '@/services/session';
 import ScheduleCalendar from '../ScheduleCalendar';
 import AssessmentList from './AssessmentList';
 import Link from 'next/link';
@@ -591,6 +591,10 @@ const ScheduleCreateDialog = ({
   });
 
   const {
+    session: { user },
+  } = useGlobalProvider();
+
+  const {
     openingPipeline: {
       data: openingPipeline,
       schedules: { setFilters },
@@ -736,52 +740,81 @@ const ScheduleCreateDialog = ({
           )}
 
           {form.type === 'assessment' && (
-            <Alert severity='error'>
-              Please select the Assessment&apos;s deadline date & time slot by
-              clicking on the calendar below.
-            </Alert>
-          )}
-
-          <ScheduleCalendar
-            selected={form.start_date}
-            onClickDate={onClickDate}
-          />
-          {form.start_date && (
-            <Typography variant='body2'>
-              Start: {format(new Date(form.start_date), 'MMMM dd, yyyy. p')}
-            </Typography>
-          )}
-
-          {form.end_date && (
-            <Typography variant='body2'>
-              End: {format(new Date(form.end_date), 'MMMM dd, yyyy. p')}
-            </Typography>
-          )}
-
-          {(errors.start_date || errors.end_date) && (
             <>
-              {errors.start_date && (
-                <Typography
-                  variant='caption'
-                  color='error'
-                  sx={{ mt: 1, display: 'block' }}
-                >
-                  {errors.start_date}
-                </Typography>
-              )}
-              {errors.end_date && (
-                <Typography
-                  variant='caption'
-                  color='error'
-                  sx={{ mt: 1, display: 'block' }}
-                >
-                  {errors.end_date}
-                </Typography>
+              {user.github_username ? (
+                <Alert severity='error'>
+                  Please select the Assessment&apos;s deadline date & time slot
+                  by clicking on the calendar below.
+                </Alert>
+              ) : (
+                <>
+                  <Alert severity='warning'>
+                    To schedule an assessment, the recruiter must have their
+                    GitHub username linked in their profile.
+                  </Alert>
+                  <Button
+                    variant='contained'
+                    onClick={() => signInGithub('recruiter')}
+                    sx={{
+                      px: 3,
+                      py: 1,
+                      textTransform: 'none',
+                      bgcolor: '#292d30',
+                      '&:hover': { bgcolor: '#1f2224' },
+                    }}
+                    startIcon={<GitHub />}
+                  >
+                    Authorize GitHub
+                  </Button>
+                </>
               )}
             </>
           )}
 
-          {form.type === 'assessment' && (
+          {(form.type !== 'assessment' || user.github_username) && (
+            <>
+              <ScheduleCalendar
+                selected={form.start_date}
+                onClickDate={onClickDate}
+              />
+              {form.start_date && (
+                <Typography variant='body2'>
+                  Start: {format(new Date(form.start_date), 'MMMM dd, yyyy. p')}
+                </Typography>
+              )}
+
+              {form.end_date && (
+                <Typography variant='body2'>
+                  End: {format(new Date(form.end_date), 'MMMM dd, yyyy. p')}
+                </Typography>
+              )}
+
+              {(errors.start_date || errors.end_date) && (
+                <>
+                  {errors.start_date && (
+                    <Typography
+                      variant='caption'
+                      color='error'
+                      sx={{ mt: 1, display: 'block' }}
+                    >
+                      {errors.start_date}
+                    </Typography>
+                  )}
+                  {errors.end_date && (
+                    <Typography
+                      variant='caption'
+                      color='error'
+                      sx={{ mt: 1, display: 'block' }}
+                    >
+                      {errors.end_date}
+                    </Typography>
+                  )}
+                </>
+              )}
+            </>
+          )}
+
+          {form.type === 'assessment' && user.github_username && (
             <Box
               sx={{
                 bgcolor: 'grey.50',
@@ -816,7 +849,9 @@ const ScheduleCreateDialog = ({
           Cancel
         </Button>
         <Button
-          disabled={submitting}
+          disabled={
+            submitting || (form.type === 'assessment' && !user.github_username)
+          }
           onClick={handleSave}
           variant='contained'
           sx={{ textTransform: 'none' }}

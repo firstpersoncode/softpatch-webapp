@@ -595,6 +595,7 @@ const ScheduleCreateDialog = ({
   } = useGlobalProvider();
 
   const {
+    entity: { data: entity },
     openingPipeline: {
       data: openingPipeline,
       schedules: { setFilters },
@@ -741,8 +742,19 @@ const ScheduleCreateDialog = ({
 
           {form.type === 'assessment' && (
             <>
-              {user.github_username ? (
-                <Alert severity='error'>
+              {!entity?.agency?.github_org_slug ? (
+                <Alert severity='warning'>
+                  <Typography>
+                    To schedule an assessment, your agency must configure a
+                    GitHub organization.
+                  </Typography>
+                  <Typography variant='caption' color='grey.600'>
+                    If you are not an administrator, please contact your
+                    agency&apos;s administrator for assistance.
+                  </Typography>
+                </Alert>
+              ) : user.github_username ? (
+                <Alert severity='info'>
                   Please select the Assessment&apos;s deadline date & time slot
                   by clicking on the calendar below.
                 </Alert>
@@ -771,7 +783,8 @@ const ScheduleCreateDialog = ({
             </>
           )}
 
-          {(form.type !== 'assessment' || user.github_username) && (
+          {(form.type !== 'assessment' ||
+            (user.github_username && entity?.agency?.github_org_slug)) && (
             <>
               <ScheduleCalendar
                 selected={form.start_date}
@@ -814,34 +827,36 @@ const ScheduleCreateDialog = ({
             </>
           )}
 
-          {form.type === 'assessment' && user.github_username && (
-            <Box
-              sx={{
-                bgcolor: 'grey.50',
-                p: 2,
-                borderRadius: 1,
-                border: '1px solid',
-                borderColor: 'grey.200',
-              }}
-            >
-              <AssessmentList
-                selected={form.assessment}
-                onClickAssessment={(assessment) => {
-                  setForm((prev) => ({ ...prev, assessment }));
+          {form.type === 'assessment' &&
+            user.github_username &&
+            entity?.agency?.github_org_slug && (
+              <Box
+                sx={{
+                  bgcolor: 'grey.50',
+                  p: 2,
+                  borderRadius: 1,
+                  border: '1px solid',
+                  borderColor: 'grey.200',
                 }}
-              />
+              >
+                <AssessmentList
+                  selected={form.assessment}
+                  onClickAssessment={(assessment) => {
+                    setForm((prev) => ({ ...prev, assessment }));
+                  }}
+                />
 
-              {errors.assessment && (
-                <Typography
-                  variant='caption'
-                  color='error'
-                  sx={{ mt: 1, display: 'block' }}
-                >
-                  {errors.assessment}
-                </Typography>
-              )}
-            </Box>
-          )}
+                {errors.assessment && (
+                  <Typography
+                    variant='caption'
+                    color='error'
+                    sx={{ mt: 1, display: 'block' }}
+                  >
+                    {errors.assessment}
+                  </Typography>
+                )}
+              </Box>
+            )}
         </Stack>
       </DialogContent>
       <DialogActions sx={{ px: 3, py: 2 }}>
@@ -850,7 +865,9 @@ const ScheduleCreateDialog = ({
         </Button>
         <Button
           disabled={
-            submitting || (form.type === 'assessment' && !user.github_username)
+            submitting ||
+            (form.type === 'assessment' &&
+              !(user.github_username && entity?.agency?.github_org_slug))
           }
           onClick={handleSave}
           variant='contained'

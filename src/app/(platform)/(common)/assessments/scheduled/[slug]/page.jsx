@@ -11,6 +11,7 @@ import {
   Box,
   Chip,
   Skeleton,
+  Alert,
 } from '@mui/material';
 import {
   AccessTime,
@@ -69,11 +70,11 @@ export default function AssessmentPage() {
       )
       .replace(
         '{{repository_https}}',
-          `<pre><code style="padding: 8px; font-size: 0.75rem;">git clone ${
-            scheduledAssessment.repository
-              ? scheduledAssessment.repository.clone_url
-              : 'Loading clone url ...'
-          }</code></pre>`
+        `<pre><code style="padding: 8px; font-size: 0.75rem;">git clone ${
+          scheduledAssessment.repository
+            ? scheduledAssessment.repository.clone_url
+            : 'Loading clone url ...'
+        }</code></pre>`
       )
       .replace(
         '{{repository_ssh}}',
@@ -168,46 +169,6 @@ export default function AssessmentPage() {
     };
   }, [scheduledAssessment]);
 
-  // Show loading state while fetching assessment details
-  if (scheduledAssessmentQuery.status === 'pending' || !scheduledAssessment) {
-    return (
-      <Container maxWidth='md' sx={{ pb: 4 }}>
-        <Header logoHref={user ? `/${user.entity_role}/home` : '/'} />
-        <Box
-          sx={{
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            minHeight: '400px',
-          }}
-        >
-          <CircularProgress />
-        </Box>
-      </Container>
-    );
-  }
-
-  // Show error state if failed to load assessment details
-  if (scheduledAssessmentQuery.error) {
-    return (
-      <Container maxWidth='md' sx={{ pb: 4 }}>
-        <Header logoHref={user ? `/${user.entity_role}/home` : '/'} />
-        <Box
-          sx={{
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            minHeight: '400px',
-          }}
-        >
-          <Typography color='error'>
-            Failed to load assessment details. Please try again.
-          </Typography>
-        </Box>
-      </Container>
-    );
-  }
-
   if (!!user && !user.github_username) {
     return (
       <Container maxWidth='md' sx={{ pb: 4 }}>
@@ -234,6 +195,64 @@ export default function AssessmentPage() {
           >
             Authorize GitHub
           </Button>
+        </Box>
+      </Container>
+    );
+  }
+
+  if (!!user && !!scheduledAssessment && !scheduledAssessment.agency?.github_org_slug) {
+    return (
+      <Container maxWidth='md' sx={{ pb: 4 }}>
+        <Header logoHref={`/${user.entity_role}/home`} />
+        <Box sx={{ textAlign: 'center', my: 10 }}>
+          <Typography variant='h6' sx={{ mb: 2 }}>
+            GitHub Organization Required
+          </Typography>
+          <Alert severity='warning' sx={{ mb: 3 }}>
+            {user.entity_role === 'recruiter'
+              ? 'Configure the Github Organization or ask your administrator to configure it for your agency in order to access assessment repositories.'
+              : 'The agency you are applying to has not configured a GitHub organization. Please contact the recruiter for assistance.'}
+          </Alert>
+        </Box>
+      </Container>
+    );
+  }
+
+  // Show error state if failed to load assessment details
+  if (scheduledAssessmentQuery.error) {
+    return (
+      <Container maxWidth='md' sx={{ pb: 4 }}>
+        <Header logoHref={user ? `/${user.entity_role}/home` : '/'} />
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            minHeight: '400px',
+          }}
+        >
+          <Typography color='error'>
+            Failed to load assessment details. Please try again.
+          </Typography>
+        </Box>
+      </Container>
+    );
+  }
+
+  // Show loading state while fetching assessment details
+  if (scheduledAssessmentQuery.status === 'pending' || !scheduledAssessment) {
+    return (
+      <Container maxWidth='md' sx={{ pb: 4 }}>
+        <Header logoHref={user ? `/${user.entity_role}/home` : '/'} />
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            minHeight: '400px',
+          }}
+        >
+          <CircularProgress />
         </Box>
       </Container>
     );

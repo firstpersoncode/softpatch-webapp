@@ -35,6 +35,7 @@ import {
   ASSESSMENT_LEVELS,
 } from '@/utils/constants';
 import { signInGithub } from '@/services/session';
+import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
 
 const RichTextField = dynamic(() => import('@/components/RichTextField'), {
   ssr: false,
@@ -47,6 +48,8 @@ export default function CreateAssessmentPage() {
   const {
     session: { user, createCheckSession },
   } = useGlobalProvider();
+
+  const {entity: {data: entity}} = useRecruiterProvider();
 
   const [form, setForm] = useState({
     title: '',
@@ -208,6 +211,27 @@ export default function CreateAssessmentPage() {
           >
             Authorize GitHub
           </Button>
+        </Box>
+      </Container>
+    );
+  }
+
+  if (!entity?.agency?.github_org_slug) {
+    return (
+      <Container maxWidth='md' sx={{ pb: 4 }}>
+        <Header logoHref='/recruiter/home' onBack={handleBack} />
+        <Box sx={{ textAlign: 'center', my: 10 }}>
+          <Typography variant='h6' sx={{ mb: 2 }}>
+            GitHub Organization Required
+          </Typography>
+          <Typography sx={{ mb: 3 }}>
+            Please configure your agency&apos;s GitHub organization before creating
+            assessments.
+          </Typography>
+          <Typography variant='caption' color='grey.600'>
+            If you are not an administrator, please contact your agency&apos;s
+            administrator to configure the GitHub organization.
+          </Typography>
         </Box>
       </Container>
     );

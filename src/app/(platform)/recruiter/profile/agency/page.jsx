@@ -8,8 +8,9 @@ import {
   Typography,
   Container,
   Skeleton,
+  Alert,
 } from '@mui/material';
-import { Business, Info } from '@mui/icons-material';
+import { Business, GitHub, Info } from '@mui/icons-material';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSnackbar } from 'notistack';
 import { useGlobalProvider } from '@/providers/GlobalProvider';
@@ -21,6 +22,7 @@ import Header from '@/components/Header';
 import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
 import { validateEmail } from '@/utils/helpers';
 import { useUpdateAgency } from '@/services/recruiter/agency';
+import Link from 'next/link';
 
 export default function Profile() {
   const { enqueueSnackbar } = useSnackbar();
@@ -37,6 +39,10 @@ export default function Profile() {
 
   const agency = useMemo(() => entity?.agency || null, [entity?.agency]);
   const profile = useMemo(() => agency?.profile || null, [agency?.profile]);
+
+  const isOwner = useMemo(() => {
+    return agency?.member?.role === 'owner';
+  }, [agency]);
 
   const [form, setForm] = useState({
     agency_name: '',
@@ -83,14 +89,14 @@ export default function Profile() {
   }, [form]);
 
   const onSubmit = useCallback(async () => {
-    if (!validation()) {
+    if (!validation() || !agency?.id || !isOwner) {
       return;
     }
 
     try {
       setSubmitting(true);
       await saveProfile.mutateAsync({
-        ...(agency?.id ? { id: agency.id } : {}),
+        id: agency.id,
         name: form.agency_name.trim(),
         website: form.agency_website ? form.agency_website.trim() : '',
         email: form.agency_email.trim(),
@@ -108,7 +114,7 @@ export default function Profile() {
     } finally {
       setSubmitting(false);
     }
-  }, [enqueueSnackbar, agency?.id, form, handleBack, saveProfile, validation]);
+  }, [enqueueSnackbar, agency?.id, isOwner, form, handleBack, saveProfile, validation]);
 
   useEffect(() => {
     if (!user) return;
@@ -157,7 +163,23 @@ export default function Profile() {
         onBack={handleBack}
         logoHref='/recruiter/home'
         // actions={<ProfileMenu disabled={submitting} />}
+        actions={
+          <Stack direction='row' alignItems='center' gap={1}>
+            {isOwner && (
+              <Button
+                variant='outlined'
+                LinkComponent={Link}
+                href='/recruiter/profile/agency/github'
+                sx={{ textTransform: 'none' }}
+                startIcon={<GitHub />}
+              >
+                Github API Integration
+              </Button>
+            )}
+          </Stack>
+        }
       />
+
       <Stack
         direction='row'
         alignItems='center'
@@ -174,9 +196,17 @@ export default function Profile() {
             width: '100%',
           }}
         >
-          {profile ? 'Update Your Agency Profile' : 'Create Your Agency Profile'}
+          {profile
+            ? 'Update Your Agency Profile'
+            : 'Create Your Agency Profile'}
         </Typography>
       </Stack>
+
+      {!isOwner && (
+        <Alert severity='warning' sx={{ mb: 4 }}>
+          Only agency owners can update the agency profile information.
+        </Alert>
+      )}
       <FormSection
         title='Agency Information'
         icon={<Business color='primary' fontSize='small' />}
@@ -188,6 +218,7 @@ export default function Profile() {
                 <Skeleton variant='rectangular' sx={{ height: 40 }} />
               ) : (
                 <TextField
+                  disabled={!isOwner}
                   id='agency_name'
                   name='agency_name'
                   fullWidth
@@ -217,6 +248,7 @@ export default function Profile() {
                 <Skeleton variant='rectangular' sx={{ height: 40 }} />
               ) : (
                 <TextField
+                  disabled={!isOwner}
                   id='agency_website'
                   name='agency_website'
                   fullWidth
@@ -246,6 +278,7 @@ export default function Profile() {
                 <Skeleton variant='rectangular' sx={{ height: 40 }} />
               ) : (
                 <TextField
+                  disabled={!isOwner}
                   id='agency_email'
                   name='agency_email'
                   type='email'
@@ -276,6 +309,7 @@ export default function Profile() {
                 <Skeleton variant='rectangular' sx={{ height: 40 }} />
               ) : (
                 <CountrySelect
+                  disabled={!isOwner}
                   id='agency_country'
                   name='agency_country'
                   textFieldProps={{
@@ -306,6 +340,7 @@ export default function Profile() {
                 <Skeleton variant='rectangular' sx={{ height: 40 }} />
               ) : (
                 <TextField
+                  disabled={!isOwner}
                   id='agency_address'
                   name='agency_address'
                   fullWidth
@@ -349,7 +384,12 @@ export default function Profile() {
           Back
         </Button>
         <Button
-          disabled={submitting || !entity || entityQuery.status === 'pending'}
+          disabled={
+            submitting ||
+            !entity ||
+            entityQuery.status === 'pending' ||
+            !isOwner
+          }
           onClick={onSubmit}
           sx={{ px: 3, py: 1 }}
           variant='contained'

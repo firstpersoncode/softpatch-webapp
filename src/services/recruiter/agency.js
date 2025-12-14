@@ -104,3 +104,29 @@ export const useUpdateAgency = () => {
     },
   });
 };
+
+async function saveGithub(data) {
+  const res = await axios.put(
+    `${BASE_API_URL}/recruiter/agency/github`,
+    data,
+    {
+      withCredentials: true,
+    }
+  );
+
+  return res.data;
+}
+
+export const useSaveGithub = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (data) => {
+      return saveGithub(data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ['recruiter', 'common', 'entity'],
+      });
+    },
+  });
+};

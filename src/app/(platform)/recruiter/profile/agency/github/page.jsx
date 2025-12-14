@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation';
 import { useGlobalProvider } from '@/providers/GlobalProvider';
 import {
   Alert,
+  Box,
   Button,
   Container,
   DialogContent,
@@ -25,6 +26,7 @@ import LabeledInput from '@/components/LabeledInput';
 import Image from 'next/image';
 import Link from 'next/link';
 import Dialog from '@/components/Dialog';
+import { signInGithub } from '@/services/session';
 
 export default function AgencyGitHubPage() {
   const { enqueueSnackbar } = useSnackbar();
@@ -33,7 +35,7 @@ export default function AgencyGitHubPage() {
   const [openHelpTwo, setOpenHelpTwo] = useState(false);
 
   const {
-    session: { createCheckSession },
+    session: { user, createCheckSession },
   } = useGlobalProvider();
   const {
     entity: { data: entity, query: entityQuery },
@@ -148,6 +150,37 @@ export default function AgencyGitHubPage() {
       if (submitting) setSubmitting(false);
     }
   }, [saveGithub.error, submitting, enqueueSnackbar]);
+
+  if (!!user && !user.github_username) {
+    return (
+      <Container maxWidth='md' sx={{ pb: 4 }}>
+        <Header logoHref='/recruiter/profile/agency' />
+        <Box sx={{ textAlign: 'center', my: 10 }}>
+          <Typography variant='h6' sx={{ mb: 2 }}>
+            GitHub Authorization Required
+          </Typography>
+          <Typography sx={{ mb: 3 }}>
+            Please authorize your GitHub account first before setting up the
+            integration.
+          </Typography>
+          <Button
+            variant='contained'
+            sx={{
+              px: 3,
+              py: 1,
+              textTransform: 'none',
+              bgcolor: '#292d30',
+              '&:hover': { bgcolor: '#1f2224' },
+            }}
+            onClick={() => signInGithub('recruiter')}
+            startIcon={<GitHub />}
+          >
+            Authorize GitHub
+          </Button>
+        </Box>
+      </Container>
+    );
+  }
 
   return (
     <>

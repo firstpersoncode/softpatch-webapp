@@ -104,6 +104,10 @@ export default function WhyChooseUsSection() {
                     transform: 'translateY(-10px)',
                     boxShadow: `0 20px 60px rgba(0,0,0,0.1)`,
                   },
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
                 }}
               >
                 <Avatar

@@ -16,14 +16,14 @@ export default function Home() {
       {/* Stats Section */}
       <StatsSection />
 
-      {/* Partners Section */}
-      <PartnersSection />
-
       {/* Dual User Platform Section */}
       <DualPlatformSection />
 
       {/* Reviews Section */}
       <ReviewsSection />
+
+      {/* Partners Section */}
+      <PartnersSection />
 
       {/* Why Choose Us Section */}
       <WhyChooseUsSection />

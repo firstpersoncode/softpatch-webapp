@@ -2,20 +2,50 @@
 
 import { Box, Container, Typography, Chip, Rating } from '@mui/material';
 import { StarRate, Security, VerifiedUser } from '@mui/icons-material';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 export default function RatingSection() {
   const [animatedRating, setAnimatedRating] = useState(0);
+  const [hasAnimated, setHasAnimated] = useState(false);
+  const intervalRef = useRef(null);
+  const sectionRef = useRef(null);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setAnimatedRating(5);
-    }, 500);
-    return () => clearTimeout(timer);
-  }, []);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && !hasAnimated) {
+            setHasAnimated(true);
+            
+            intervalRef.current = setInterval(() => {
+              setAnimatedRating(v => {
+                if (v >= 5) {
+                  clearInterval(intervalRef.current);
+                  return 5;
+                }
+
+                return v += 1;
+              });
+            }, 80);
+          }
+        });
+      },
+      { threshold: 0.3 }
+    );
+
+    if (sectionRef.current) {
+      observer.observe(sectionRef.current);
+    }
+
+    return () => {
+      if (sectionRef.current) {
+        observer.unobserve(sectionRef.current);
+      }
+    };
+  }, [hasAnimated]);
 
   return (
-    <Box sx={{ py: 8, bgcolor: 'white' }}>
+    <Box ref={sectionRef} sx={{ py: 8, bgcolor: 'white' }}>
       <Container maxWidth='lg'>
         <Box sx={{ textAlign: 'center' }}>
           <Typography
@@ -45,6 +75,14 @@ export default function RatingSection() {
                 fontSize: '3rem',
                 '& .MuiRating-icon': {
                   mx: 0.5,
+                },
+                '@keyframes starPulse': {
+                  '0%, 100%': {
+                    transform: 'scale(1)',
+                  },
+                  '50%': {
+                    transform: 'scale(1.25)',
+                  },
                 },
                 '& .MuiRating-iconFilled': {
                   color: '#ffd700',
@@ -121,18 +159,6 @@ export default function RatingSection() {
           </Box>
         </Box>
       </Container>
-
-      <style jsx>{`
-        @keyframes starPulse {
-          0%,
-          100% {
-            transform: scale(1);
-          }
-          50% {
-            transform: scale(1.1);
-          }
-        }
-      `}</style>
     </Box>
   );
 }

@@ -22,6 +22,7 @@ export default function ProfileCompleteness() {
   const experiences = useMemo(() => entity?.experiences || [], [entity]);
   const projects = useMemo(() => entity?.projects || [], [entity]);
   const skills = useMemo(() => entity?.skills || [], [entity]);
+  const resumes = useMemo(() => entity?.resumes || [], [entity]);
   const profile = useMemo(() => entity?.profile || null, [entity]);
 
   const completeness = useMemo(() => {
@@ -37,11 +38,12 @@ export default function ProfileCompleteness() {
       if (profile.about) score += 5;
     }
     if (experiences.length > 0) score += 20;
-    if (projects.length > 0) score += 15;
-    if (skills.length > 0) score += 15;
+    if (projects.length > 0) score += 10;
+    if (skills.length > 0) score += 10;
+    if (resumes.length > 0) score += 10;
 
     return Math.min(score, 100);
-  }, [entityQuery.status, profile, experiences, projects, skills]);
+  }, [entityQuery.status, profile, experiences, projects, skills, resumes]);
 
   const recommendation = useMemo(() => {
     if (entityQuery.status === 'pending') return { message: '', action: null };
@@ -85,6 +87,13 @@ export default function ProfileCompleteness() {
         action: '/talent/profile?field=about',
         actionLabel: 'Add About',
       };
+    if (resumes.length === 0)
+      return {
+        message:
+          'Upload a resume to provide employers with a detailed overview of your qualifications.',
+        action: '/talent/profile?field=resume',
+        actionLabel: 'Upload Resume',
+      };
     if (experiences.length === 0)
       return {
         message:
@@ -106,7 +115,7 @@ export default function ProfileCompleteness() {
       };
 
     return { message: '', action: null };
-  }, [profile, entityQuery.status, experiences, projects, skills]);
+  }, [profile, entityQuery.status, experiences, projects, skills, resumes]);
 
   return (
     <Paper

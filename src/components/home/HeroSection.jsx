@@ -10,7 +10,6 @@ import {
   useMediaQuery,
   Stack,
   DialogContent,
-  IconButton,
 } from '@mui/material';
 import { WorkOutline, BusinessOutlined, Close } from '@mui/icons-material';
 import { useEffect, useState } from 'react';
@@ -19,6 +18,8 @@ import Link from 'next/link';
 import DualPlatformSection from './DualPlatformSection';
 import Dialog from '../Dialog';
 import { useGlobalProvider } from '@/providers/GlobalProvider';
+import Image from 'next/image';
+import ChatWindow from './ChatWindow';
 
 export default function HeroSection() {
   const theme = useTheme();
@@ -59,6 +60,14 @@ export default function HeroSection() {
         alignItems: 'center',
         position: 'relative',
         overflow: 'hidden',
+        '@keyframes float': {
+          '0%, 100%': {
+            transform: 'translateY(0px)',
+          },
+          '50%': {
+            transform: 'translateY(-20px)',
+          },
+        }
       }}
     >
       {/* Animated Background Elements */}
@@ -95,7 +104,7 @@ export default function HeroSection() {
         }}
       />
 
-      <Container maxWidth='lg' sx={{ position: 'relative', zIndex: 1 }}>
+      <Container maxWidth='lg' sx={{ position: 'relative', zIndex: 1, py: 4 }}>
         {/* Navigation */}
         <Box
           sx={{
@@ -107,20 +116,65 @@ export default function HeroSection() {
           }}
         >
           <Logo textColor='white' />
-          <Button
-            variant='contained'
-            onClick={handleGetStartedClick}
-            sx={{
-              bgcolor: 'white',
-              color: 'primary.main',
-              fontWeight: 600,
-              '&:hover': {
-                bgcolor: 'rgba(255,255,255,0.9)',
-              },
-            }}
+          <Stack
+            direction={isMobile ? 'column' : 'row'}
+            spacing={3}
+            sx={{ visibility: { xs: 'hidden', md: 'visible' } }}
           >
-            Get Started
-          </Button>
+            <Link href='/talent'>
+              <Button
+                variant='contained'
+                size='large'
+                startIcon={<WorkOutline />}
+                sx={{
+                  bgcolor: 'secondary.main',
+                  color: 'white',
+                  py: 2,
+                  px: 4,
+                  borderRadius: 3,
+                  fontSize: '0.9rem',
+                  textTransform: 'none',
+                  fontWeight: 600,
+                  boxShadow: '0 8px 25px rgba(255, 107, 107, 0.4)',
+                  '&:hover': {
+                    bgcolor: theme.palette.secondary.main,
+                    transform: 'translateY(-2px)',
+                    boxShadow: '0 12px 35px rgba(255, 107, 107, 0.6)',
+                  },
+                  transition: 'all 0.3s ease',
+                }}
+              >
+                I&apos;m Looking For Job
+              </Button>
+            </Link>
+
+            <Link href='/recruiter'>
+              <Button
+                variant='contained'
+                size='large'
+                startIcon={<BusinessOutlined />}
+                sx={{
+                  bgcolor: 'primary.main',
+                  color: 'white',
+                  py: 2,
+                  px: 4,
+                  borderRadius: 3,
+                  fontSize: '0.9rem',
+                  textTransform: 'none',
+                  fontWeight: 600,
+                  boxShadow: '0 8px 25px rgba(78, 205, 196, 0.4)',
+                  '&:hover': {
+                    bgcolor: '#26a69a',
+                    transform: 'translateY(-2px)',
+                    boxShadow: '0 12px 35px rgba(78, 205, 196, 0.6)',
+                  },
+                  transition: 'all 0.3s ease',
+                }}
+              >
+                I&apos;m Hiring
+              </Button>
+            </Link>
+          </Stack>
         </Box>
 
         <Grid container spacing={4} alignItems='center'>
@@ -156,70 +210,62 @@ export default function HeroSection() {
               matches.
             </Typography>
 
-            <Stack
-              direction={isMobile ? 'column' : 'row'}
-              spacing={3}
-              sx={{ mt: 4 }}
+            <Box sx={{mt: 4, textAlign: { xs: 'center', sm: 'left' }}}>
+              <Button
+              variant='contained'
+              onClick={handleGetStartedClick}
+              sx={{
+                background: 'linear-gradient(135deg, #ffd700 0%, #f0f0f0 100%)',
+                color: '#333',
+                fontWeight: 700,
+                fontSize: '1.5rem',
+                
+                px: 4,
+                py: 1.5,
+                borderRadius: 3,
+                boxShadow:
+                  '0 8px 24px rgba(0,0,0,0.15), 0 4px 8px rgba(255,255,255,0.3) inset',
+                border: '2px solid rgba(255,255,255,0.8)',
+                textTransform: 'none',
+                position: 'relative',
+                overflow: 'hidden',
+                transition: 'all 0.3s ease',
+                '&::before': {
+                  content: '""',
+                  position: 'absolute',
+                  top: 0,
+                  left: '-100%',
+                  width: '100%',
+                  height: '100%',
+                  background:
+                    'linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent)',
+                  transition: 'left 0.5s ease',
+                },
+                '&:hover': {
+                  background:
+                    'linear-gradient(135deg, #f0f0f0 0%, #ffd700 100%)',
+                  transform: 'translateY(-3px) scale(1.05)',
+                  boxShadow:
+                    '0 12px 32px rgba(0,0,0,0.2), 0 6px 12px rgba(255,255,255,0.4) inset',
+                  border: '2px solid rgba(255,255,255,1)',
+                  '&::before': {
+                    left: '100%',
+                  },
+                },
+                '&:active': {
+                  transform: 'translateY(-1px) scale(1.02)',
+                },
+              }}
             >
-              <Link href='/talent'>
-                <Button
-                  variant='contained'
-                  size='large'
-                  startIcon={<WorkOutline />}
-                  sx={{
-                    bgcolor: 'secondary.main',
-                    color: 'white',
-                    py: 2,
-                    px: 4,
-                    borderRadius: 3,
-                    fontSize: '1.1rem',
-                    fontWeight: 600,
-                    boxShadow: '0 8px 25px rgba(255, 107, 107, 0.4)',
-                    '&:hover': {
-                      bgcolor: theme.palette.secondary.main,
-                      transform: 'translateY(-2px)',
-                      boxShadow: '0 12px 35px rgba(255, 107, 107, 0.6)',
-                    },
-                    transition: 'all 0.3s ease',
-                  }}
-                >
-                  I&apos;m Looking For Job
-                </Button>
-              </Link>
-
-              <Link href='/recruiter'>
-                <Button
-                  variant='contained'
-                  size='large'
-                  startIcon={<BusinessOutlined />}
-                  sx={{
-                    bgcolor: 'primary.main',
-                    color: 'white',
-                    py: 2,
-                    px: 4,
-                    borderRadius: 3,
-                    fontSize: '1.1rem',
-                    fontWeight: 600,
-                    boxShadow: '0 8px 25px rgba(78, 205, 196, 0.4)',
-                    '&:hover': {
-                      bgcolor: '#26a69a',
-                      transform: 'translateY(-2px)',
-                      boxShadow: '0 12px 35px rgba(78, 205, 196, 0.6)',
-                    },
-                    transition: 'all 0.3s ease',
-                  }}
-                >
-                  I&apos;m Hiring
-                </Button>
-              </Link>
-            </Stack>
+              Get Started
+            </Button>
+            </Box>
           </Grid>
 
           <Grid size={{ xs: 12, md: 5 }}>
             <Box
               sx={{
                 position: 'relative',
-                height: 400,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -228,20 +274,36 @@ export default function HeroSection() {
               {/* Placeholder for Hero Illustration */}
               <Box
                 sx={{
-                  width: '100%',
-                  height: '100%',
-                  bgcolor: 'rgba(255,255,255,0.1)',
-                  borderRadius: 4,
+                  minWidth: 450,
+                  minHeight: 450,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  backdropFilter: 'blur(10px)',
-                  border: '1px solid rgba(255,255,255,0.2)',
+                  position: 'relative',
                 }}
               >
-                <Typography variant='h4' sx={{ color: 'white', opacity: 0.7 }}>
+                <Box
+                  sx={{
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    width: '100%',
+                    height: '100%',
+                    bgcolor: '#6bdeaeff',
+                    borderRadius: '50%',
+                    transform: 'scale(0.9) translateY(25px)',
+                    border: '25px solid white',
+                  }}
+                />
+                <Image
+                  src='/images/man.png'
+                  alt='Hero Illustration'
+                  layout='fill'
+                  objectFit='contain'
+                />
+                {/* <Typography variant='h4' sx={{ color: 'white', opacity: 0.7 }}>
                   🚀 Hero Illustration
-                </Typography>
+                </Typography> */}
               </Box>
             </Box>
           </Grid>
@@ -267,18 +329,8 @@ export default function HeroSection() {
         </DialogContent>
       </Dialog>
 
-      {/* CSS for animations */}
-      <style jsx>{`
-        @keyframes float {
-          0%,
-          100% {
-            transform: translateY(0px);
-          }
-          50% {
-            transform: translateY(-20px);
-          }
-        }
-      `}</style>
+      {/* Chat Window */}
+      <ChatWindow />
     </Box>
   );
 }

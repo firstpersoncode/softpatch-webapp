@@ -4,10 +4,11 @@ import TopBar from '@/components/openings/TopBar';
 import JobList from '@/components/openings/JobList';
 import { countOpenings, getOpenings } from '@/services/opening';
 import { cache } from 'react';
-import ChatWindow from '@/components/home/ChatWindow';
 
 const withCacheGetOpenings = cache(getOpenings);
 const withCacheCountOpenings = cache(countOpenings)
+
+
 
 export async function generateMetadata(_, parent) {
   // v 2.0.0
@@ -32,6 +33,8 @@ export async function generateMetadata(_, parent) {
     };
   }
 }
+
+const DRAWER_WIDTH = 320;
 
 export default async function Openings() {
   const openings = await withCacheGetOpenings({ page: 1, limit: 12 });
@@ -61,8 +64,6 @@ export default async function Openings() {
         <TopBar />
         <JobList openings={openings} />
       </Box>
-
-      <ChatWindow autoOpen={false} />
     </Box>
   );
 }

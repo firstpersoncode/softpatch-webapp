@@ -7,6 +7,7 @@ import RocketLaunchIcon from '@mui/icons-material/RocketLaunch';
 import GroupsIcon from '@mui/icons-material/Groups';
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
+import Link from 'next/link';
 
 const PRIMARY_COLOR = THEME_PRIMARY_COLOR;
 const PRIMARY_DARK = '#5A7A47';
@@ -60,8 +61,14 @@ export default function WhoWeAre() {
           right: 0,
           bottom: 0,
           background: `
-            radial-gradient(circle at 20% 30%, ${hexToRgba(PRIMARY_COLOR, 0.2)} 0%, transparent 50%),
-            radial-gradient(circle at 80% 70%, ${hexToRgba(PRIMARY_LIGHT, 0.15)} 0%, transparent 50%)
+            radial-gradient(circle at 20% 30%, ${hexToRgba(
+              PRIMARY_COLOR,
+              0.2
+            )} 0%, transparent 50%),
+            radial-gradient(circle at 80% 70%, ${hexToRgba(
+              PRIMARY_LIGHT,
+              0.15
+            )} 0%, transparent 50%)
           `,
           animation: 'breathe 8s ease-in-out infinite',
         },
@@ -84,7 +91,10 @@ export default function WhoWeAre() {
                   py: 1.5,
                   mb: 4,
                   borderRadius: 50,
-                  background: `linear-gradient(135deg, ${hexToRgba(PRIMARY_COLOR, 0.2)}, ${hexToRgba(PRIMARY_LIGHT, 0.2)})`,
+                  background: `linear-gradient(135deg, ${hexToRgba(
+                    PRIMARY_COLOR,
+                    0.2
+                  )}, ${hexToRgba(PRIMARY_LIGHT, 0.2)})`,
                   border: `2px solid ${hexToRgba(PRIMARY_COLOR, 0.3)}`,
                   backdropFilter: 'blur(20px)',
                   animation: 'float 6s ease-in-out infinite',
@@ -143,50 +153,53 @@ export default function WhoWeAre() {
                   animation: 'fadeInUp 1s ease-out 0.2s backwards',
                 }}
               >
-                We&apos;re on a mission to connect world-class talent with game-changing
-                opportunities. Through intelligent matching and transparent processes,
-                we&apos;re making recruitment faster, smarter, and more human.
+                We&apos;re on a mission to connect world-class talent with
+                game-changing opportunities. Through intelligent matching and
+                transparent processes, we&apos;re making recruitment faster,
+                smarter, and more human.
               </Typography>
 
               {/* CTA Button */}
-              <Button
-                onClick={() => router.push('/company')}
-                sx={{
-                  background: `linear-gradient(135deg, ${PRIMARY_COLOR} 0%, ${PRIMARY_DARK} 100%)`,
-                  color: 'white',
-                  px: 5,
-                  py: 2.5,
-                  borderRadius: 50,
-                  fontSize: '1.1rem',
-                  fontWeight: 800,
-                  textTransform: 'none',
-                  boxShadow: `0 20px 50px ${hexToRgba(PRIMARY_COLOR, 0.5)}`,
-                  border: `2px solid ${hexToRgba(PRIMARY_COLOR, 0.4)}`,
-                  position: 'relative',
-                  overflow: 'hidden',
-                  transition: 'all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)',
-                  animation: 'fadeInUp 1s ease-out 0.4s backwards',
-                  '&::before': {
-                    content: '""',
-                    position: 'absolute',
-                    top: 0,
-                    left: '-100%',
-                    width: '100%',
-                    height: '100%',
-                    background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent)',
-                    transition: 'left 0.6s',
-                  },
-                  '&:hover': {
-                    transform: 'translateY(-5px) scale(1.05)',
-                    boxShadow: `0 30px 70px ${hexToRgba(PRIMARY_COLOR, 0.7)}`,
+              <Link href='/company'>
+                <Button
+                  sx={{
+                    background: `linear-gradient(135deg, ${PRIMARY_COLOR} 0%, ${PRIMARY_DARK} 100%)`,
+                    color: 'white',
+                    px: 5,
+                    py: 2.5,
+                    borderRadius: 50,
+                    fontSize: '1.1rem',
+                    fontWeight: 800,
+                    textTransform: 'none',
+                    boxShadow: `0 20px 50px ${hexToRgba(PRIMARY_COLOR, 0.5)}`,
+                    border: `2px solid ${hexToRgba(PRIMARY_COLOR, 0.4)}`,
+                    position: 'relative',
+                    overflow: 'hidden',
+                    transition: 'all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)',
+                    animation: 'fadeInUp 1s ease-out 0.4s backwards',
                     '&::before': {
-                      left: '100%',
+                      content: '""',
+                      position: 'absolute',
+                      top: 0,
+                      left: '-100%',
+                      width: '100%',
+                      height: '100%',
+                      background:
+                        'linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent)',
+                      transition: 'left 0.6s',
                     },
-                  },
-                }}
-              >
-                Discover Our Story
-              </Button>
+                    '&:hover': {
+                      transform: 'translateY(-5px) scale(1.05)',
+                      boxShadow: `0 30px 70px ${hexToRgba(PRIMARY_COLOR, 0.7)}`,
+                      '&::before': {
+                        left: '100%',
+                      },
+                    },
+                  }}
+                >
+                  Discover Our Story
+                </Button>
+              </Link>
             </Box>
           </Grid>
 
@@ -199,20 +212,31 @@ export default function WhoWeAre() {
                     sx={{
                       p: 4,
                       borderRadius: 4,
-                      background: `linear-gradient(135deg, ${hexToRgba(PRIMARY_COLOR, 0.08)} 0%, ${hexToRgba(PRIMARY_DARK, 0.05)} 100%)`,
+                      background: `linear-gradient(135deg, ${hexToRgba(
+                        PRIMARY_COLOR,
+                        0.08
+                      )} 0%, ${hexToRgba(PRIMARY_DARK, 0.05)} 100%)`,
                       backdropFilter: 'blur(20px)',
                       border: `1px solid ${hexToRgba(PRIMARY_COLOR, 0.2)}`,
                       transition: 'all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)',
-                      animation: `slideIn 0.8s ease-out ${index * 0.15}s backwards`,
+                      animation: `slideIn 0.8s ease-out ${
+                        index * 0.15
+                      }s backwards`,
                       '@keyframes slideIn': {
                         from: { opacity: 0, transform: 'translateY(40px)' },
                         to: { opacity: 1, transform: 'translateY(0)' },
                       },
                       '&:hover': {
                         transform: 'translateY(-15px) scale(1.05)',
-                        background: `linear-gradient(135deg, ${hexToRgba(PRIMARY_COLOR, 0.15)} 0%, ${hexToRgba(PRIMARY_DARK, 0.1)} 100%)`,
+                        background: `linear-gradient(135deg, ${hexToRgba(
+                          PRIMARY_COLOR,
+                          0.15
+                        )} 0%, ${hexToRgba(PRIMARY_DARK, 0.1)} 100%)`,
                         borderColor: hexToRgba(PRIMARY_COLOR, 0.5),
-                        boxShadow: `0 30px 70px ${hexToRgba(PRIMARY_COLOR, 0.4)}`,
+                        boxShadow: `0 30px 70px ${hexToRgba(
+                          PRIMARY_COLOR,
+                          0.4
+                        )}`,
                         '& .feature-icon': {
                           transform: 'scale(1.2) rotate(10deg)',
                           color: PRIMARY_LIGHT,
@@ -230,7 +254,10 @@ export default function WhoWeAre() {
                         width: 70,
                         height: 70,
                         borderRadius: 3,
-                        background: `linear-gradient(135deg, ${hexToRgba(PRIMARY_COLOR, 0.2)} 0%, ${hexToRgba(PRIMARY_LIGHT, 0.15)} 100%)`,
+                        background: `linear-gradient(135deg, ${hexToRgba(
+                          PRIMARY_COLOR,
+                          0.2
+                        )} 0%, ${hexToRgba(PRIMARY_LIGHT, 0.15)} 100%)`,
                         color: PRIMARY_COLOR,
                         mb: 3,
                         transition: 'all 0.4s ease',
@@ -280,7 +307,10 @@ export default function WhoWeAre() {
           left: '5%',
           width: '300px',
           height: '300px',
-          background: `radial-gradient(circle, ${hexToRgba(PRIMARY_COLOR, 0.2)} 0%, transparent 70%)`,
+          background: `radial-gradient(circle, ${hexToRgba(
+            PRIMARY_COLOR,
+            0.2
+          )} 0%, transparent 70%)`,
           filter: 'blur(60px)',
           animation: 'pulse 5s ease-in-out infinite',
           '@keyframes pulse': {
@@ -296,7 +326,10 @@ export default function WhoWeAre() {
           right: '8%',
           width: '400px',
           height: '400px',
-          background: `radial-gradient(circle, ${hexToRgba(PRIMARY_LIGHT, 0.15)} 0%, transparent 70%)`,
+          background: `radial-gradient(circle, ${hexToRgba(
+            PRIMARY_LIGHT,
+            0.15
+          )} 0%, transparent 70%)`,
           filter: 'blur(80px)',
           animation: 'pulse 6s ease-in-out infinite 1.5s',
         }}

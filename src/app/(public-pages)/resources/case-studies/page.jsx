@@ -120,7 +120,7 @@ export async function generateMetadata(_, parent) {
   return {
     title: 'Case Studies - Success Stories from ' + APP_NAME,
     description: 'Explore how companies worldwide have leveraged ' + APP_NAME + ' to transform their hiring processes and achieve remarkable results.',
-    canonical: `${process.env.NEXT_PUBLIC_BASE_URL}/case-studies`,
+    canonical: `${process.env.NEXT_PUBLIC_BASE_URL}/resources/case-studies`,
     openGraph: {
       images: [
         process.env.NEXT_PUBLIC_BASE_URL + '/logo.png',
@@ -150,9 +150,9 @@ export default function CaseStudiesPage() {
               <HeaderMenu
                 menu={[
                   { label: 'Home', href: '/' },
-                  { label: 'Help', href: '/help' },
-                  { label: 'Blog', href: '/blog' },
-                  { label: 'Case Studies', href: '/case-studies' },
+                  { label: 'Help', href: '/resources' },
+                  { label: 'Blog', href: '/resources/blog' },
+                  { label: 'Case Studies', href: '/resources/case-studies' },
                 ]}
               />
             }

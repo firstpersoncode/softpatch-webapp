@@ -30,9 +30,9 @@ export default function Footer() {
       { label: 'For Recruiters', href: '/for-recruiter' },
     ],
     Resources: [
-      { label: 'Help Center', href: '/help' },
-      { label: 'Blog', href: '/blog' },
-      { label: 'Case Studies', href: '/case-studies' },
+      { label: 'Help Center', href: '/resources' },
+      { label: 'Blog', href: '/resources/blog' },
+      { label: 'Case Studies', href: '/resources/case-studies' },
       // { label: 'API Documentation', href: '/api-docs' },
     ],
     Company: [

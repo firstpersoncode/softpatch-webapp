@@ -27,19 +27,19 @@ export default function sitemap() {
       priority: 0.9,
     },
     {
-      url: `${baseUrl}/help`,
+      url: `${baseUrl}/resources`,
       lastModified: new Date(),
       changeFrequency: 'monthly',
       priority: 0.7,
     },
     {
-      url: `${baseUrl}/blog`,
+      url: `${baseUrl}/resources/blog`,
       lastModified: new Date(),
       changeFrequency: 'weekly',
       priority: 0.9,
     },
      {
-      url: `${baseUrl}/case-studies`,
+      url: `${baseUrl}/resources/case-studies`,
       lastModified: new Date(),
       changeFrequency: 'monthly',
       priority: 0.8,

@@ -55,7 +55,7 @@ const contactOptions = [
     subtitle: 'Browse our FAQs',
     color: '#ffd93d',
     bgcolor: 'rgba(82, 65, 0, 0.59)',
-    href: '/help',
+    href: '/resources',
   },
 ];
 

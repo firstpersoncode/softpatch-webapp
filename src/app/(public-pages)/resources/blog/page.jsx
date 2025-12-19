@@ -159,7 +159,7 @@ export async function generateMetadata(_, parent) {
   return {
     title: 'Blog - Insights and Updates from ' + APP_NAME,
     description: 'Stay updated with the latest trends, tips, and insights in hiring and recruitment from the ' + APP_NAME + ' blog.',
-    canonical: `${process.env.NEXT_PUBLIC_BASE_URL}/blog`,
+    canonical: `${process.env.NEXT_PUBLIC_BASE_URL}/resources/blog`,
     openGraph: {
       images: [
         process.env.NEXT_PUBLIC_BASE_URL + '/logo.png',
@@ -189,9 +189,9 @@ export default function BlogPage() {
               <HeaderMenu
                 menu={[
                   { label: 'Home', href: '/' },
-                  { label: 'Help', href: '/help' },
-                  { label: 'Blog', href: '/blog' },
-                  { label: 'Case Studies', href: '/case-studies' },
+                  { label: 'Help', href: '/resources' },
+                  { label: 'Blog', href: '/resources/blog' },
+                  { label: 'Case Studies', href: '/resources/case-studies' },
                 ]}
               />
             }

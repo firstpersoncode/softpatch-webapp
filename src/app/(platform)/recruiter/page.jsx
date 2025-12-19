@@ -37,7 +37,7 @@ export default function RecruiterPage() {
       <RatingSection />
 
       {/* Why Choose Us Section */}
-      <WhyChooseUsSection />
+      <WhyChooseUsSection recruiterActionHref='/recruiter/home' />
 
       {/* Footer */}
       <Footer />

@@ -7,12 +7,14 @@ import {
   CardContent,
   Stack,
   Button,
+  Chip,
 } from '@mui/material';
 import {
   Extension as IntegrationIcon,
   Business as ResellerIcon,
   School as ConsultingIcon,
 } from '@mui/icons-material';
+import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 
 const partnerTypes = [
   {
@@ -58,30 +60,55 @@ const partnerTypes = [
 
 export default function PartnerTypes() {
   return (
-    <Box sx={{ py: { xs: 8, md: 12 }, bgcolor: 'white' }}>
+    <Box 
+      sx={{ 
+        py: { xs: 10, md: 14 },
+        bgcolor: '#f8fafc',
+        position: 'relative',
+      }}
+    >
       <Container maxWidth="lg">
-        <Stack spacing={6}>
+        <Stack spacing={7}>
           <Box sx={{ textAlign: 'center' }}>
-            <Typography
-              variant="h3"
+            <Chip
+              icon={<TrendingUpIcon sx={{ fontSize: '1rem !important' }} />}
+              label="CHOOSE YOUR PATH"
               sx={{
-                fontSize: { xs: '2rem', md: '2.5rem' },
-                fontWeight: 700,
-                mb: 2,
+                mb: 4,
+                bgcolor: 'rgba(102, 126, 234, 0.15)',
+                backdropFilter: 'blur(10px)',
+                color: '#667eea',
+                fontWeight: 800,
+                fontSize: '0.8rem',
+                letterSpacing: '2px',
+                border: '2px solid rgba(102, 126, 234, 0.3)',
+                py: 2.5,
+                px: 1,
+              }}
+            />
+
+            <Typography
+              variant="h2"
+              sx={{
+                fontSize: { xs: '2.5rem', md: '3.5rem' },
+                fontWeight: 900,
+                mb: 3,
+                color: 'text.primary',
               }}
             >
-              Partnership Opportunities
+              Partnership Types
             </Typography>
             <Typography
-              variant="body1"
+              variant="h6"
               sx={{
-                fontSize: '1.125rem',
+                fontSize: { xs: '1.1rem', md: '1.25rem' },
                 color: 'text.secondary',
-                maxWidth: 700,
+                maxWidth: 750,
                 mx: 'auto',
+                lineHeight: 1.8,
               }}
             >
-              Choose the partnership model that best fits your business
+              Choose the partnership model that best fits your business goals
             </Typography>
           </Box>
 
@@ -89,15 +116,51 @@ export default function PartnerTypes() {
             {partnerTypes.map((type, index) => (
               <Grid size={{ xs: 12, md: 4 }} key={index}>
                 <Card
+                  elevation={0}
                   sx={{
                     height: '100%',
-                    boxShadow: 'none',
-                    border: '1px solid',
-                    borderColor: 'divider',
-                    transition: 'all 0.3s',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    background: 'white',
+                    borderRadius: 4,
+                    border: '2px solid',
+                    borderColor: 'rgba(102, 126, 234, 0.2)',
+                    position: 'relative',
+                    overflow: 'hidden',
+                    transition: 'all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+                    animation: `slideUp 0.7s ease-out ${index * 0.15}s backwards`,
+                    '@keyframes slideUp': {
+                      from: { opacity: 0, transform: 'translateY(50px)' },
+                      to: { opacity: 1, transform: 'translateY(0)' },
+                    },
+                    '&::before': {
+                      content: '""',
+                      position: 'absolute',
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      height: '6px',
+                      background: 'linear-gradient(90deg, #667eea 0%, #764ba2 50%, #f093fb 100%)',
+                      transform: 'scaleX(0)',
+                      transformOrigin: 'left',
+                      transition: 'transform 0.5s ease',
+                    },
                     '&:hover': {
-                      boxShadow: 4,
-                      transform: 'translateY(-4px)',
+                      boxShadow: '0 25px 60px rgba(102, 126, 234, 0.3)',
+                      transform: 'translateY(-12px) scale(1.02)',
+                      borderColor: 'rgba(102, 126, 234, 0.5)',
+                      '&::before': {
+                        transform: 'scaleX(1)',
+                      },
+                      '& .partner-icon': {
+                        transform: 'scale(1.15) rotate(5deg)',
+                        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                      },
+                      '& .cta-button': {
+                        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                        color: 'white',
+                        transform: 'scale(1.05)',
+                      },
                     },
                   }}
                 >
@@ -111,16 +174,19 @@ export default function PartnerTypes() {
                   >
                     <Stack spacing={3} sx={{ flex: 1 }}>
                       <Box
+                        className="partner-icon"
                         sx={{
-                          width: 64,
-                          height: 64,
+                          width: 80,
+                          height: 80,
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
-                          bgcolor: 'primary.light',
-                          borderRadius: 2,
-                          color: 'white',
-                          '& svg': { fontSize: 32 },
+                          background: 'linear-gradient(135deg, rgba(102, 126, 234, 0.15) 0%, rgba(118, 75, 162, 0.15) 100%)',
+                          borderRadius: 3,
+                          border: '2px solid rgba(102, 126, 234, 0.3)',
+                          color: '#667eea',
+                          '& svg': { fontSize: 40 },
+                          transition: 'all 0.4s ease',
                         }}
                       >
                         {type.icon}
@@ -128,13 +194,22 @@ export default function PartnerTypes() {
                       <Box>
                         <Typography
                           variant="h5"
-                          sx={{ fontWeight: 600, mb: 1.5 }}
+                          sx={{ 
+                            fontWeight: 800, 
+                            mb: 2,
+                            fontSize: '1.5rem',
+                            color: '#1a1a1a',
+                          }}
                         >
                           {type.title}
                         </Typography>
                         <Typography
-                          variant="body2"
-                          sx={{ color: 'text.secondary', lineHeight: 1.7 }}
+                          variant="body1"
+                          sx={{ 
+                            color: 'text.secondary', 
+                            lineHeight: 1.8,
+                            fontSize: '1rem',
+                          }}
                         >
                           {type.description}
                         </Typography>
@@ -142,11 +217,16 @@ export default function PartnerTypes() {
                       <Box sx={{ flex: 1 }}>
                         <Typography
                           variant="subtitle2"
-                          sx={{ fontWeight: 600, mb: 1.5 }}
+                          sx={{ 
+                            fontWeight: 700, 
+                            mb: 2,
+                            fontSize: '0.95rem',
+                            color: '#667eea',
+                          }}
                         >
                           What you get:
                         </Typography>
-                        <Stack spacing={1}>
+                        <Stack spacing={1.5}>
                           {type.benefits.map((benefit, idx) => (
                             <Typography
                               key={idx}
@@ -154,12 +234,16 @@ export default function PartnerTypes() {
                               sx={{
                                 color: 'text.secondary',
                                 display: 'flex',
-                                alignItems: 'center',
+                                alignItems: 'flex-start',
+                                fontSize: '0.95rem',
+                                lineHeight: 1.6,
                                 '&::before': {
                                   content: '"✓"',
-                                  color: 'primary.main',
-                                  fontWeight: 700,
-                                  mr: 1,
+                                  color: '#667eea',
+                                  fontWeight: 900,
+                                  fontSize: '1.1rem',
+                                  mr: 1.5,
+                                  mt: 0.2,
                                 },
                               }}
                             >
@@ -169,9 +253,24 @@ export default function PartnerTypes() {
                         </Stack>
                       </Box>
                       <Button
+                        className="cta-button"
                         variant="outlined"
                         fullWidth
-                        sx={{ textTransform: 'none', mt: 'auto' }}
+                        sx={{ 
+                          textTransform: 'none',
+                          mt: 'auto',
+                          py: 1.5,
+                          fontWeight: 700,
+                          fontSize: '1.05rem',
+                          borderWidth: '2px',
+                          borderColor: 'rgba(102, 126, 234, 0.4)',
+                          color: '#667eea',
+                          transition: 'all 0.3s ease',
+                          '&:hover': {
+                            borderWidth: '2px',
+                            borderColor: 'transparent',
+                          },
+                        }}
                       >
                         {type.cta}
                       </Button>

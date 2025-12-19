@@ -37,7 +37,7 @@ export default function TalentPage() {
       <AssessmentSection />
 
       {/* Why Choose Us Section */}
-      <WhyChooseUsSection />
+      <WhyChooseUsSection talentActionHref='/openings' />
 
       {/* Footer */}
       <Footer />

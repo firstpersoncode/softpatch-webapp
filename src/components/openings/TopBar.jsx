@@ -6,7 +6,6 @@ import {
   Button,
   IconButton,
   Stack,
-  useMediaQuery,
   useTheme,
   CircularProgress,
   Popover,

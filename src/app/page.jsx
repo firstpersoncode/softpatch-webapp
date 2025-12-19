@@ -6,6 +6,7 @@ import DualPlatformSection from '@/components/home/DualPlatformSection';
 import ReviewsSection from '@/components/home/ReviewsSection';
 import WhyChooseUsSection from '@/components/home/WhyChooseUsSection';
 import Footer from '@/components/home/Footer';
+import WhoWeAre from '@/components/home/WhoWeAre';
 
 export default function Home() {
   return (
@@ -19,11 +20,13 @@ export default function Home() {
       {/* Dual User Platform Section */}
       <DualPlatformSection />
 
-      {/* Reviews Section */}
-      <ReviewsSection />
+      <WhoWeAre />
 
       {/* Partners Section */}
       <PartnersSection />
+
+      {/* Reviews Section */}
+      <ReviewsSection />
 
       {/* Why Choose Us Section */}
       <WhyChooseUsSection />

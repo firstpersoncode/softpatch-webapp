@@ -118,7 +118,7 @@ export default function StatsSection() {
       }}
     >
       <Image
-        src='/images/woman.gif'
+        src='/images/home-2.gif'
         alt='trusted'
         layout='fill'
         objectFit='cover'

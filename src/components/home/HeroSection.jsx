@@ -7,7 +7,6 @@ import {
   Button,
   Grid,
   useTheme,
-  useMediaQuery,
   Stack,
   DialogContent,
 } from '@mui/material';
@@ -23,7 +22,6 @@ import ChatWindow from './ChatWindow';
 
 export default function HeroSection() {
   const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const handleGetStartedClick = () => {
@@ -67,7 +65,7 @@ export default function HeroSection() {
           '50%': {
             transform: 'translateY(-20px)',
           },
-        }
+        },
       }}
     >
       {/* Animated Background Elements */}
@@ -78,7 +76,7 @@ export default function HeroSection() {
           left: 0,
           right: 0,
           bottom: 0,
-          opacity: 0.1,
+          opacity: 0.15,
           '&::before': {
             content: '""',
             position: 'absolute',
@@ -117,9 +115,12 @@ export default function HeroSection() {
         >
           <Logo textColor='white' />
           <Stack
-            direction={isMobile ? 'column' : 'row'}
             spacing={3}
-            sx={{ visibility: { xs: 'hidden', md: 'visible' } }}
+            direction='row'
+            sx={{
+              display: { xs: 'none', sm: 'flex' },
+              alignItems: 'center',
+            }}
           >
             <Link href='/talent'>
               <Button
@@ -180,12 +181,13 @@ export default function HeroSection() {
         <Grid container spacing={4} alignItems='center'>
           <Grid size={{ xs: 12, md: 7 }}>
             <Typography
-              variant={isMobile ? 'h3' : 'h2'}
+              variant='h2'
               sx={{
                 fontWeight: 800,
                 color: 'white',
                 mb: 3,
                 lineHeight: 1.2,
+                fontSize: { xs: '2.5rem', md: '4rem' },
               }}
             >
               One Platform for{' '}
@@ -210,55 +212,56 @@ export default function HeroSection() {
               matches.
             </Typography>
 
-            <Box sx={{mt: 4, textAlign: { xs: 'center', sm: 'left' }}}>
+            <Box sx={{ mt: 4, textAlign: { xs: 'center', sm: 'left' } }}>
               <Button
-              variant='contained'
-              onClick={handleGetStartedClick}
-              sx={{
-                background: 'linear-gradient(135deg, #ffd700 0%, #f0f0f0 100%)',
-                color: '#333',
-                fontWeight: 700,
-                fontSize: '1.5rem',
-                
-                px: 4,
-                py: 1.5,
-                borderRadius: 3,
-                boxShadow:
-                  '0 8px 24px rgba(0,0,0,0.15), 0 4px 8px rgba(255,255,255,0.3) inset',
-                border: '2px solid rgba(255,255,255,0.8)',
-                textTransform: 'none',
-                position: 'relative',
-                overflow: 'hidden',
-                transition: 'all 0.3s ease',
-                '&::before': {
-                  content: '""',
-                  position: 'absolute',
-                  top: 0,
-                  left: '-100%',
-                  width: '100%',
-                  height: '100%',
+                variant='contained'
+                onClick={handleGetStartedClick}
+                sx={{
                   background:
-                    'linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent)',
-                  transition: 'left 0.5s ease',
-                },
-                '&:hover': {
-                  background:
-                    'linear-gradient(135deg, #f0f0f0 0%, #ffd700 100%)',
-                  transform: 'translateY(-3px) scale(1.05)',
+                    'linear-gradient(135deg, #ffd700 0%, #f0f0f0 100%)',
+                  color: '#333',
+                  fontWeight: 700,
+                  fontSize: '1.5rem',
+
+                  px: 4,
+                  py: 1.5,
+                  borderRadius: 3,
                   boxShadow:
-                    '0 12px 32px rgba(0,0,0,0.2), 0 6px 12px rgba(255,255,255,0.4) inset',
-                  border: '2px solid rgba(255,255,255,1)',
+                    '0 8px 24px rgba(0,0,0,0.15), 0 4px 8px rgba(255,255,255,0.3) inset',
+                  border: '2px solid rgba(255,255,255,0.8)',
+                  textTransform: 'none',
+                  position: 'relative',
+                  overflow: 'hidden',
+                  transition: 'all 0.3s ease',
                   '&::before': {
-                    left: '100%',
+                    content: '""',
+                    position: 'absolute',
+                    top: 0,
+                    left: '-100%',
+                    width: '100%',
+                    height: '100%',
+                    background:
+                      'linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent)',
+                    transition: 'left 0.5s ease',
                   },
-                },
-                '&:active': {
-                  transform: 'translateY(-1px) scale(1.02)',
-                },
-              }}
-            >
-              Get Started
-            </Button>
+                  '&:hover': {
+                    background:
+                      'linear-gradient(135deg, #f0f0f0 0%, #ffd700 100%)',
+                    transform: 'translateY(-3px) scale(1.05)',
+                    boxShadow:
+                      '0 12px 32px rgba(0,0,0,0.2), 0 6px 12px rgba(255,255,255,0.4) inset',
+                    border: '2px solid rgba(255,255,255,1)',
+                    '&::before': {
+                      left: '100%',
+                    },
+                  },
+                  '&:active': {
+                    transform: 'translateY(-1px) scale(1.02)',
+                  },
+                }}
+              >
+                Get Started
+              </Button>
             </Box>
           </Grid>
 
@@ -274,12 +277,13 @@ export default function HeroSection() {
               {/* Placeholder for Hero Illustration */}
               <Box
                 sx={{
-                  minWidth: 450,
-                  minHeight: 450,
+                  minWidth: 500,
+                  minHeight: 500,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   position: 'relative',
+                  // bgcolor: 'red'
                 }}
               >
                 <Box
@@ -287,19 +291,30 @@ export default function HeroSection() {
                     position: 'absolute',
                     top: 0,
                     left: 0,
-                    width: '100%',
-                    height: '100%',
-                    bgcolor: '#6bdeaeff',
+                    right: 0,
+                    bottom: 0,
+                    margin: 'auto',
+                    width: 450,
+                    height: 450,
+                    bgcolor: 'rgba(0, 255, 225, 0.15)',
                     borderRadius: '50%',
-                    transform: 'scale(0.9) translateY(25px)',
-                    border: '25px solid white',
+                    transform: 'scale(0.9) translateY(30px)',
+                    // border: '12px solid white',
+                    backdropFilter: 'blur(3px)',
+                    animation: 'float 10s ease-in-out infinite',
                   }}
                 />
                 <Image
-                  src='/images/man.png'
+                  src='/images/home-1.png'
                   alt='Hero Illustration'
-                  layout='fill'
-                  objectFit='contain'
+                  // layout='fill'
+                  // objectFit='cover'
+                  style={{
+                    position: 'absolute',
+                    zIndex: 1,
+                  }}
+                  width={520}
+                  height={520}
                 />
                 {/* <Typography variant='h4' sx={{ color: 'white', opacity: 0.7 }}>
                   🚀 Hero Illustration

@@ -5,20 +5,14 @@ import {
   Container,
   Typography,
   Button,
-  Grid,
-  useTheme,
-  useMediaQuery,
-  Stack,
 } from '@mui/material';
-import { WorkOutline, BusinessOutlined, Close, DoneAll } from '@mui/icons-material';
+import { DoneAll } from '@mui/icons-material';
 import { useEffect, useState } from 'react';
 import Logo from '@/components/Logo';
 import Link from 'next/link';
 import { useGlobalProvider } from '@/providers/GlobalProvider';
 
 export default function HeroSection() {
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
 
   const {
     session: { createCheckSession },

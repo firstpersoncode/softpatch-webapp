@@ -18,8 +18,21 @@ import {
 } from '@mui/icons-material';
 import Header from '@/components/Header';
 import Footer from '@/components/home/Footer';
-import { APP_NAME } from '@/utils/constants';
+import { APP_NAME, THEME_PRIMARY_COLOR } from '@/utils/constants';
 import HeaderMenu from '@/components/HeaderMenu';
+
+// Helper function to convert hex to rgba
+const hexToRgba = (hex, alpha) => {
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+};
+
+// Generate theme colors from primary
+const PRIMARY_COLOR = THEME_PRIMARY_COLOR;
+const PRIMARY_DARK = '#5A7A47';
+const PRIMARY_LIGHT = '#8AB86F';
 
 const values = [
   {
@@ -163,23 +176,125 @@ export default function AboutPage() {
         </Container>
       </Box>
 
-      {/* Hero Section */}
+      {/* Hero Section - Ultra Modern */}
       <Box
         sx={{
-          bgcolor: 'white',
-          py: { xs: 8, md: 12 },
-          textAlign: 'center',
-          borderBottom: '1px solid',
-          borderColor: 'divider',
+          position: 'relative',
+          minHeight: '100vh',
+          display: 'flex',
+          alignItems: 'center',
+          background: '#000000',
+          overflow: 'hidden',
+          '&::before': {
+            content: '""',
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            background: `
+              radial-gradient(circle at 20% 30%, ${hexToRgba(PRIMARY_COLOR, 0.4)} 0%, transparent 50%),
+              radial-gradient(circle at 80% 70%, ${hexToRgba(PRIMARY_LIGHT, 0.3)} 0%, transparent 50%),
+              radial-gradient(circle at 50% 50%, ${hexToRgba(PRIMARY_DARK, 0.2)} 0%, transparent 70%)
+            `,
+            animation: 'breathe 8s ease-in-out infinite',
+          },
+          '&::after': {
+            content: '""',
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            background: 'linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.02) 50%, transparent 70%)',
+            backgroundSize: '200% 200%',
+            animation: 'shimmer 15s ease-in-out infinite',
+          },
+          '@keyframes breathe': {
+            '0%, 100%': { opacity: 1, transform: 'scale(1)' },
+            '50%': { opacity: 0.8, transform: 'scale(1.1)' },
+          },
+          '@keyframes shimmer': {
+            '0%': { backgroundPosition: '200% 0%' },
+            '100%': { backgroundPosition: '-200% 0%' },
+          },
         }}
       >
-        <Container maxWidth='md'>
-          <Typography
-            variant='h2'
+        {/* Floating decorative elements */}
+        <Box
+          sx={{
+            position: 'absolute',
+            top: '15%',
+            left: '8%',
+            width: '300px',
+            height: '300px',
+            background: `radial-gradient(circle, ${hexToRgba(PRIMARY_COLOR, 0.3)} 0%, transparent 70%)`,
+            filter: 'blur(60px)',
+            animation: 'pulse 5s ease-in-out infinite',
+            '@keyframes pulse': {
+              '0%, 100%': { transform: 'scale(1)', opacity: 0.6 },
+              '50%': { transform: 'scale(1.3)', opacity: 0.9 },
+            },
+          }}
+        />
+        <Box
+          sx={{
+            position: 'absolute',
+            bottom: '20%',
+            right: '12%',
+            width: '400px',
+            height: '400px',
+            background: `radial-gradient(circle, ${hexToRgba(PRIMARY_LIGHT, 0.25)} 0%, transparent 70%)`,
+            filter: 'blur(80px)',
+            animation: 'pulse 6s ease-in-out infinite 1.5s',
+          }}
+        />
+
+        <Container maxWidth='md' sx={{ position: 'relative', zIndex: 1 }}>
+          <Box
             sx={{
-              fontSize: { xs: '2rem', md: '3.5rem' },
-              fontWeight: 700,
+              display: 'inline-block',
+              px: 3,
+              py: 1,
+              mb: 4,
+              borderRadius: 50,
+              background: `linear-gradient(135deg, ${hexToRgba(PRIMARY_COLOR, 0.25)}, ${hexToRgba(PRIMARY_LIGHT, 0.25)})`,
+              backdropFilter: 'blur(20px)',
+              border: `2px solid ${hexToRgba(PRIMARY_COLOR, 0.4)}`,
+              animation: 'fadeInDown 1s ease-out',
+              '@keyframes fadeInDown': {
+                from: { opacity: 0, transform: 'translateY(-30px)' },
+                to: { opacity: 1, transform: 'translateY(0)' },
+              },
+            }}
+          >
+            <Typography
+              sx={{
+                color: PRIMARY_LIGHT,
+                fontWeight: 700,
+                fontSize: '0.9rem',
+                letterSpacing: '2px',
+                textTransform: 'uppercase',
+              }}
+            >
+              ✨ Our Story
+            </Typography>
+          </Box>
+
+          <Typography
+            variant='h1'
+            sx={{
+              fontSize: { xs: '2.5rem', sm: '4.5rem' },
+              fontWeight: 900,
               mb: 3,
+              color: 'white',
+              textShadow: `0 0 60px ${hexToRgba(PRIMARY_COLOR, 0.6)}`,
+              lineHeight: 1.2,
+              animation: 'fadeInUp 1s ease-out 0.2s backwards',
+              '@keyframes fadeInUp': {
+                from: { opacity: 0, transform: 'translateY(30px)' },
+                to: { opacity: 1, transform: 'translateY(0)' },
+              },
             }}
           >
             About {APP_NAME}
@@ -187,10 +302,14 @@ export default function AboutPage() {
           <Typography
             variant='h5'
             sx={{
-              fontSize: { xs: '1.125rem', md: '1.5rem' },
-              color: 'text.secondary',
-              lineHeight: 1.6,
+              fontSize: { xs: '1.2rem', sm: '1.6rem' },
+              color: 'rgba(255, 255, 255, 0.95)',
+              lineHeight: 1.8,
               fontWeight: 400,
+              maxWidth: '800px',
+              mx: 'auto',
+              textShadow: '0 2px 10px rgba(0, 0, 0, 0.2)',
+              animation: 'fadeInUp 1s ease-out 0.4s backwards',
             }}
           >
             We&apos;re on a mission to connect exceptional talent with
@@ -200,27 +319,87 @@ export default function AboutPage() {
         </Container>
       </Box>
 
-      {/* Stats Section */}
-      <Box sx={{ py: { xs: 6, md: 8 }, bgcolor: 'white' }}>
+      {/* Stats Section - Bento Grid Style */}
+      <Box 
+        sx={{ 
+          py: { xs: 10, sm: 14 }, 
+          background: 'linear-gradient(180deg, #282828ff 0%, #0a0a0a 50%, #3e3e3eff 100%)',
+          position: 'relative',
+        }}
+      >
         <Container maxWidth='lg'>
-          <Grid container spacing={4}>
+          <Grid container spacing={3}>
             {stats.map((stat, index) => (
               <Grid size={{ xs: 6, sm: 3 }} key={index}>
-                <Box sx={{ textAlign: 'center' }}>
+                <Box
+                  sx={{
+                    position: 'relative',
+                    textAlign: 'center',
+                    p: { xs: 3, sm: 5 },
+                    borderRadius: 4,
+                    background: `linear-gradient(135deg, ${hexToRgba(PRIMARY_COLOR, 0.08)} 0%, ${hexToRgba(PRIMARY_DARK, 0.05)} 100%)`,
+                    backdropFilter: 'blur(20px)',
+                    border: `1px solid ${hexToRgba(PRIMARY_COLOR, 0.2)}`,
+                    overflow: 'hidden',
+                    transition: 'all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)',
+                    animation: `slideUp 0.8s ease-out ${index * 0.1}s backwards`,
+                    cursor: 'pointer',
+                    '@keyframes slideUp': {
+                      from: { opacity: 0, transform: 'translateY(60px)' },
+                      to: { opacity: 1, transform: 'translateY(0)' },
+                    },
+                    '&::before': {
+                      content: '""',
+                      position: 'absolute',
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      background: `linear-gradient(135deg, ${hexToRgba(PRIMARY_COLOR, 0.15)} 0%, ${hexToRgba(PRIMARY_LIGHT, 0.1)} 100%)`,
+                      opacity: 0,
+                      transition: 'opacity 0.5s ease',
+                    },
+                    '&:hover': {
+                      transform: 'translateY(-15px) scale(1.05)',
+                      borderColor: hexToRgba(PRIMARY_COLOR, 0.6),
+                      boxShadow: `
+                        0 30px 80px ${hexToRgba(PRIMARY_COLOR, 0.4)},
+                        inset 0 0 60px ${hexToRgba(PRIMARY_COLOR, 0.1)}
+                      `,
+                      '&::before': {
+                        opacity: 1,
+                      },
+                    },
+                  }}
+                >
                   <Typography
-                    variant='h3'
+                    variant='h1'
                     sx={{
-                      fontSize: { xs: '2rem', md: '3rem' },
-                      fontWeight: 700,
-                      color: 'primary.main',
+                      position: 'relative',
+                      fontSize: { xs: '2rem', sm: '3rem' },
+                      fontWeight: 900,
+                      background: `linear-gradient(135deg, #ffffff 0%, ${PRIMARY_LIGHT} 100%)`,
+                      WebkitBackgroundClip: 'text',
+                      WebkitTextFillColor: 'transparent',
+                      backgroundClip: 'text',
                       mb: 1,
+                      textShadow: `0 0 40px ${hexToRgba(PRIMARY_COLOR, 0.5)}`,
+                      zIndex: 1,
                     }}
                   >
                     {stat.value}
                   </Typography>
                   <Typography
                     variant='body1'
-                    sx={{ color: 'text.secondary', fontWeight: 500 }}
+                    sx={{ 
+                      position: 'relative',
+                      color: 'rgba(255, 255, 255, 0.7)', 
+                      fontWeight: 600,
+                      fontSize: { xs: '0.9rem', sm: '1rem' },
+                      letterSpacing: '1px',
+                      textTransform: 'uppercase',
+                      zIndex: 1,
+                    }}
                   >
                     {stat.label}
                   </Typography>
@@ -231,41 +410,120 @@ export default function AboutPage() {
         </Container>
       </Box>
 
-      {/* Mission & Vision */}
-      <Box sx={{ py: { xs: 8, md: 10 } }}>
+      {/* Mission & Vision - Bold Cards */}
+      <Box 
+        sx={{ 
+          py: { xs: 12, sm: 16 },
+          position: 'relative',
+          background: '#2c2c2cff',
+          overflow: 'hidden',
+        }}
+      >
         <Container maxWidth='lg'>
-          <Grid container spacing={6}>
-            <Grid size={{ xs: 12, md: 6 }}>
+          <Typography
+            variant='h2'
+            sx={{
+              fontSize: { xs: '3rem', sm: '4.5rem', lg: '5.5rem' },
+              fontWeight: 900,
+              textAlign: 'center',
+              mb: 10,
+              background: `linear-gradient(135deg, #ffffff 0%, ${PRIMARY_LIGHT} 100%)`,
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              backgroundClip: 'text',
+              textShadow: `0 0 60px ${hexToRgba(PRIMARY_COLOR, 0.4)}`,
+            }}
+          >
+            Our North Star
+          </Typography>
+          <Grid container spacing={4}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <Card
                 sx={{
                   height: '100%',
-                  boxShadow: 'none',
-                  border: '1px solid',
-                  borderColor: 'divider',
-                  bgcolor: 'white',
+                  minHeight: '450px',
+                  background: `linear-gradient(135deg, ${PRIMARY_COLOR} 0%, ${PRIMARY_DARK} 100%)`,
+                  border: `2px solid ${hexToRgba(PRIMARY_COLOR, 0.3)}`,
+                  borderRadius: 6,
+                  position: 'relative',
+                  overflow: 'hidden',
+                  transition: 'all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)',
+                  '&::before': {
+                    content: '""',
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    width: '100%',
+                    height: '100%',
+                    background: 'radial-gradient(circle at 50% 0%, rgba(255,255,255,0.1) 0%, transparent 50%)',
+                    opacity: 0,
+                    transition: 'opacity 0.6s ease',
+                  },
+                  '&::after': {
+                    content: '""',
+                    position: 'absolute',
+                    top: '-50%',
+                    left: '-50%',
+                    width: '200%',
+                    height: '200%',
+                    background: 'conic-gradient(from 0deg, transparent, rgba(255,255,255,0.1), transparent 30%)',
+                    animation: 'rotate 8s linear infinite',
+                  },
+                  '@keyframes rotate': {
+                    '0%': { transform: 'rotate(0deg)' },
+                    '100%': { transform: 'rotate(360deg)' },
+                  },
+                  '&:hover': {
+                    transform: 'translateY(-20px) scale(1.02)',
+                    boxShadow: `
+                      0 40px 100px ${hexToRgba(PRIMARY_COLOR, 0.6)},
+                      inset 0 0 80px ${hexToRgba(PRIMARY_COLOR, 0.2)}
+                    `,
+                    borderColor: hexToRgba(PRIMARY_COLOR, 0.8),
+                    '&::before': {
+                      opacity: 1,
+                    },
+                  },
                 }}
               >
-                <CardContent sx={{ p: { xs: 3, md: 4 } }}>
+                <CardContent sx={{ p: { xs: 5, sm: 7 }, position: 'relative', zIndex: 1, height: '100%', display: 'flex', flexDirection: 'column' }}>
                   <Box
                     sx={{
-                      color: 'primary.main',
-                      mb: 3,
-                      display: 'flex',
+                      display: 'inline-flex',
                       alignItems: 'center',
-                      gap: 2,
+                      justifyContent: 'center',
+                      width: 80,
+                      height: 80,
+                      bgcolor: 'rgba(255, 255, 255, 0.15)',
+                      backdropFilter: 'blur(20px)',
+                      borderRadius: 4,
+                      mb: 4,
+                      border: '2px solid rgba(255, 255, 255, 0.2)',
+                      boxShadow: '0 8px 32px rgba(0,0,0,0.1)',
                     }}
                   >
-                    <RocketIcon sx={{ fontSize: 48 }} />
-                    <Typography variant='h4' sx={{ fontWeight: 700 }}>
-                      Our Mission
-                    </Typography>
+                    <RocketIcon sx={{ fontSize: 48, color: 'white' }} />
                   </Box>
+                  <Typography 
+                    variant='h3' 
+                    sx={{ 
+                      fontWeight: 900, 
+                      fontSize: { xs: '2.5rem', sm: '3.5rem' },
+                      color: 'white',
+                      mb: 4,
+                      textShadow: '0 4px 20px rgba(0,0,0,0.2)',
+                    }}
+                  >
+                    Mission
+                  </Typography>
                   <Typography
                     variant='body1'
                     sx={{
-                      color: 'text.secondary',
-                      lineHeight: 1.8,
-                      fontSize: '1.125rem',
+                      color: 'rgba(255, 255, 255, 0.95)',
+                      lineHeight: 2,
+                      fontSize: { xs: '1.1rem', sm: '1.25rem' },
+                      fontWeight: 400,
+                      flex: 1,
                     }}
                   >
                     To empower companies and individuals to find their perfect
@@ -276,37 +534,89 @@ export default function AboutPage() {
                 </CardContent>
               </Card>
             </Grid>
-            <Grid size={{ xs: 12, md: 6 }}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <Card
                 sx={{
                   height: '100%',
-                  boxShadow: 'none',
-                  border: '1px solid',
-                  borderColor: 'divider',
-                  bgcolor: 'white',
+                  minHeight: '450px',
+                  background: `linear-gradient(135deg, ${PRIMARY_LIGHT} 0%, ${PRIMARY_COLOR} 100%)`,
+                  border: `2px solid ${hexToRgba(PRIMARY_LIGHT, 0.3)}`,
+                  borderRadius: 6,
+                  position: 'relative',
+                  overflow: 'hidden',
+                  transition: 'all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)',
+                  '&::before': {
+                    content: '""',
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    width: '100%',
+                    height: '100%',
+                    background: 'radial-gradient(circle at 50% 0%, rgba(255,255,255,0.1) 0%, transparent 50%)',
+                    opacity: 0,
+                    transition: 'opacity 0.6s ease',
+                  },
+                  '&::after': {
+                    content: '""',
+                    position: 'absolute',
+                    top: '-50%',
+                    right: '-50%',
+                    width: '200%',
+                    height: '200%',
+                    background: 'conic-gradient(from 180deg, transparent, rgba(255,255,255,0.1), transparent 30%)',
+                    animation: 'rotate 8s linear infinite reverse',
+                  },
+                  '&:hover': {
+                    transform: 'translateY(-20px) scale(1.02)',
+                    boxShadow: `
+                      0 40px 100px ${hexToRgba(PRIMARY_LIGHT, 0.6)},
+                      inset 0 0 80px ${hexToRgba(PRIMARY_LIGHT, 0.2)}
+                    `,
+                    borderColor: hexToRgba(PRIMARY_LIGHT, 0.8),
+                    '&::before': {
+                      opacity: 1,
+                    },
+                  },
                 }}
               >
-                <CardContent sx={{ p: { xs: 3, md: 4 } }}>
+                <CardContent sx={{ p: { xs: 5, sm: 7 }, position: 'relative', zIndex: 1, height: '100%', display: 'flex', flexDirection: 'column' }}>
                   <Box
                     sx={{
-                      color: 'primary.main',
-                      mb: 3,
-                      display: 'flex',
+                      display: 'inline-flex',
                       alignItems: 'center',
-                      gap: 2,
+                      justifyContent: 'center',
+                      width: 80,
+                      height: 80,
+                      bgcolor: 'rgba(255, 255, 255, 0.15)',
+                      backdropFilter: 'blur(20px)',
+                      borderRadius: 4,
+                      mb: 4,
+                      border: '2px solid rgba(255, 255, 255, 0.2)',
+                      boxShadow: '0 8px 32px rgba(0,0,0,0.1)',
                     }}
                   >
-                    <VisionIcon sx={{ fontSize: 48 }} />
-                    <Typography variant='h4' sx={{ fontWeight: 700 }}>
-                      Our Vision
-                    </Typography>
+                    <VisionIcon sx={{ fontSize: 48, color: 'white' }} />
                   </Box>
+                  <Typography 
+                    variant='h3' 
+                    sx={{ 
+                      fontWeight: 900, 
+                      fontSize: { xs: '2.5rem', sm: '3.5rem' },
+                      color: 'white',
+                      mb: 4,
+                      textShadow: '0 4px 20px rgba(0,0,0,0.2)',
+                    }}
+                  >
+                    Vision
+                  </Typography>
                   <Typography
                     variant='body1'
                     sx={{
-                      color: 'text.secondary',
-                      lineHeight: 1.8,
-                      fontSize: '1.125rem',
+                      color: 'rgba(255, 255, 255, 0.95)',
+                      lineHeight: 2,
+                      fontSize: { xs: '1.1rem', sm: '1.25rem' },
+                      fontWeight: 400,
+                      flex: 1,
                     }}
                   >
                     A world where every person has access to meaningful work
@@ -320,46 +630,130 @@ export default function AboutPage() {
         </Container>
       </Box>
 
-      {/* Values Section */}
-      <Box sx={{ py: { xs: 8, md: 10 }, bgcolor: 'white' }}>
+      {/* Values Section - Modern Grid */}
+      <Box 
+        sx={{ 
+          py: { xs: 12, sm: 16 }, 
+          background: 'linear-gradient(180deg, #2c2c2cff 0%, #0a0a0a 100%)',
+          position: 'relative',
+        }}
+      >
         <Container maxWidth='lg'>
-          <Typography
-            variant='h3'
-            sx={{
-              fontSize: { xs: '2rem', md: '2.5rem' },
-              fontWeight: 700,
-              textAlign: 'center',
-              mb: 6,
-            }}
-          >
-            Our Values
-          </Typography>
-          <Grid container spacing={4}>
+          <Box sx={{ textAlign: 'center', mb: 12 }}>
+            <Typography
+              variant='h2'
+              sx={{
+                fontSize: { xs: '3rem', sm: '4.5rem', lg: '5.5rem' },
+                fontWeight: 900,
+                mb: 3,
+                background: `linear-gradient(135deg, #ffffff 0%, ${PRIMARY_LIGHT} 100%)`,
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+                backgroundClip: 'text',
+                textShadow: `0 0 60px ${hexToRgba(PRIMARY_COLOR, 0.4)}`,
+              }}
+            >
+              Our Values
+            </Typography>
+            <Typography
+              variant='h5'
+              sx={{
+                fontSize: { xs: '1.15rem', sm: '1.35rem' },
+                color: 'rgba(255, 255, 255, 0.6)',
+                maxWidth: '700px',
+                margin: '0 auto',
+                fontWeight: 400,
+              }}
+            >
+              The principles that guide everything we do
+            </Typography>
+          </Box>
+          <Grid container spacing={3}>
             {values.map((value, index) => (
               <Grid size={{ xs: 12, sm: 6 }} key={index}>
                 <Card
                   sx={{
                     height: '100%',
+                    background: `linear-gradient(135deg, ${hexToRgba(PRIMARY_COLOR, 0.05)} 0%, ${hexToRgba(PRIMARY_DARK, 0.02)} 100%)`,
+                    backdropFilter: 'blur(20px)',
+                    border: `1px solid ${hexToRgba(PRIMARY_COLOR, 0.2)}`,
+                    borderRadius: 5,
                     boxShadow: 'none',
-                    border: '1px solid',
-                    borderColor: 'divider',
-                    transition: 'all 0.3s',
+                    position: 'relative',
+                    overflow: 'hidden',
+                    transition: 'all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)',
+                    animation: `revealCard 0.8s ease-out ${index * 0.15}s backwards`,
+                    '@keyframes revealCard': {
+                      from: { 
+                        opacity: 0, 
+                        transform: 'scale(0.85) rotateX(20deg)',
+                      },
+                      to: { opacity: 1, transform: 'scale(1) rotateX(0deg)' },
+                    },
+                    '&::before': {
+                      content: '""',
+                      position: 'absolute',
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      background: `linear-gradient(135deg, ${hexToRgba(PRIMARY_COLOR, 0.1)} 0%, ${hexToRgba(PRIMARY_LIGHT, 0.08)} 100%)`,
+                      opacity: 0,
+                      transition: 'opacity 0.5s ease',
+                    },
                     '&:hover': {
-                      boxShadow: 4,
-                      transform: 'translateY(-4px)',
+                      transform: 'translateY(-15px) scale(1.02)',
+                      borderColor: `${hexToRgba(PRIMARY_COLOR, 0.6)}`,
+                      boxShadow: `
+                        0 30px 80px ${hexToRgba(PRIMARY_COLOR, 0.4)},
+                        inset 0 0 60px ${hexToRgba(PRIMARY_COLOR, 0.08)}
+                      `,
+                      '&::before': {
+                        opacity: 1,
+                      },
                     },
                   }}
                 >
-                  <CardContent sx={{ p: 4 }}>
-                    <Box sx={{ color: 'primary.main', mb: 2 }}>
-                      {value.icon}
+                  <CardContent sx={{ p: { xs: 5, sm: 6 }, position: 'relative', zIndex: 1 }}>
+                    <Box
+                      sx={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        width: 70,
+                        height: 70,
+                        background: `linear-gradient(135deg, ${hexToRgba(PRIMARY_COLOR, 0.2)} 0%, ${hexToRgba(PRIMARY_LIGHT, 0.15)} 100%)`,
+                        backdropFilter: 'blur(10px)',
+                        borderRadius: 4,
+                        border: `2px solid ${hexToRgba(PRIMARY_COLOR, 0.3)}`,
+                        mb: 4,
+                        transition: 'all 0.4s ease',
+                        '.MuiCard-root:hover &': {
+                          transform: 'scale(1.15) rotate(-5deg)',
+                          background: `linear-gradient(135deg, ${hexToRgba(PRIMARY_COLOR, 0.3)} 0%, ${hexToRgba(PRIMARY_LIGHT, 0.25)} 100%)`,
+                        },
+                      }}
+                    >
+                      <Box sx={{ color: PRIMARY_LIGHT, fontSize: '2rem' }}>{value.icon}</Box>
                     </Box>
-                    <Typography variant='h5' sx={{ fontWeight: 600, mb: 2 }}>
+                    <Typography 
+                      variant='h4' 
+                      sx={{ 
+                        fontWeight: 800, 
+                        mb: 3,
+                        fontSize: { xs: '1.75rem', sm: '2rem' },
+                        color: 'white',
+                      }}
+                    >
                       {value.title}
                     </Typography>
                     <Typography
                       variant='body1'
-                      sx={{ color: 'text.secondary', lineHeight: 1.7 }}
+                      sx={{ 
+                        color: 'rgba(255, 255, 255, 0.7)', 
+                        lineHeight: 1.9,
+                        fontSize: '1.05rem',
+                      }}
                     >
                       {value.description}
                     </Typography>
@@ -371,76 +765,144 @@ export default function AboutPage() {
         </Container>
       </Box>
 
-      {/* Our Story / Timeline */}
-      <Box sx={{ py: { xs: 8, md: 10 } }}>
-        <Container maxWidth='lg'>
-          <Typography
-            variant='h3'
-            sx={{
-              fontSize: { xs: '2rem', md: '2.5rem' },
-              fontWeight: 700,
-              textAlign: 'center',
-              mb: 2,
-            }}
-          >
-            Our Journey
-          </Typography>
-          <Typography
-            variant='body1'
-            sx={{
-              textAlign: 'center',
-              color: 'text.secondary',
-              mb: 6,
-              maxWidth: 700,
-              mx: 'auto',
-            }}
-          >
-            From a small startup to a global platform, here&apos;s how
-            we&apos;ve grown and evolved over the years.
-          </Typography>
-          <Stack spacing={4}>
+      {/* Our Story / Timeline - Ultra Modern */}
+      <Box 
+        sx={{ 
+          py: { xs: 12, sm: 16 },
+          background: 'linear-gradient(180deg, #2c2c2cff 0%, #0a0a0a 100%)',
+          position: 'relative',
+          overflow: 'hidden',
+          '&::before': {
+            content: '""',
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            background: `radial-gradient(circle at 30% 20%, ${hexToRgba(PRIMARY_COLOR, 0.15)} 0%, transparent 50%), radial-gradient(circle at 70% 80%, ${hexToRgba(PRIMARY_LIGHT, 0.1)} 0%, transparent 50%)`,
+            animation: 'breathe 10s ease-in-out infinite',
+          },
+          '@keyframes breathe': {
+            '0%, 100%': { opacity: 0.5 },
+            '50%': { opacity: 1 },
+          },
+        }}
+      >
+        <Container maxWidth='lg' sx={{ position: 'relative', zIndex: 1 }}>
+          <Box sx={{ textAlign: 'center', mb: 12 }}>
+            <Typography
+              variant='h2'
+              sx={{
+                fontSize: { xs: '3rem', sm: '4.5rem', lg: '5.5rem' },
+                fontWeight: 900,
+                mb: 3,
+                background: `linear-gradient(135deg, #ffffff 0%, ${PRIMARY_LIGHT} 100%)`,
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+                backgroundClip: 'text',
+                textShadow: `0 0 60px ${hexToRgba(PRIMARY_COLOR, 0.4)}`,
+              }}
+            >
+              Our Journey
+            </Typography>
+            <Typography
+              variant='h5'
+              sx={{
+                color: 'rgba(255, 255, 255, 0.6)',
+                maxWidth: 700,
+                mx: 'auto',
+                fontSize: { xs: '1.1rem', sm: '1.3rem' },
+                lineHeight: 1.8,
+              }}
+            >
+              From startup to global platform, here&apos;s how we evolved
+            </Typography>
+          </Box>
+          
+          <Stack spacing={6}>
             {timeline.map((item, index) => (
               <Box
                 key={index}
                 sx={{
-                  bgcolor: 'white',
-                  p: 4,
-                  borderRadius: 2,
-                  border: '1px solid',
-                  borderColor: 'divider',
+                  background: `linear-gradient(135deg, ${hexToRgba(PRIMARY_COLOR, 0.08)} 0%, ${hexToRgba(PRIMARY_DARK, 0.05)} 100%)`,
+                  backdropFilter: 'blur(20px)',
+                  p: { xs: 5, sm: 6 },
+                  borderRadius: 5,
+                  border: `2px solid ${hexToRgba(PRIMARY_COLOR, 0.2)}`,
                   position: 'relative',
+                  overflow: 'hidden',
+                  transition: 'all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)',
+                  animation: `slideInTimeline 0.8s ease-out ${index * 0.2}s backwards`,
+                  '@keyframes slideInTimeline': {
+                    from: { opacity: 0, transform: 'translateY(60px)' },
+                    to: { opacity: 1, transform: 'translateY(0)' },
+                  },
                   '&::before': {
                     content: '""',
                     position: 'absolute',
                     left: 0,
                     top: 0,
                     bottom: 0,
-                    width: 4,
-                    bgcolor: 'primary.main',
-                    borderRadius: '4px 0 0 4px',
+                    width: 8,
+                    background: `linear-gradient(135deg, ${PRIMARY_COLOR} 0%, ${PRIMARY_LIGHT} 100%)`,
+                    transition: 'width 0.5s ease',
+                  },
+                  '&:hover': {
+                    transform: 'translateX(20px)',
+                    borderColor: `${hexToRgba(PRIMARY_COLOR, 0.6)}`,
+                    boxShadow: `0 30px 80px ${hexToRgba(PRIMARY_COLOR, 0.4)}`,
+                    '&::before': {
+                      width: '100%',
+                      opacity: 0.08,
+                    },
                   },
                 }}
               >
-                <Grid container spacing={3} alignItems='center'>
-                  <Grid size={{ xs: 12, sm: 2 }}>
-                    <Typography
-                      variant='h4'
+                <Grid container spacing={4} alignItems='center'>
+                  <Grid size={{ xs: 12, sm: 'auto' }}>
+                    <Box
                       sx={{
-                        fontWeight: 700,
-                        color: 'primary.main',
-                        fontSize: { xs: '1.5rem', sm: '2rem' },
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        px: 4,
+                        py: 2,
+                        borderRadius: 50,
+                        background: `linear-gradient(135deg, ${PRIMARY_COLOR} 0%, ${PRIMARY_DARK} 100%)`,
+                        boxShadow: `0 15px 40px ${hexToRgba(PRIMARY_COLOR, 0.4)}`,
                       }}
                     >
-                      {item.year}
-                    </Typography>
+                      <Typography
+                        variant='h3'
+                        sx={{
+                          fontWeight: 900,
+                          color: 'white',
+                          fontSize: { xs: '1.75rem', sm: '2rem' },
+                        }}
+                      >
+                        {item.year}
+                      </Typography>
+                    </Box>
                   </Grid>
-                  <Grid size={{ xs: 12, sm: 10 }}>
-                    <Typography variant='h5' sx={{ fontWeight: 600, mb: 1 }}>
+                  <Grid size={{ xs: 12, sm: true }}>
+                    <Typography 
+                      variant='h4' 
+                      sx={{ 
+                        fontWeight: 800, 
+                        mb: 2,
+                        fontSize: { xs: '1.75rem', sm: '2rem' },
+                        color: 'white',
+                      }}
+                    >
                       {item.title}
                     </Typography>
                     <Typography
                       variant='body1'
-                      sx={{ color: 'text.secondary', lineHeight: 1.7 }}
+                      sx={{ 
+                        color: 'rgba(255, 255, 255, 0.7)', 
+                        lineHeight: 2,
+                        fontSize: { xs: '1.05rem', sm: '1.15rem' },
+                      }}
                     >
                       {item.description}
                     </Typography>
@@ -452,77 +914,138 @@ export default function AboutPage() {
         </Container>
       </Box>
 
-      {/* Team Section */}
-      <Box sx={{ py: { xs: 8, md: 10 }, bgcolor: 'white' }}>
+      {/* Team Section - Bold Modern Cards */}
+      <Box 
+        sx={{ 
+          py: { xs: 12, sm: 16 }, 
+          background: 'linear-gradient(180deg, #0a0a0a 0%, #2d2d2dff 100%)',
+          position: 'relative',
+        }}
+      >
         <Container maxWidth='lg'>
-          <Typography
-            variant='h3'
-            sx={{
-              fontSize: { xs: '2rem', md: '2.5rem' },
-              fontWeight: 700,
-              textAlign: 'center',
-              mb: 2,
-            }}
-          >
-            Meet Our Team
-          </Typography>
-          <Typography
-            variant='body1'
-            sx={{
-              textAlign: 'center',
-              color: 'text.secondary',
-              mb: 6,
-              maxWidth: 700,
-              mx: 'auto',
-            }}
-          >
-            Led by a team of experienced professionals passionate about
-            transforming the way people work and hire.
-          </Typography>
+          <Box sx={{ textAlign: 'center', mb: 12 }}>
+            <Typography
+              variant='h2'
+              sx={{
+                fontSize: { xs: '3rem', sm: '4.5rem', lg: '5.5rem' },
+                fontWeight: 900,
+                mb: 3,
+                background: `linear-gradient(135deg, #ffffff 0%, ${PRIMARY_LIGHT} 100%)`,
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+                backgroundClip: 'text',
+                textShadow: `0 0 60px ${hexToRgba(PRIMARY_COLOR, 0.4)}`,
+              }}
+            >
+              Meet The Team
+            </Typography>
+            <Typography
+              variant='h5'
+              sx={{
+                color: 'rgba(255, 255, 255, 0.6)',
+                maxWidth: 700,
+                mx: 'auto',
+                fontSize: { xs: '1.1rem', sm: '1.3rem' },
+                lineHeight: 1.8,
+              }}
+            >
+              The brilliant minds building the future of recruitment
+            </Typography>
+          </Box>
+          
           <Grid container spacing={4}>
             {team.map((member, index) => (
-              <Grid size={{ xs: 12, sm: 6, md: 3 }} key={index}>
+              <Grid size={{ xs: 12, sm: 6, sm: 3 }} key={index}>
                 <Card
                   sx={{
                     height: '100%',
+                    background: `linear-gradient(135deg, ${hexToRgba(PRIMARY_COLOR, 0.05)} 0%, ${hexToRgba(PRIMARY_DARK, 0.02)} 100%)`,
+                    backdropFilter: 'blur(20px)',
+                    border: `1px solid ${hexToRgba(PRIMARY_COLOR, 0.2)}`,
+                    borderRadius: 5,
                     boxShadow: 'none',
-                    border: '1px solid',
-                    borderColor: 'divider',
                     textAlign: 'center',
-                    transition: 'all 0.3s',
+                    position: 'relative',
+                    overflow: 'hidden',
+                    transition: 'all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)',
+                    animation: `revealMember 0.8s ease-out ${index * 0.15}s backwards`,
+                    '@keyframes revealMember': {
+                      from: { opacity: 0, transform: 'scale(0.8)' },
+                      to: { opacity: 1, transform: 'scale(1)' },
+                    },
+                    '&::before': {
+                      content: '""',
+                      position: 'absolute',
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      background: `linear-gradient(135deg, ${PRIMARY_COLOR} 0%, ${PRIMARY_DARK} 100%)`,
+                      opacity: 0,
+                      transition: 'opacity 0.5s ease',
+                      zIndex: 0,
+                    },
                     '&:hover': {
-                      boxShadow: 4,
-                      transform: 'translateY(-4px)',
+                      transform: 'translateY(-20px) scale(1.03)',
+                      borderColor: `${hexToRgba(PRIMARY_COLOR, 0.6)}`,
+                      boxShadow: `0 30px 80px ${hexToRgba(PRIMARY_COLOR, 0.5)}`,
+                      '&::before': {
+                        opacity: 1,
+                      },
+                      '& .MuiAvatar-root': {
+                        transform: 'scale(1.15)',
+                        boxShadow: `0 20px 50px ${hexToRgba(PRIMARY_COLOR, 0.6)}`,
+                      },
+                      '& .member-name, & .member-role': {
+                        color: 'white',
+                      },
                     },
                   }}
                 >
-                  <CardContent sx={{ p: 3 }}>
+                  <CardContent sx={{ p: 4, position: 'relative', zIndex: 1 }}>
                     <Avatar
                       sx={{
-                        width: 120,
-                        height: 120,
+                        width: 100,
+                        height: 100,
                         mx: 'auto',
-                        mb: 2,
-                        bgcolor: 'primary.main',
-                        fontSize: '3rem',
+                        mb: 3,
+                        background: `linear-gradient(135deg, ${PRIMARY_COLOR} 0%, ${PRIMARY_LIGHT} 100%)`,
+                        fontSize: '2.5rem',
+                        fontWeight: 700,
+                        border: `4px solid ${hexToRgba(PRIMARY_COLOR, 0.3)}`,
+                        boxShadow: `0 10px 30px ${hexToRgba(PRIMARY_COLOR, 0.3)}`,
+                        transition: 'all 0.4s ease',
                       }}
                     >
                       {member.name.charAt(0)}
                     </Avatar>
-                    <Typography variant='h6' sx={{ fontWeight: 600, mb: 0.5 }}>
+                    <Typography 
+                      className="member-name"
+                      variant='h6' 
+                      sx={{ 
+                        fontWeight: 800, 
+                        mb: 1,
+                        fontSize: '1.15rem',
+                        color: 'white',
+                        transition: 'color 0.3s ease',
+                      }}
+                    >
                       {member.name}
                     </Typography>
                     <Typography
+                      className="member-role"
                       variant='body2'
-                      sx={{ color: 'primary.main', fontWeight: 500, mb: 2 }}
+                      sx={{ 
+                        color: PRIMARY_LIGHT, 
+                        fontWeight: 700, 
+                        mb: 0,
+                        fontSize: '0.85rem',
+                        letterSpacing: '0.5px',
+                        textTransform: 'uppercase',
+                        transition: 'color 0.3s ease',
+                      }}
                     >
                       {member.role}
-                    </Typography>
-                    <Typography
-                      variant='body2'
-                      sx={{ color: 'text.secondary', lineHeight: 1.6 }}
-                    >
-                      {member.bio}
                     </Typography>
                   </CardContent>
                 </Card>
@@ -532,89 +1055,185 @@ export default function AboutPage() {
         </Container>
       </Box>
 
-      {/* CTA Section */}
-      <Box sx={{ py: { xs: 8, md: 10 } }}>
-        <Container maxWidth='md'>
+      {/* CTA Section - Bold & Eye-Catching */}
+      <Box 
+        sx={{ 
+          py: { xs: 12, sm: 16 },
+          position: 'relative',
+          overflow: 'hidden',
+          background: 'linear-gradient(180deg, #161616ff 0%, #414141ff 100%)',
+          '&::before': {
+            content: '""',
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            background: `
+              radial-gradient(circle at 30% 40%, ${hexToRgba(PRIMARY_COLOR, 0.3)} 0%, transparent 60%),
+              radial-gradient(circle at 70% 60%, ${hexToRgba(PRIMARY_LIGHT, 0.25)} 0%, transparent 60%)
+            `,
+            animation: 'breathe 8s ease-in-out infinite',
+          },
+          '@keyframes breathe': {
+            '0%, 100%': { opacity: 0.8, transform: 'scale(1)' },
+            '50%': { opacity: 1, transform: 'scale(1.1)' },
+          },
+        }}
+      >
+        <Container maxWidth='lg' sx={{ position: 'relative', zIndex: 1 }}>
           <Box
             sx={{
-              bgcolor: 'primary.main',
-              color: 'white',
-              borderRadius: 3,
-              p: { xs: 4, md: 6 },
+              background: `linear-gradient(135deg, ${hexToRgba(PRIMARY_COLOR, 0.15)} 0%, ${hexToRgba(PRIMARY_DARK, 0.1)} 100%)`,
+              backdropFilter: 'blur(30px)',
+              border: `2px solid ${hexToRgba(PRIMARY_COLOR, 0.3)}`,
+              borderRadius: 6,
+              p: { xs: 6, sm: 10 },
               textAlign: 'center',
+              position: 'relative',
+              overflow: 'hidden',
+              boxShadow: `0 40px 100px ${hexToRgba(PRIMARY_COLOR, 0.4)}`,
+              '&::before': {
+                content: '""',
+                position: 'absolute',
+                top: '-50%',
+                right: '-50%',
+                width: '200%',
+                height: '200%',
+                background: 'conic-gradient(from 0deg, transparent, rgba(255,255,255,0.05), transparent 30%)',
+                animation: 'rotateBg 15s linear infinite',
+              },
+              '@keyframes rotateBg': {
+                '0%': { transform: 'rotate(0deg)' },
+                '100%': { transform: 'rotate(360deg)' },
+              },
             }}
           >
-            <Typography
-              variant='h3'
-              sx={{
-                fontSize: { xs: '1.75rem', md: '2.5rem' },
-                fontWeight: 700,
-                mb: 2,
-              }}
-            >
-              Join Us on Our Journey
-            </Typography>
-            <Typography
-              variant='body1'
-              sx={{
-                fontSize: { xs: '1rem', md: '1.125rem' },
-                mb: 4,
-                opacity: 0.95,
-              }}
-            >
-              Whether you&apos;re looking to hire top talent or find your dream
-              job, we&apos;re here to help you succeed.
-            </Typography>
-            <Stack
-              direction={{ xs: 'column', sm: 'row' }}
-              spacing={2}
-              justifyContent='center'
-            >
-              <Box
-                component='a'
-                href='/recruiter'
+            <Box sx={{ position: 'relative', zIndex: 1 }}>
+              <Typography
+                variant='h2'
                 sx={{
-                  bgcolor: 'white',
-                  color: 'primary.main',
-                  px: 4,
-                  py: 1.5,
-                  borderRadius: 1,
-                  fontWeight: 600,
-                  textDecoration: 'none',
-                  display: 'inline-block',
-                  transition: 'all 0.3s',
-                  '&:hover': {
-                    transform: 'translateY(-2px)',
-                    boxShadow: 4,
-                  },
+                  fontSize: { xs: '2.5rem', sm: '4.5rem', lg: '5.5rem' },
+                  fontWeight: 900,
+                  mb: 4,
+                  background: `linear-gradient(135deg, #ffffff 0%, ${PRIMARY_LIGHT} 100%)`,
+                  WebkitBackgroundClip: 'text',
+                  WebkitTextFillColor: 'transparent',
+                  backgroundClip: 'text',
+                  textShadow: `0 0 80px ${hexToRgba(PRIMARY_COLOR, 0.5)}`,
+                  lineHeight: 1.1,
                 }}
               >
-                For Recruiters
-              </Box>
-              <Box
-                component='a'
-                href='/talent'
+                Ready to Start?
+              </Typography>
+              
+              <Typography
+                variant='h5'
                 sx={{
-                  bgcolor: 'transparent',
-                  color: 'white',
-                  px: 4,
-                  py: 1.5,
-                  borderRadius: 1,
-                  fontWeight: 600,
-                  textDecoration: 'none',
-                  display: 'inline-block',
-                  border: '2px solid white',
-                  transition: 'all 0.3s',
-                  '&:hover': {
-                    bgcolor: 'white',
-                    color: 'primary.main',
-                    transform: 'translateY(-2px)',
-                  },
+                  fontSize: { xs: '1.15rem', sm: '1.4rem' },
+                  mb: 6,
+                  color: 'rgba(255, 255, 255, 0.85)',
+                  lineHeight: 1.9,
+                  maxWidth: '800px',
+                  margin: '0 auto 48px',
                 }}
               >
-                For Talents
-              </Box>
-            </Stack>
+                Whether you&apos;re looking to hire top talent or find your dream
+                job, we&apos;re here to help you succeed.
+              </Typography>
+              
+              <Stack
+                direction={{ xs: 'column', sm: 'row' }}
+                spacing={3}
+                justifyContent='center'
+              >
+                <Box
+                  component='a'
+                  href='/recruiter'
+                  sx={{
+                    background: `linear-gradient(135deg, ${PRIMARY_COLOR} 0%, ${PRIMARY_DARK} 100%)`,
+                    color: 'white',
+                    px: 6,
+                    py: 3,
+                    borderRadius: 50,
+                    fontWeight: 800,
+                    fontSize: '1.15rem',
+                    textDecoration: 'none',
+                    display: 'inline-block',
+                    boxShadow: `0 20px 50px ${hexToRgba(PRIMARY_COLOR, 0.5)}`,
+                    position: 'relative',
+                    overflow: 'hidden',
+                    transition: 'all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)',
+                    border: `2px solid ${hexToRgba(PRIMARY_COLOR, 0.4)}`,
+                    '&::before': {
+                      content: '""',
+                      position: 'absolute',
+                      top: 0,
+                      left: '-100%',
+                      width: '100%',
+                      height: '100%',
+                      background: `linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent)`,
+                      transition: 'left 0.6s',
+                    },
+                    '&:hover': {
+                      transform: 'translateY(-8px) scale(1.05)',
+                      boxShadow: `0 30px 70px ${hexToRgba(PRIMARY_COLOR, 0.7)}`,
+                      '&::before': {
+                        left: '100%',
+                      },
+                    },
+                  }}
+                >
+                  For Recruiters
+                </Box>
+                <Box
+                  component='a'
+                  href='/talent'
+                  sx={{
+                    background: 'rgba(255, 255, 255, 0.1)',
+                    backdropFilter: 'blur(10px)',
+                    color: 'white',
+                    px: 6,
+                    py: 3,
+                    borderRadius: 50,
+                    fontWeight: 800,
+                    fontSize: '1.15rem',
+                    textDecoration: 'none',
+                    display: 'inline-block',
+                    border: `3px solid ${hexToRgba(PRIMARY_LIGHT, 0.6)}`,
+                    boxShadow: `0 20px 50px ${hexToRgba(PRIMARY_LIGHT, 0.3)}`,
+                    position: 'relative',
+                    overflow: 'hidden',
+                    transition: 'all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)',
+                    '&::before': {
+                      content: '""',
+                      position: 'absolute',
+                      top: 0,
+                      left: 0,
+                      width: '0%',
+                      height: '100%',
+                      background: 'white',
+                      transition: 'width 0.4s',
+                    },
+                    '&:hover': {
+                      borderColor: 'white',
+                      transform: 'translateY(-8px) scale(1.05)',
+                      boxShadow: `0 30px 70px rgba(255,255,255,0.4)`,
+                      '&::before': {
+                        width: '100%',
+                      },
+                      '& span': {
+                        color: PRIMARY_COLOR,
+                      },
+                    },
+                  }}
+                >
+                  <Box component="span" sx={{ position: 'relative', zIndex: 1, transition: 'color 0.4s' }}>
+                    For Talents
+                  </Box>
+                </Box>
+              </Stack>
+            </Box>
           </Box>
         </Container>
       </Box>

@@ -22,7 +22,10 @@ import {
 } from '@mui/icons-material';
 import Link from 'next/link';
 
-export default function WhyChooseUsSection() {
+export default function WhyChooseUsSection({
+  talentActionHref = '/talent',
+  recruiterActionHref = '/recruiter',
+}) {
   const theme = useTheme();
   const benefits = [
     {
@@ -224,7 +227,7 @@ export default function WhyChooseUsSection() {
               spacing={3}
               sx={{ justifyContent: 'center', alignItems: 'center' }}
             >
-              <Link href='/talent'>
+              <Link href={talentActionHref}>
                 <Button
                   variant='contained'
                   size='large'
@@ -250,7 +253,7 @@ export default function WhyChooseUsSection() {
                 </Button>
               </Link>
 
-              <Link href='/recruiter'>
+              <Link href={recruiterActionHref}>
                 <Button
                   variant='contained'
                   size='large'

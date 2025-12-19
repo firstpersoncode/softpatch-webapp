@@ -271,7 +271,7 @@ export default function AssessmentSection() {
             </Grid>
           </Grid>
 
-          <Link href='/talent/assessments'>
+          <Link href='/talent/home'>
             <Button
               variant='contained'
               size='large'

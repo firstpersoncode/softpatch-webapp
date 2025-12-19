@@ -124,7 +124,7 @@ export default function DualPlatformSection() {
                   </Box>
                 </Stack>
 
-                <Link href='/talent'>
+                <Link href='/for-talent'>
                   <Button
                     variant='contained'
                     size='large'
@@ -217,7 +217,7 @@ export default function DualPlatformSection() {
                   </Box>
                 </Stack>
 
-                <Link href='/recruiter'>
+                <Link href='/for-recruiter'>
                   <Button
                     variant='contained'
                     size='large'

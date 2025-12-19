@@ -23,8 +23,8 @@ import {
 import Link from 'next/link';
 
 export default function WhyChooseUsSection({
-  talentActionHref = '/talent',
-  recruiterActionHref = '/recruiter',
+  talentActionHref = '/for-talent',
+  recruiterActionHref = '/for-recruiter',
 }) {
   const theme = useTheme();
   const benefits = [

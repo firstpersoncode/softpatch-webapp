@@ -122,7 +122,7 @@ export default function HeroSection() {
               alignItems: 'center',
             }}
           >
-            <Link href='/talent'>
+            <Link href='/for-talent'>
               <Button
                 variant='contained'
                 size='large'
@@ -149,7 +149,7 @@ export default function HeroSection() {
               </Button>
             </Link>
 
-            <Link href='/recruiter'>
+            <Link href='/for-recruiter'>
               <Button
                 variant='contained'
                 size='large'

@@ -26,8 +26,8 @@ export default function Footer() {
     Platform: [
       { label: 'Home', href: '/' },
       { label: 'Openings', href: '/openings' },
-      { label: 'For Job Seekers', href: '/talent' },
-      { label: 'For Recruiters', href: '/recruiter' },
+      { label: 'For Job Seekers', href: '/for-talent' },
+      { label: 'For Recruiters', href: '/for-recruiter' },
     ],
     Resources: [
       { label: 'Help Center', href: '/help' },

@@ -12,7 +12,7 @@ export async function generateMetadata(_, parent) {
   return {
     title: 'Talent Platform - Job Opportunities & Career Growth',
     description: 'Explore exciting job opportunities and advance your career with our Talent Platform. Connect with top employers, showcase your skills, and find the perfect job match.',
-    canonical: `${process.env.NEXT_PUBLIC_BASE_URL}/talent`,
+    canonical: `${process.env.NEXT_PUBLIC_BASE_URL}/for-talent`,
     openGraph: {
       images: [
         process.env.NEXT_PUBLIC_BASE_URL + '/logo.png',

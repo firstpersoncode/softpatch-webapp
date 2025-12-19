@@ -1150,7 +1150,7 @@ export default function AboutPage() {
               >
                 <Box
                   component='a'
-                  href='/recruiter'
+                  href='/for-recruiter'
                   sx={{
                     background: `linear-gradient(135deg, ${PRIMARY_COLOR} 0%, ${PRIMARY_DARK} 100%)`,
                     color: 'white',
@@ -1189,7 +1189,7 @@ export default function AboutPage() {
                 </Box>
                 <Box
                   component='a'
-                  href='/talent'
+                  href='/for-talent'
                   sx={{
                     background: 'rgba(255, 255, 255, 0.1)',
                     backdropFilter: 'blur(10px)',

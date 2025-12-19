@@ -12,7 +12,7 @@ export async function generateMetadata(_, parent) {
   return {
     title: 'Recruiter Platform - Job Openings & Hiring Solutions',
     description: 'Discover top talent with our Recruiter Platform. Post job openings, manage candidates, automate and streamline your hiring process with our intelligent and advanced tools.',
-    canonical: `${process.env.NEXT_PUBLIC_BASE_URL}/recruiter`,
+    canonical: `${process.env.NEXT_PUBLIC_BASE_URL}/for-recruiter`,
     openGraph: {
       images: [
         process.env.NEXT_PUBLIC_BASE_URL + '/logo.png',

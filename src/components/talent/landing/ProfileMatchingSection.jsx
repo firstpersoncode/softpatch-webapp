@@ -158,7 +158,7 @@ export default function ProfileMatchingSection() {
                 </Button>
               </Link>
 
-              {/* <Link href='/talent'>
+              {/* <Link href='/for-talent'>
                 <Button
                   variant='outlined'
                   size='large'

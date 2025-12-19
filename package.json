@@ -33,6 +33,7 @@
   },
   "devDependencies": {
     "@tanstack/react-query-devtools": "^5.90.2",
+    "@types/node": "25.0.3",
     "eslint": "^9",
     "eslint-config-next": "16.0.0"
   }

@@ -8,7 +8,7 @@ import FAQSection from './FAQSection';
 import NoResults from './NoResults';
 import HelpCards from './HelpCards';
 
-export default function HelpClient({ faqCategories, helpCards }) {
+export default function HelpClient({ faqCategories }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
 
@@ -52,8 +52,6 @@ export default function HelpClient({ faqCategories, helpCards }) {
         ) : (
           <NoResults searchQuery={searchQuery} />
         )}
-
-        <HelpCards cards={helpCards} />
       </Container>
     </>
   );

@@ -13,6 +13,7 @@ import HelpClient from '@/components/help/HelpClient';
 import { APP_NAME, THEME_PRIMARY_COLOR } from '@/utils/constants';
 import HeaderMenu from '@/components/HeaderMenu';
 import { FAQ } from '@/utils/faq';
+import HelpCards from '@/components/help/HelpCards';
 
 // Helper function to convert hex to rgba
 const hexToRgba = (hex, alpha) => {
@@ -99,9 +100,9 @@ export default function HelpPage() {
       <HelpClient faqCategories={FAQ} helpCards={helpCards} />
 
       {/* Blog Section */}
-      <Box 
-        sx={{ 
-          py: { xs: 12, sm: 16 },
+      <Box
+        sx={{
+          py: { xs: 6, sm: 8 },
           background: 'linear-gradient(180deg, #f8fafc 0%, #e8f0e8 100%)',
           position: 'relative',
         }}
@@ -132,7 +133,9 @@ export default function HelpPage() {
                   fontSize: { xs: '1.05rem', sm: '1.15rem' },
                 }}
               >
-                Stay updated with the latest insights, tips, and trends in recruitment, hiring, and talent management. Discover expert advice and industry news.
+                Stay updated with the latest insights, tips, and trends in
+                recruitment, hiring, and talent management. Discover expert
+                advice and industry news.
               </Typography>
               <Box
                 component='a'
@@ -178,7 +181,11 @@ export default function HelpPage() {
                 }}
               >
                 <Stack spacing={3}>
-                  {['Industry Insights', 'Hiring Best Practices', 'Tech Trends'].map((item, idx) => (
+                  {[
+                    'Industry Insights',
+                    'Hiring Best Practices',
+                    'Tech Trends',
+                  ].map((item, idx) => (
                     <Box
                       key={idx}
                       sx={{
@@ -222,9 +229,9 @@ export default function HelpPage() {
       </Box>
 
       {/* Case Studies Section */}
-      <Box 
-        sx={{ 
-          py: { xs: 12, sm: 16 },
+      <Box
+        sx={{
+          py: { xs: 6, sm: 8 },
           background: 'linear-gradient(180deg, #e8f0e8 0%, #f8fafc 100%)',
           position: 'relative',
         }}
@@ -250,7 +257,11 @@ export default function HelpPage() {
                 }}
               >
                 <Stack spacing={3}>
-                  {['Success Stories', 'Real Results', 'Client Testimonials'].map((item, idx) => (
+                  {[
+                    'Success Stories',
+                    'Real Results',
+                    'Client Testimonials',
+                  ].map((item, idx) => (
                     <Box
                       key={idx}
                       sx={{
@@ -313,7 +324,9 @@ export default function HelpPage() {
                   fontSize: { xs: '1.05rem', sm: '1.15rem' },
                 }}
               >
-                Explore how companies like yours have transformed their hiring process with {APP_NAME}. Learn from real success stories and proven strategies.
+                Explore how companies like yours have transformed their hiring
+                process with {APP_NAME}. Learn from real success stories and
+                proven strategies.
               </Typography>
               <Box
                 component='a'
@@ -343,6 +356,10 @@ export default function HelpPage() {
           </Grid>
         </Container>
       </Box>
+
+      <Container maxWidth='lg' sx={{ py: 4 }}>
+        <HelpCards cards={helpCards} />
+      </Container>
 
       <Footer />
     </Box>

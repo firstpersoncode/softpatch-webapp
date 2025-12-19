@@ -167,7 +167,7 @@ export default function CareersPage() {
               <HeaderMenu
                 menu={[
                   { label: 'Home', href: '/' },
-                  { label: 'About Us', href: '/company/about' },
+                  { label: 'About Us', href: '/company' },
                   { label: 'Partners', href: '/company/partners' },
                   { label: 'Careers', href: '/company/careers' },
                   { label: 'Press', href: '/company/press' },

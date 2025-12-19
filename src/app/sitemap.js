@@ -46,7 +46,7 @@ export default function sitemap() {
     },
     
     {
-      url: `${baseUrl}/company/about`,
+      url: `${baseUrl}/company`,
       lastModified: new Date(),
       changeFrequency: 'monthly',
       priority: 0.8,

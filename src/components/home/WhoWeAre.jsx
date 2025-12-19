@@ -150,7 +150,7 @@ export default function WhoWeAre() {
 
               {/* CTA Button */}
               <Button
-                onClick={() => router.push('/company/about')}
+                onClick={() => router.push('/company')}
                 sx={{
                   background: `linear-gradient(135deg, ${PRIMARY_COLOR} 0%, ${PRIMARY_DARK} 100%)`,
                   color: 'white',

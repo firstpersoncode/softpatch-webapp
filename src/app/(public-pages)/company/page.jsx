@@ -136,7 +136,7 @@ export async function generateMetadata(_, parent) {
       'Discover our mission, vision, and the team behind ' +
       APP_NAME +
       '. Learn how we are transforming the hiring process for recruiters and job seekers worldwide.',
-    canonical: `${process.env.NEXT_PUBLIC_BASE_URL}/company/about`,
+    canonical: `${process.env.NEXT_PUBLIC_BASE_URL}/company`,
     openGraph: {
       images: [
         process.env.NEXT_PUBLIC_BASE_URL + '/logo.png',
@@ -166,7 +166,7 @@ export default function AboutPage() {
               <HeaderMenu
                 menu={[
                   { label: 'Home', href: '/' },
-                  { label: 'About Us', href: '/company/about' },
+                  { label: 'About Us', href: '/company' },
                   { label: 'Partners', href: '/company/partners' },
                   { label: 'Careers', href: '/company/careers' },
                   { label: 'Press', href: '/company/press' },
@@ -1052,6 +1052,375 @@ export default function AboutPage() {
                 </Card>
               </Grid>
             ))}
+          </Grid>
+        </Container>
+      </Box>
+
+      {/* Partnerships Section */}
+      <Box 
+        sx={{ 
+          py: { xs: 12, sm: 16 },
+          background: 'linear-gradient(180deg, #2d2d2dff 0%, #0a0a0a 100%)',
+          position: 'relative',
+        }}
+      >
+        <Container maxWidth='lg'>
+          <Grid container spacing={6} alignItems='center'>
+            <Grid size={{ xs: 12, md: 6 }}>
+              <Typography
+                variant='h2'
+                sx={{
+                  fontSize: { xs: '2.5rem', sm: '4rem' },
+                  fontWeight: 900,
+                  mb: 4,
+                  background: `linear-gradient(135deg, #ffffff 0%, ${PRIMARY_LIGHT} 100%)`,
+                  WebkitBackgroundClip: 'text',
+                  WebkitTextFillColor: 'transparent',
+                  backgroundClip: 'text',
+                }}
+              >
+                Partner With Us
+              </Typography>
+              <Typography
+                variant='h6'
+                sx={{
+                  color: 'rgba(255, 255, 255, 0.7)',
+                  lineHeight: 1.9,
+                  mb: 4,
+                  fontSize: { xs: '1.05rem', sm: '1.15rem' },
+                }}
+              >
+                Join our partner ecosystem and grow together. We collaborate with technology partners, resellers, and consultants to deliver exceptional value to our customers.
+              </Typography>
+              <Box
+                component='a'
+                href='/company/partners'
+                sx={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  background: `linear-gradient(135deg, ${PRIMARY_COLOR} 0%, ${PRIMARY_DARK} 100%)`,
+                  color: 'white',
+                  px: 5,
+                  py: 2.5,
+                  borderRadius: 50,
+                  fontWeight: 800,
+                  fontSize: '1.05rem',
+                  textDecoration: 'none',
+                  boxShadow: `0 15px 40px ${hexToRgba(PRIMARY_COLOR, 0.5)}`,
+                  transition: 'all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)',
+                  '&:hover': {
+                    transform: 'translateY(-5px) scale(1.05)',
+                    boxShadow: `0 25px 60px ${hexToRgba(PRIMARY_COLOR, 0.7)}`,
+                  },
+                }}
+              >
+                Explore Partnerships
+              </Box>
+            </Grid>
+            <Grid size={{ xs: 12, md: 6 }}>
+              <Box
+                sx={{
+                  background: `linear-gradient(135deg, ${hexToRgba(PRIMARY_COLOR, 0.08)} 0%, ${hexToRgba(PRIMARY_DARK, 0.05)} 100%)`,
+                  backdropFilter: 'blur(20px)',
+                  border: `2px solid ${hexToRgba(PRIMARY_COLOR, 0.2)}`,
+                  borderRadius: 5,
+                  p: 6,
+                  position: 'relative',
+                  overflow: 'hidden',
+                  transition: 'all 0.5s ease',
+                  '&:hover': {
+                    transform: 'translateY(-10px)',
+                    borderColor: `${hexToRgba(PRIMARY_COLOR, 0.6)}`,
+                    boxShadow: `0 25px 70px ${hexToRgba(PRIMARY_COLOR, 0.3)}`,
+                  },
+                }}
+              >
+                <Stack spacing={3}>
+                  {['Technology Integration', 'Reseller Programs', 'Consulting Services'].map((item, idx) => (
+                    <Box
+                      key={idx}
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 2,
+                      }}
+                    >
+                      <Box
+                        sx={{
+                          width: 50,
+                          height: 50,
+                          background: `linear-gradient(135deg, ${PRIMARY_COLOR} 0%, ${PRIMARY_LIGHT} 100%)`,
+                          borderRadius: 2,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          color: 'white',
+                          fontWeight: 900,
+                          fontSize: '1.25rem',
+                        }}
+                      >
+                        ✓
+                      </Box>
+                      <Typography
+                        sx={{
+                          color: 'white',
+                          fontSize: '1.1rem',
+                          fontWeight: 600,
+                        }}
+                      >
+                        {item}
+                      </Typography>
+                    </Box>
+                  ))}
+                </Stack>
+              </Box>
+            </Grid>
+          </Grid>
+        </Container>
+      </Box>
+
+      {/* Careers Section */}
+      <Box 
+        sx={{ 
+          py: { xs: 12, sm: 16 },
+          background: 'linear-gradient(180deg, #0a0a0a 0%, #2c2c2cff 100%)',
+          position: 'relative',
+        }}
+      >
+        <Container maxWidth='lg'>
+          <Grid container spacing={6} alignItems='center'>
+            <Grid size={{ xs: 12, md: 6 }} sx={{ order: { xs: 2, md: 1 } }}>
+              <Box
+                sx={{
+                  background: `linear-gradient(135deg, ${hexToRgba(PRIMARY_LIGHT, 0.08)} 0%, ${hexToRgba(PRIMARY_COLOR, 0.05)} 100%)`,
+                  backdropFilter: 'blur(20px)',
+                  border: `2px solid ${hexToRgba(PRIMARY_LIGHT, 0.2)}`,
+                  borderRadius: 5,
+                  p: 6,
+                  position: 'relative',
+                  overflow: 'hidden',
+                  transition: 'all 0.5s ease',
+                  '&:hover': {
+                    transform: 'translateY(-10px)',
+                    borderColor: `${hexToRgba(PRIMARY_LIGHT, 0.6)}`,
+                    boxShadow: `0 25px 70px ${hexToRgba(PRIMARY_LIGHT, 0.3)}`,
+                  },
+                }}
+              >
+                <Stack spacing={3}>
+                  {['Remote-First Culture', 'Growth Opportunities', 'Competitive Benefits'].map((item, idx) => (
+                    <Box
+                      key={idx}
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 2,
+                      }}
+                    >
+                      <Box
+                        sx={{
+                          width: 50,
+                          height: 50,
+                          background: `linear-gradient(135deg, ${PRIMARY_LIGHT} 0%, ${PRIMARY_COLOR} 100%)`,
+                          borderRadius: 2,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          color: 'white',
+                          fontWeight: 900,
+                          fontSize: '1.25rem',
+                        }}
+                      >
+                        ✓
+                      </Box>
+                      <Typography
+                        sx={{
+                          color: 'white',
+                          fontSize: '1.1rem',
+                          fontWeight: 600,
+                        }}
+                      >
+                        {item}
+                      </Typography>
+                    </Box>
+                  ))}
+                </Stack>
+              </Box>
+            </Grid>
+            <Grid size={{ xs: 12, md: 6 }} sx={{ order: { xs: 1, md: 2 } }}>
+              <Typography
+                variant='h2'
+                sx={{
+                  fontSize: { xs: '2.5rem', sm: '4rem' },
+                  fontWeight: 900,
+                  mb: 4,
+                  background: `linear-gradient(135deg, #ffffff 0%, ${PRIMARY_LIGHT} 100%)`,
+                  WebkitBackgroundClip: 'text',
+                  WebkitTextFillColor: 'transparent',
+                  backgroundClip: 'text',
+                }}
+              >
+                Join Our Team
+              </Typography>
+              <Typography
+                variant='h6'
+                sx={{
+                  color: 'rgba(255, 255, 255, 0.7)',
+                  lineHeight: 1.9,
+                  mb: 4,
+                  fontSize: { xs: '1.05rem', sm: '1.15rem' },
+                }}
+              >
+                We&apos;re always looking for talented individuals who are passionate about transforming the future of work. Explore exciting career opportunities and join our global team.
+              </Typography>
+              <Box
+                component='a'
+                href='/company/careers'
+                sx={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  background: `linear-gradient(135deg, ${PRIMARY_LIGHT} 0%, ${PRIMARY_COLOR} 100%)`,
+                  color: 'white',
+                  px: 5,
+                  py: 2.5,
+                  borderRadius: 50,
+                  fontWeight: 800,
+                  fontSize: '1.05rem',
+                  textDecoration: 'none',
+                  boxShadow: `0 15px 40px ${hexToRgba(PRIMARY_LIGHT, 0.5)}`,
+                  transition: 'all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)',
+                  '&:hover': {
+                    transform: 'translateY(-5px) scale(1.05)',
+                    boxShadow: `0 25px 60px ${hexToRgba(PRIMARY_LIGHT, 0.7)}`,
+                  },
+                }}
+              >
+                View Open Positions
+              </Box>
+            </Grid>
+          </Grid>
+        </Container>
+      </Box>
+
+      {/* Press Section */}
+      <Box 
+        sx={{ 
+          py: { xs: 12, sm: 16 },
+          background: 'linear-gradient(180deg, #2c2c2cff 0%, #161616ff 100%)',
+          position: 'relative',
+        }}
+      >
+        <Container maxWidth='lg'>
+          <Grid container spacing={6} alignItems='center'>
+            <Grid size={{ xs: 12, md: 6 }}>
+              <Typography
+                variant='h2'
+                sx={{
+                  fontSize: { xs: '2.5rem', sm: '4rem' },
+                  fontWeight: 900,
+                  mb: 4,
+                  background: `linear-gradient(135deg, #ffffff 0%, ${PRIMARY_COLOR} 100%)`,
+                  WebkitBackgroundClip: 'text',
+                  WebkitTextFillColor: 'transparent',
+                  backgroundClip: 'text',
+                }}
+              >
+                Press & Media
+              </Typography>
+              <Typography
+                variant='h6'
+                sx={{
+                  color: 'rgba(255, 255, 255, 0.7)',
+                  lineHeight: 1.9,
+                  mb: 4,
+                  fontSize: { xs: '1.05rem', sm: '1.15rem' },
+                }}
+              >
+                Get the latest news, press releases, and media resources. Learn about our milestones, product launches, and company updates.
+              </Typography>
+              <Box
+                component='a'
+                href='/company/press'
+                sx={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  background: `linear-gradient(135deg, ${PRIMARY_COLOR} 0%, ${PRIMARY_DARK} 100%)`,
+                  color: 'white',
+                  px: 5,
+                  py: 2.5,
+                  borderRadius: 50,
+                  fontWeight: 800,
+                  fontSize: '1.05rem',
+                  textDecoration: 'none',
+                  boxShadow: `0 15px 40px ${hexToRgba(PRIMARY_COLOR, 0.5)}`,
+                  transition: 'all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)',
+                  '&:hover': {
+                    transform: 'translateY(-5px) scale(1.05)',
+                    boxShadow: `0 25px 60px ${hexToRgba(PRIMARY_COLOR, 0.7)}`,
+                  },
+                }}
+              >
+                Visit Press Center
+              </Box>
+            </Grid>
+            <Grid size={{ xs: 12, md: 6 }}>
+              <Box
+                sx={{
+                  background: `linear-gradient(135deg, ${hexToRgba(PRIMARY_DARK, 0.08)} 0%, ${hexToRgba(PRIMARY_COLOR, 0.05)} 100%)`,
+                  backdropFilter: 'blur(20px)',
+                  border: `2px solid ${hexToRgba(PRIMARY_DARK, 0.2)}`,
+                  borderRadius: 5,
+                  p: 6,
+                  position: 'relative',
+                  overflow: 'hidden',
+                  transition: 'all 0.5s ease',
+                  '&:hover': {
+                    transform: 'translateY(-10px)',
+                    borderColor: `${hexToRgba(PRIMARY_DARK, 0.6)}`,
+                    boxShadow: `0 25px 70px ${hexToRgba(PRIMARY_DARK, 0.3)}`,
+                  },
+                }}
+              >
+                <Stack spacing={3}>
+                  {['Press Releases', 'Media Kit', 'Contact Press Team'].map((item, idx) => (
+                    <Box
+                      key={idx}
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 2,
+                      }}
+                    >
+                      <Box
+                        sx={{
+                          width: 50,
+                          height: 50,
+                          background: `linear-gradient(135deg, ${PRIMARY_DARK} 0%, ${PRIMARY_COLOR} 100%)`,
+                          borderRadius: 2,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          color: 'white',
+                          fontWeight: 900,
+                          fontSize: '1.25rem',
+                        }}
+                      >
+                        ✓
+                      </Box>
+                      <Typography
+                        sx={{
+                          color: 'white',
+                          fontSize: '1.1rem',
+                          fontWeight: 600,
+                        }}
+                      >
+                        {item}
+                      </Typography>
+                    </Box>
+                  ))}
+                </Stack>
+              </Box>
+            </Grid>
           </Grid>
         </Container>
       </Box>

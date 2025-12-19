@@ -10,7 +10,7 @@ export const FAQ = [
       {
         icon: <Business />,
         question: `What is ${APP_NAME}?`,
-        answer: `${APP_NAME} is a comprehensive talent matching platform that connects skilled professionals with companies looking for talent. We serve both recruiters and job seekers, providing tools for job postings, applications, assessments, and talent management. <a style='color: #0048ffff; text-decoration: underline;' href='/company/about'>Learn more about us.</a>`,
+        answer: `${APP_NAME} is a comprehensive talent matching platform that connects skilled professionals with companies looking for talent. We serve both recruiters and job seekers, providing tools for job postings, applications, assessments, and talent management. <a style='color: #0048ffff; text-decoration: underline;' href='/company'>Learn more about us.</a>`,
         color: '#4ecdc4',
       },
       {

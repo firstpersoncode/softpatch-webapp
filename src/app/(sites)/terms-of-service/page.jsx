@@ -14,6 +14,7 @@ import { APP_NAME } from '@/utils/constants';
 import Link from 'next/link';
 import HeaderMenu from '@/components/HeaderMenu';
 import { format } from 'date-fns';
+import ChatWindow from '@/components/home/ChatWindow';
 
 export async function generateMetadata(_, parent) {
   const previousImages = (await parent).openGraph?.images || [];
@@ -688,6 +689,7 @@ export default function TermsOfServicePage() {
       </Container>
 
       <Footer />
+      <ChatWindow autoOpen={false} />
     </Box>
   );
 }

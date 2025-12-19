@@ -4,6 +4,7 @@ import TopBar from '@/components/openings/TopBar';
 import JobList from '@/components/openings/JobList';
 import { countOpenings, getOpenings } from '@/services/opening';
 import { cache } from 'react';
+import ChatWindow from '@/components/home/ChatWindow';
 
 const withCacheGetOpenings = cache(getOpenings);
 const withCacheCountOpenings = cache(countOpenings)
@@ -60,6 +61,8 @@ export default async function Openings() {
         <TopBar />
         <JobList openings={openings} />
       </Box>
+
+      <ChatWindow autoOpen={false} />
     </Box>
   );
 }

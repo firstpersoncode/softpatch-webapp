@@ -29,21 +29,6 @@ import {
 import Link from 'next/link';
 import { APP_NAME } from '@/utils/constants';
 
-const faqItems = [
-  {
-    icon: <Schedule />,
-    title: 'How does the matching process work?',
-    color: '#4ecdc4',
-  },
-  {
-    icon: <AttachMoney />,
-    title: 'What are the pricing plans?',
-    color: '#ff6b6b',
-  },
-  { icon: <Security />, title: 'Is my data secure?', color: '#ffd93d' },
-  { icon: <Business />, title: 'How do I get started?', color: '#6c5ce7' },
-];
-
 const contactOptions = [
   {
     icon: <ChatBubbleOutline />,
@@ -75,7 +60,23 @@ const contactOptions = [
   },
 ];
 
-export default function ChatWindow() {
+export default function ChatWindow({
+  autoOpen = true,
+  faqItems = [
+    {
+      icon: <Schedule />,
+      title: 'How does the matching process work?',
+      color: '#4ecdc4',
+    },
+    {
+      icon: <AttachMoney />,
+      title: 'What are the pricing plans?',
+      color: '#ff6b6b',
+    },
+    { icon: <Security />, title: 'Is my data secure?', color: '#ffd93d' },
+    { icon: <Business />, title: 'How do I get started?', color: '#6c5ce7' },
+  ],
+}) {
   const [isOpen, setIsOpen] = useState(false);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
@@ -88,7 +89,7 @@ export default function ChatWindow() {
       if (!hasScrolled) {
         hasScrolled = true;
 
-        if (!isMobile) {
+        if (!isMobile && autoOpen) {
           timer = setTimeout(() => {
             setIsOpen(true);
           }, 5000);
@@ -104,7 +105,7 @@ export default function ChatWindow() {
       window.removeEventListener('scroll', handleScroll);
       if (timer) clearTimeout(timer);
     };
-  }, [isMobile]);
+  }, [isMobile, autoOpen]);
 
   const handleToggleChat = () => {
     setIsOpen(!isOpen);
@@ -133,7 +134,7 @@ export default function ChatWindow() {
             overflow: 'hidden',
             zIndex: 1300,
             bgcolor: 'rgba(0, 0, 0, 0.25)',
-            backdropFilter: 'blur(25px)',
+            backdropFilter: 'blur(10px)',
           }}
         >
           {/* Hero Banner */}
@@ -267,7 +268,7 @@ export default function ChatWindow() {
                     position: 'relative',
                     width: 10,
                     height: 10,
-                    mr: .5,
+                    mr: 0.5,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',

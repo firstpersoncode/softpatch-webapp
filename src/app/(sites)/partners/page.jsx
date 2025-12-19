@@ -8,6 +8,7 @@ import FeaturedPartners from '@/components/partners/FeaturedPartners';
 import PartnerApplicationForm from '@/components/partners/PartnerApplicationForm';
 import HeaderMenu from '@/components/HeaderMenu';
 import { APP_NAME } from '@/utils/constants';
+import ChatWindow from '@/components/home/ChatWindow';
 
 export async function generateMetadata(_, parent) {
   const previousImages = (await parent).openGraph?.images || [];
@@ -45,9 +46,9 @@ export default function PartnersPage() {
                 menu={[
                   { label: 'Home', href: '/' },
                   { label: 'About Us', href: '/about' },
+                  { label: 'Partners', href: '/partners' },
                   { label: 'Careers', href: '/careers' },
                   { label: 'Press', href: '/press' },
-                  { label: 'Partners', href: '/partners' },
                 ]}
               />
             }
@@ -61,6 +62,7 @@ export default function PartnersPage() {
       <PartnerTypes />
       <PartnerApplicationForm />
       <Footer />
+      <ChatWindow autoOpen={false} />
     </Box>
   );
 }

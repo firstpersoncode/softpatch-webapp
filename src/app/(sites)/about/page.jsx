@@ -20,6 +20,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/home/Footer';
 import { APP_NAME, THEME_PRIMARY_COLOR } from '@/utils/constants';
 import HeaderMenu from '@/components/HeaderMenu';
+import ChatWindow from '@/components/home/ChatWindow';
 
 // Helper function to convert hex to rgba
 const hexToRgba = (hex, alpha) => {
@@ -166,9 +167,9 @@ export default function AboutPage() {
                 menu={[
                   { label: 'Home', href: '/' },
                   { label: 'About Us', href: '/about' },
+                  { label: 'Partners', href: '/partners' },
                   { label: 'Careers', href: '/careers' },
                   { label: 'Press', href: '/press' },
-                  { label: 'Partners', href: '/partners' },
                 ]}
               />
             }
@@ -1239,6 +1240,7 @@ export default function AboutPage() {
       </Box>
 
       <Footer />
+      <ChatWindow autoOpen={false} />
     </Box>
   );
 }

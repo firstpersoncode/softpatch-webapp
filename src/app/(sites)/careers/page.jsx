@@ -6,6 +6,7 @@ import WhyJoinUs from '@/components/careers/WhyJoinUs';
 import CareersClient from '@/components/careers/CareersClient';
 import HeaderMenu from '@/components/HeaderMenu';
 import { APP_NAME } from '@/utils/constants';
+import ChatWindow from '@/components/home/ChatWindow';
 
 const jobs = [
   {
@@ -167,9 +168,9 @@ export default function CareersPage() {
                 menu={[
                   { label: 'Home', href: '/' },
                   { label: 'About Us', href: '/about' },
+                  { label: 'Partners', href: '/partners' },
                   { label: 'Careers', href: '/careers' },
                   { label: 'Press', href: '/press' },
-                  { label: 'Partners', href: '/partners' },
                 ]}
               />
             }
@@ -185,6 +186,7 @@ export default function CareersPage() {
       />
       <WhyJoinUs />
       <Footer />
+      <ChatWindow autoOpen={false} />
     </Box>
   );
 }

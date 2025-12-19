@@ -50,7 +50,7 @@ export default function WhoWeAre() {
       sx={{
         position: 'relative',
         py: { xs: 12, md: 16 },
-        background: '#000000',
+        background: '#242424ff',
         overflow: 'hidden',
         '&::before': {
           content: '""',

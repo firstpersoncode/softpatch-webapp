@@ -5,6 +5,7 @@ import AssessmentSection from '@/components/talent/landing/AssessmentSection';
 import JobSeekerBenefitsSection from '@/components/talent/landing/JobSeekerBenefitsSection';
 import ProfileMatchingSection from '@/components/talent/landing/ProfileMatchingSection';
 import { Box } from '@mui/material';
+import ChatWindow from '@/components/home/ChatWindow';
 
 export async function generateMetadata(_, parent) {
   const previousImages = (await parent).openGraph?.images || [];
@@ -41,6 +42,8 @@ export default function TalentPage() {
 
       {/* Footer */}
       <Footer />
+
+      <ChatWindow autoOpen={false} />
     </Box>
   );
 }

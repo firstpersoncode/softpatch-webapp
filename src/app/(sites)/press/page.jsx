@@ -8,6 +8,7 @@ import PressKit from '@/components/press/PressKit';
 import ContactSection from '@/components/press/ContactSection';
 import { APP_NAME } from '@/utils/constants';
 import HeaderMenu from '@/components/HeaderMenu';
+import ChatWindow from '@/components/home/ChatWindow';
 
 const pressReleases = [
   {
@@ -100,9 +101,9 @@ export default function PressPage() {
                 menu={[
                   { label: 'Home', href: '/' },
                   { label: 'About Us', href: '/about' },
+                  { label: 'Partners', href: '/partners' },
                   { label: 'Careers', href: '/careers' },
                   { label: 'Press', href: '/press' },
-                  { label: 'Partners', href: '/partners' },
                 ]}
               />
             }
@@ -129,6 +130,7 @@ export default function PressPage() {
       <PressKit />
       <ContactSection />
       <Footer />
+      <ChatWindow autoOpen={false} />
     </Box>
   );
 }

@@ -6,12 +6,16 @@ import {
   Grid,
   IconButton,
   Stack,
+  Accordion,
+  AccordionSummary,
+  AccordionDetails,
 } from '@mui/material';
 import {
   MailOutline,
   Instagram,
   Facebook,
   X,
+  ExpandMore,
 } from '@mui/icons-material';
 import Logo from '@/components/Logo';
 import { APP_NAME, THEME_PRIMARY_COLOR } from '@/utils/constants';
@@ -20,6 +24,7 @@ import Link from 'next/link';
 export default function Footer() {
   const footerLinks = {
     Platform: [
+      { label: 'Home', href: '/' },
       { label: 'Openings', href: '/openings' },
       { label: 'For Job Seekers', href: '/talent' },
       { label: 'For Recruiters', href: '/recruiter' },
@@ -32,9 +37,9 @@ export default function Footer() {
     ],
     Company: [
       { label: 'About Us', href: '/about' },
+      { label: 'Partners', href: '/partners' },
       { label: 'Careers', href: '/careers' },
       { label: 'Press', href: '/press' },
-      { label: 'Partners', href: '/partners' },
     ],
     Legal: [
       { label: 'Privacy Policy', href: '/privacy-policy' },
@@ -60,6 +65,7 @@ export default function Footer() {
                   mb: 3,
                   color: 'rgba(255,255,255,0.8)',
                   lineHeight: 1.6,
+                  textAlign: { xs: 'center', sm: 'left' },
                 }}
               >
                 The leading platform for sourcing, screening, and matching top
@@ -67,7 +73,11 @@ export default function Footer() {
                 verified skill assessments.
               </Typography>
 
-              <Stack direction='row' spacing={2}>
+              <Stack
+                direction='row'
+                spacing={2}
+                sx={{ justifyContent: { xs: 'center', sm: 'flex-start' } }}
+              >
                 <Link href={`mailto:${process.env.NEXT_PUBLIC_SUPPORT_EMAIL}`}>
                   <IconButton
                     sx={{
@@ -109,10 +119,7 @@ export default function Footer() {
                   </IconButton>
                 </Link>
 
-                <Link
-                  href='https://instagram.com'
-                  target='_blank'
-                >
+                <Link href='https://instagram.com' target='_blank'>
                   <IconButton
                     sx={{
                       bgcolor: 'rgba(255,255,255,0.1)',
@@ -129,9 +136,76 @@ export default function Footer() {
             </Box>
           </Grid>
 
-          {/* Footer Links */}
+          {/* Footer Links - Mobile Accordion */}
+          <Grid size={{ xs: 12 }} sx={{ display: { xs: 'block', md: 'none' } }}>
+            {Object.entries(footerLinks).map(([category, links], index) => (
+              <Accordion
+                key={category}
+                defaultExpanded={index === 0}
+                sx={{
+                  bgcolor: 'transparent',
+                  boxShadow: 'none',
+                  borderBottom: '1px solid rgba(255,255,255,0.1)',
+                  '&:before': {
+                    display: 'none',
+                  },
+                  '&:first-of-type': {
+                    borderTop: '1px solid rgba(255,255,255,0.1)',
+                  },
+                }}
+              >
+                <AccordionSummary
+                  expandIcon={<ExpandMore sx={{ color: 'white' }} />}
+                  sx={{
+                    px: 0,
+                    '& .MuiAccordionSummary-content': {
+                      my: 2,
+                    },
+                  }}
+                >
+                  <Typography
+                    variant='h6'
+                    sx={{
+                      fontWeight: 600,
+                      color: 'white',
+                    }}
+                  >
+                    {category}
+                  </Typography>
+                </AccordionSummary>
+                <AccordionDetails sx={{ px: 0, pb: 2 }}>
+                  <Stack spacing={1.5}>
+                    {links.map((link) => (
+                      <Link key={link.href} href={link.href}>
+                        <Typography
+                          variant='body2'
+                          sx={{
+                            color: 'rgba(255,255,255,0.7)',
+                            cursor: 'pointer',
+                            '&:hover': {
+                              color: 'white',
+                            },
+                            fontSize: '1rem',
+                            transition: 'color 0.2s ease',
+                          }}
+                        >
+                          {link.label}
+                        </Typography>
+                      </Link>
+                    ))}
+                  </Stack>
+                </AccordionDetails>
+              </Accordion>
+            ))}
+          </Grid>
+
+          {/* Footer Links - Desktop Grid */}
           {Object.entries(footerLinks).map(([category, links]) => (
-            <Grid size={{ xs: 12, sm: 6, md: 2 }} key={category}>
+            <Grid
+              size={{ xs: 12, sm: 6, md: 2 }}
+              key={category}
+              sx={{ display: { xs: 'none', md: 'block' } }}
+            >
               <Typography
                 variant='h6'
                 sx={{
@@ -170,7 +244,7 @@ export default function Footer() {
           sx={{
             mt: 6,
             pt: 6,
-            borderTop: '1px solid rgba(255,255,255,0.1)',
+            borderTop: { xs: 'none', sm: '1px solid rgba(255,255,255,0.1)' },
           }}
         >
           <Grid container spacing={4} alignItems='flex-end'>

@@ -13,6 +13,7 @@ import WhyChooseUsSection from '@/components/home/WhyChooseUsSection';
 import Footer from '@/components/home/Footer';
 import CaseStudiesClient from '@/components/case-studies/CaseStudiesClient';
 import HeaderMenu from '@/components/HeaderMenu';
+import ChatWindow from '@/components/home/ChatWindow';
 
 const caseStudies = [
   {
@@ -163,6 +164,7 @@ export default function CaseStudiesPage() {
 
       <WhyChooseUsSection />
       <Footer />
+      <ChatWindow autoOpen={false} />
     </Box>
   );
 }

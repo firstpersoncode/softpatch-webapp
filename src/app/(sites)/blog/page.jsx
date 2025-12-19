@@ -12,6 +12,7 @@ import BlogHero from '@/components/blog/BlogHero';
 import BlogClient from '@/components/blog/BlogClient';
 import HeaderMenu from '@/components/HeaderMenu';
 import { APP_NAME } from '@/utils/constants';
+import ChatWindow from '@/components/home/ChatWindow';
 
 const blogPosts = [
   {
@@ -201,6 +202,7 @@ export default function BlogPage() {
       <BlogHero />
       <BlogClient blogPosts={blogPosts} categories={categories} />
       <Footer />
+      <ChatWindow autoOpen={false} />
     </Box>
   );
 }

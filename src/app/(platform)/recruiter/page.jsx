@@ -1,3 +1,4 @@
+import ChatWindow from '@/components/home/ChatWindow';
 import Footer from '@/components/home/Footer';
 import WhyChooseUsSection from '@/components/home/WhyChooseUsSection';
 import AntiCheatingSection from '@/components/recruiter/landing/AntiCheatingSection';
@@ -41,6 +42,8 @@ export default function RecruiterPage() {
 
       {/* Footer */}
       <Footer />
+
+      <ChatWindow autoOpen={false} />
     </Box>
   );
 }

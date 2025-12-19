@@ -154,7 +154,7 @@ export default function AgencyGitHubPage() {
   if (!!user && !user.github_username) {
     return (
       <Container maxWidth='md' sx={{ pb: 4 }}>
-        <Header logoHref='/recruiter/profile/agency' />
+        <Header onBack={handleBack} logoHref='/recruiter/profile/agency' />
         <Box sx={{ textAlign: 'center', my: 10 }}>
           <Typography variant='h6' sx={{ mb: 2 }}>
             GitHub Authorization Required

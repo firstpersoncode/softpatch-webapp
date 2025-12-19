@@ -15,19 +15,18 @@ import {
   useMediaQuery,
   useTheme,
   Grow,
+  Collapse,
+  CardActionArea,
 } from '@mui/material';
 import {
   ChatBubbleOutline,
   Close,
   Email,
   HelpCenter,
-  Schedule,
-  AttachMoney,
-  Security,
-  Business,
 } from '@mui/icons-material';
 import Link from 'next/link';
 import { APP_NAME } from '@/utils/constants';
+import { FAQ } from '@/utils/faq';
 
 const contactOptions = [
   {
@@ -62,20 +61,7 @@ const contactOptions = [
 
 export default function ChatWindow({
   autoOpen = true,
-  faqItems = [
-    {
-      icon: <Schedule />,
-      title: 'How does the matching process work?',
-      color: '#4ecdc4',
-    },
-    {
-      icon: <AttachMoney />,
-      title: 'What are the pricing plans?',
-      color: '#ff6b6b',
-    },
-    { icon: <Security />, title: 'Is my data secure?', color: '#ffd93d' },
-    { icon: <Business />, title: 'How do I get started?', color: '#6c5ce7' },
-  ],
+  faqItems = FAQ.find((category) => category.id === 'general').questions,
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const theme = useTheme();
@@ -313,48 +299,7 @@ export default function ChatWindow({
             <Box sx={{ p: 2 }}>
               <Stack spacing={1}>
                 {faqItems.map((item, index) => (
-                  <Paper
-                    key={index}
-                    elevation={0}
-                    sx={{
-                      bgcolor: 'white',
-                      borderRadius: 2,
-                      cursor: 'pointer',
-                      transition: 'all 0.2s ease',
-                      border: '1px solid',
-                      borderColor: 'transparent',
-                      '&:hover': {
-                        borderColor: item.color,
-                        transform: 'translateX(4px)',
-                        boxShadow: `0 4px 12px ${item.color}30`,
-                      },
-                    }}
-                  >
-                    <Stack direction='row' spacing={2} alignItems='center'>
-                      <Box
-                        sx={{
-                          width: 40,
-                          height: 40,
-                          borderTopLeftRadius: 2,
-                          borderBottomLeftRadius: 2,
-                          bgcolor: `${item.color}15`,
-                          color: item.color,
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }}
-                      >
-                        {item.icon}
-                      </Box>
-                      <Typography
-                        variant='body2'
-                        fontWeight={500}
-                        sx={{ flex: 1 }}
-                      >
-                        {item.title}
-                      </Typography>
-                    </Stack>
-                  </Paper>
+                  <FaqItem key={index} item={item} />
                 ))}
               </Stack>
             </Box>
@@ -502,5 +447,63 @@ export default function ChatWindow({
         </Zoom>
       )}
     </>
+  );
+}
+
+function FaqItem({ item }) {
+  const [expanded, setExpanded] = useState(false);
+
+  const handleToggle = () => {
+    setExpanded(!expanded);
+  };
+
+  return (
+    <Box>
+      <Paper
+        elevation={0}
+        sx={{
+          bgcolor: 'white',
+          borderRadius: 2,
+          cursor: 'pointer',
+          transition: 'all 0.2s ease',
+          border: '1px solid',
+          borderColor: 'transparent',
+          '&:hover': {
+            borderColor: item.color,
+            transform: 'translateX(4px)',
+            boxShadow: `0 4px 12px ${item.color}30`,
+          },
+        }}
+      >
+        <CardActionArea onClick={handleToggle}>
+          <Stack direction='row' spacing={2} alignItems='center'>
+            <Box
+              sx={{
+                width: 40,
+                height: 40,
+                borderTopLeftRadius: 2,
+                borderBottomLeftRadius: 2,
+                bgcolor: `${item.color}15`,
+                color: item.color,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              {item.icon}
+            </Box>
+            <Typography variant='body2' fontWeight={500} sx={{ flex: 1 }}>
+              {item.question}
+            </Typography>
+          </Stack>
+        </CardActionArea>
+      </Paper>
+
+      <Collapse in={expanded} timeout='auto' unmountOnExit>
+        <Box sx={{ mt: -1, px: 5, py: 2, bgcolor: 'rgba(255, 255, 255, 0.8)', borderRadius: 2 }}>
+          <Typography variant='body2' color='text.secondary' dangerouslySetInnerHTML={{ __html: item.answer }} />
+        </Box>
+      </Collapse>
+    </Box>
   );
 }

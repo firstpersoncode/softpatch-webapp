@@ -136,7 +136,7 @@ export async function generateMetadata(_, parent) {
       'Discover our mission, vision, and the team behind ' +
       APP_NAME +
       '. Learn how we are transforming the hiring process for recruiters and job seekers worldwide.',
-    canonical: `${process.env.NEXT_PUBLIC_BASE_URL}/about`,
+    canonical: `${process.env.NEXT_PUBLIC_BASE_URL}/company/about`,
     openGraph: {
       images: [
         process.env.NEXT_PUBLIC_BASE_URL + '/logo.png',
@@ -166,10 +166,10 @@ export default function AboutPage() {
               <HeaderMenu
                 menu={[
                   { label: 'Home', href: '/' },
-                  { label: 'About Us', href: '/about' },
-                  { label: 'Partners', href: '/partners' },
-                  { label: 'Careers', href: '/careers' },
-                  { label: 'Press', href: '/press' },
+                  { label: 'About Us', href: '/company/about' },
+                  { label: 'Partners', href: '/company/partners' },
+                  { label: 'Careers', href: '/company/careers' },
+                  { label: 'Press', href: '/company/press' },
                 ]}
               />
             }

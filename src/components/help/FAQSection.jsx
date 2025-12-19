@@ -54,9 +54,8 @@ export default function FAQSection({ categories }) {
                       color: 'text.secondary',
                       lineHeight: 1.7,
                     }}
-                  >
-                    {faq.answer}
-                  </Typography>
+                    dangerouslySetInnerHTML={{ __html: faq.answer }}
+                  />
                 </AccordionDetails>
               </Accordion>
             ))}

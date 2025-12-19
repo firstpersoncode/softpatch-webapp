@@ -36,15 +36,15 @@ export default function Footer() {
       // { label: 'API Documentation', href: '/api-docs' },
     ],
     Company: [
-      { label: 'About Us', href: '/about' },
-      { label: 'Partners', href: '/partners' },
-      { label: 'Careers', href: '/careers' },
-      { label: 'Press', href: '/press' },
+      { label: 'About Us', href: '/company/about' },
+      { label: 'Partners', href: '/company/partners' },
+      { label: 'Careers', href: '/company/careers' },
+      { label: 'Press', href: '/company/press' },
     ],
     Legal: [
-      { label: 'Privacy Policy', href: '/privacy-policy' },
-      { label: 'Terms of Service', href: '/terms-of-service' },
-      { label: 'GDPR', href: '/gdpr' },
+      { label: 'Privacy Policy', href: '/legal/privacy-policy' },
+      { label: 'Terms of Service', href: '/legal/terms-of-service' },
+      { label: 'GDPR', href: '/legal/gdpr' },
     ],
   };
 

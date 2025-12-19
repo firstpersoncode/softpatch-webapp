@@ -24,7 +24,7 @@ export async function generateMetadata(_, parent) {
       'Read the terms of service and learn about your rights and responsibilities when using ' +
       APP_NAME +
       '.',
-    canonical: `${process.env.NEXT_PUBLIC_BASE_URL}/terms-of-service`,
+    canonical: `${process.env.NEXT_PUBLIC_BASE_URL}/legal/terms-of-service`,
     openGraph: {
       images: [
         process.env.NEXT_PUBLIC_BASE_URL + '/logo.png',
@@ -54,9 +54,9 @@ export default function TermsOfServicePage() {
               <HeaderMenu
                 menu={[
                   { label: 'Home', href: '/' },
-                  { label: 'Privacy Policy', href: '/privacy-policy' },
-                  { label: 'Terms of Service', href: '/terms-of-service' },
-                  { label: 'GDPR', href: '/gdpr' },
+                  { label: 'Privacy Policy', href: '/legal/privacy-policy' },
+                  { label: 'Terms of Service', href: '/legal/terms-of-service' },
+                  { label: 'GDPR', href: '/legal/gdpr' },
                 ]}
               />
             }

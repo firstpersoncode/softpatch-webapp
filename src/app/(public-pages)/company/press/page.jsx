@@ -70,7 +70,7 @@ export async function generateMetadata(_, parent) {
       'Latest press releases, media coverage, and resources for ' +
       APP_NAME +
       '.',
-    canonical: `${process.env.NEXT_PUBLIC_BASE_URL}/press`,
+    canonical: `${process.env.NEXT_PUBLIC_BASE_URL}/company/press`,
     openGraph: {
       images: [
         process.env.NEXT_PUBLIC_BASE_URL + '/logo.png',
@@ -100,10 +100,10 @@ export default function PressPage() {
               <HeaderMenu
                 menu={[
                   { label: 'Home', href: '/' },
-                  { label: 'About Us', href: '/about' },
-                  { label: 'Partners', href: '/partners' },
-                  { label: 'Careers', href: '/careers' },
-                  { label: 'Press', href: '/press' },
+                  { label: 'About Us', href: '/company/about' },
+                  { label: 'Partners', href: '/company/partners' },
+                  { label: 'Careers', href: '/company/careers' },
+                  { label: 'Press', href: '/company/press' },
                 ]}
               />
             }

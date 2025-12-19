@@ -317,7 +317,7 @@ export default function PartnersSection() {
             </Typography>
           </Box>
 
-          <Link href='/partners' style={{ textDecoration: 'none' }}>
+          <Link href='/company/partners' style={{ textDecoration: 'none' }}>
             <Button
               variant='contained'
               size='large'

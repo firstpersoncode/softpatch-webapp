@@ -24,7 +24,7 @@ export async function generateMetadata(_, parent) {
       'Read the privacy policy and learn how ' +
       APP_NAME +
       ' protects your personal information.',
-    canonical: `${process.env.NEXT_PUBLIC_BASE_URL}/privacy-policy`,
+    canonical: `${process.env.NEXT_PUBLIC_BASE_URL}/legal/privacy-policy`,
     openGraph: {
       images: [
         process.env.NEXT_PUBLIC_BASE_URL + '/logo.png',
@@ -54,9 +54,9 @@ export default function PrivacyPolicyPage() {
               <HeaderMenu
                 menu={[
                   { label: 'Home', href: '/' },
-                  { label: 'Privacy Policy', href: '/privacy-policy' },
-                  { label: 'Terms of Service', href: '/terms-of-service' },
-                  { label: 'GDPR', href: '/gdpr' },
+                  { label: 'Privacy Policy', href: '/legal/privacy-policy' },
+                  { label: 'Terms of Service', href: '/legal/terms-of-service' },
+                  { label: 'GDPR', href: '/legal/gdpr' },
                 ]}
               />
             }

@@ -15,7 +15,7 @@ export async function generateMetadata(_, parent) {
   return {
     title: 'Partners - Partnership Opportunities with ' + APP_NAME,
     description: 'Explore partnership opportunities with ' + APP_NAME + ' to enhance your offerings and reach a wider audience.',
-    canonical: `${process.env.NEXT_PUBLIC_BASE_URL}/partners`,
+    canonical: `${process.env.NEXT_PUBLIC_BASE_URL}/company/partners`,
     openGraph: {
       images: [
         process.env.NEXT_PUBLIC_BASE_URL + '/logo.png',
@@ -45,10 +45,10 @@ export default function PartnersPage() {
               <HeaderMenu
                 menu={[
                   { label: 'Home', href: '/' },
-                  { label: 'About Us', href: '/about' },
-                  { label: 'Partners', href: '/partners' },
-                  { label: 'Careers', href: '/careers' },
-                  { label: 'Press', href: '/press' },
+                  { label: 'About Us', href: '/company/about' },
+                  { label: 'Partners', href: '/company/partners' },
+                  { label: 'Careers', href: '/company/careers' },
+                  { label: 'Press', href: '/company/press' },
                 ]}
               />
             }

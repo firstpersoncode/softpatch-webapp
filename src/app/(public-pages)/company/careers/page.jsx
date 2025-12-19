@@ -137,7 +137,7 @@ export async function generateMetadata(_, parent) {
   return {
     title: 'Careers - Join the Team at ' + APP_NAME,
     description: 'Explore exciting career opportunities and join the team at ' + APP_NAME + '. Find your next role and help us transform the hiring process.',
-    canonical: `${process.env.NEXT_PUBLIC_BASE_URL}/careers`,
+    canonical: `${process.env.NEXT_PUBLIC_BASE_URL}/company/careers`,
     openGraph: {
       images: [
         process.env.NEXT_PUBLIC_BASE_URL + '/logo.png',
@@ -167,10 +167,10 @@ export default function CareersPage() {
               <HeaderMenu
                 menu={[
                   { label: 'Home', href: '/' },
-                  { label: 'About Us', href: '/about' },
-                  { label: 'Partners', href: '/partners' },
-                  { label: 'Careers', href: '/careers' },
-                  { label: 'Press', href: '/press' },
+                  { label: 'About Us', href: '/company/about' },
+                  { label: 'Partners', href: '/company/partners' },
+                  { label: 'Careers', href: '/company/careers' },
+                  { label: 'Press', href: '/company/press' },
                 ]}
               />
             }
@@ -180,7 +180,7 @@ export default function CareersPage() {
 
       <HeroSection />
       <CareersClient
-        jobs={jobs}
+        jobs={[]}
         departments={departments}
         locations={locations}
       />

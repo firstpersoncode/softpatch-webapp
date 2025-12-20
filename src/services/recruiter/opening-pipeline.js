@@ -331,10 +331,16 @@ export const useUpdateCandidateStatus = (id) => {
     mutationFn: async ({ candidateId, status }) => {
       return updateCandidateStatus(id, candidateId, status);
     },
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({
         queryKey: ['recruiter', 'opening-pipeline', id, 'candidates'],
       });
+      if (variables.status === 'rejected') {
+        queryClient.invalidateQueries({
+        queryKey: ['recruiter', 'opening', 'list'],
+      });
+      }
+      
     },
   });
 };

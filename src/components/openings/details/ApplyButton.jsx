@@ -35,7 +35,9 @@ export default function ApplyButton({ job }) {
     if (!talent || !opening) return false;
 
     return opening.pipelines.some((p) =>
-      p.candidates.some((c) => c.talent.id === talent.id)
+      p.candidates.some(
+        (c) => c.talent.id === talent.id && c.status !== 'rejected'
+      )
     );
   }, [talent, opening]);
 

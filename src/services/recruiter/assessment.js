@@ -98,7 +98,7 @@ async function getAssessmentById(id) {
 
 export const useGetAssessmentById = ({ enabled, id }) => {
   return useQuery({
-    queryKey: ['recruiter', 'assessments', id],
+    queryKey: ['recruiter', 'assessments', 'detail', id],
     queryFn: async () => {
       return getAssessmentById(id);
     },
@@ -202,7 +202,7 @@ export const useUpdateAssessment = () => {
         queryKey: ['recruiter', 'agency', 'labels'],
       });
       queryClient.invalidateQueries({
-        queryKey: ['recruiter', 'assessments', variables.id],
+        queryKey: ['recruiter', 'assessments', 'detail', variables.id],
       });
     },
   });
@@ -227,7 +227,7 @@ export const useDeleteAssessment = () => {
         queryKey: ['recruiter', 'assessments', 'list'],
       });
       queryClient.removeQueries({
-        queryKey: ['recruiter', 'assessments', id],
+        queryKey: ['recruiter', 'assessments', 'detail', id],
       });
     },
   });

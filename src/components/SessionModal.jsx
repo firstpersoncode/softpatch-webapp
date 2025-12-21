@@ -6,9 +6,13 @@ import {
   AlertTitle,
   Box,
   Button,
+  Checkbox,
   Dialog,
   DialogContent,
   Divider,
+  FormControl,
+  FormControlLabel,
+  FormLabel,
   IconButton,
   Stack,
   TextField,
@@ -49,6 +53,7 @@ export default function SessionModal({
   const [cvisible, setCVisible] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
+  const [agreed, setAgreed] = useState(false);
   const router = useRouter();
 
   const signin = useSignIn();
@@ -207,7 +212,7 @@ export default function SessionModal({
             </Box>
           )}
 
-          {forRole !== 'recruiter' && (
+          {forRole !== 'recruiter' ? (
             <>
               <TextField
                 fullWidth
@@ -298,13 +303,16 @@ export default function SessionModal({
                 }}
               />
 
+              <Consent agreed={agreed} setAgreed={setAgreed} />
+
               <Button
                 fullWidth
                 size='large'
                 variant='contained'
                 onClick={handleSignIn}
-                disabled={submitting}
+                disabled={!agreed || submitting}
                 sx={{
+                  mt: 3,
                   textTransform: 'none',
                   py: 1.5,
                   fontWeight: 600,
@@ -325,23 +333,25 @@ export default function SessionModal({
                 {submitting ? 'Signing In...' : 'Sign In'}
               </Button>
 
-              <Divider sx={{ my: 4 }}>Or</Divider>
+              <Divider sx={{ mt: 3 }}>Or</Divider>
             </>
+          ) : (
+            <Consent agreed={agreed} setAgreed={setAgreed} />
           )}
 
           <Button
             fullWidth
-            disabled={submitting}
+            disabled={!agreed || submitting}
             onClick={handleSignInGoogle}
             startIcon={<Google />}
             size='large'
             sx={{
-              my: 3,
               textTransform: 'none',
+              mt: 3,
               py: 1.25,
               fontWeight: 600,
               borderRadius: 1.5,
-              backgroundColor: '#4787f5',
+              backgroundColor: !agreed || submitting ? 'grey' : '#4787f5',
               color: 'white',
               boxShadow: (theme) =>
                 `0 4px 12px ${theme.palette.primary.main}40`,
@@ -626,12 +636,14 @@ export default function SessionModal({
             </Typography>
           )}
 
+          <Consent agreed={agreed} setAgreed={setAgreed} />
+
           <Button
             fullWidth
             size='large'
             variant='contained'
             onClick={handleSignUp}
-            disabled={submitting}
+            disabled={!agreed || submitting}
             sx={{
               textTransform: 'none',
               py: 1.5,
@@ -658,6 +670,7 @@ export default function SessionModal({
   }, [
     mode,
     header,
+    forRole,
     form.email,
     form.password,
     form.cpassword,
@@ -665,10 +678,10 @@ export default function SessionModal({
     errors.password,
     errors.cpassword,
     visible,
+    agreed,
     handleSignIn,
     submitting,
     handleSignInGoogle,
-    // handleSignInLinkedIn,
     error,
     onClose,
     cvisible,
@@ -715,5 +728,62 @@ export default function SessionModal({
         {dialogForm}
       </Dialog>
     </>
+  );
+}
+
+function Consent({ agreed, setAgreed }) {
+  return (
+    <Stack direction='row' sx={{ justifyContent: 'center' }}>
+      <FormControlLabel
+        value='bottom'
+        control={
+          <Checkbox
+            checked={agreed}
+            onChange={(e) => setAgreed(e.target.checked)}
+          />
+        }
+        label={
+          <Typography variant='body2'>
+            I have read and agree to the{' '}
+            <Link
+              href='/legal/privacy-policy'
+              target='_blank'
+              rel='noopener noreferrer'
+            >
+              <Typography
+                variant='body2'
+                component='span'
+                sx={{
+                  textDecoration: 'underline',
+                  cursor: 'pointer',
+                  color: 'primary.main',
+                }}
+              >
+                Privacy Policy
+              </Typography>
+            </Link>{' '}
+            and{' '}
+            <Link
+              href='/legal/terms-of-service'
+              target='_blank'
+              rel='noopener noreferrer'
+            >
+              <Typography
+                variant='body2'
+                component='span'
+                sx={{
+                  textDecoration: 'underline',
+                  cursor: 'pointer',
+                  color: 'primary.main',
+                }}
+              >
+                Terms of Service
+              </Typography>
+            </Link>
+          </Typography>
+        }
+        labelPlacement='right'
+      />
+    </Stack>
   );
 }

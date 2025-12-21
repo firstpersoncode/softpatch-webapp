@@ -646,6 +646,7 @@ export default function SessionModal({
             disabled={!agreed || submitting}
             sx={{
               textTransform: 'none',
+              mt: 3,
               py: 1.5,
               fontWeight: 600,
               borderRadius: 1.5,

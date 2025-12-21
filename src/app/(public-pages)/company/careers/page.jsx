@@ -7,6 +7,7 @@ import CareersClient from '@/components/careers/CareersClient';
 import HeaderMenu from '@/components/HeaderMenu';
 import { APP_NAME } from '@/utils/constants';
 import ChatWindow from '@/components/home/ChatWindow';
+import HelpCenterSection from '@/components/home/HelpCenterSection';
 
 const jobs = [
   {
@@ -185,6 +186,7 @@ export default function CareersPage() {
         locations={locations}
       />
       <WhyJoinUs />
+      <HelpCenterSection />
       <Footer />
       <ChatWindow autoOpen={false} />
     </Box>

@@ -2,11 +2,12 @@ import { Box } from '@mui/material';
 import HeroSection from '@/components/home/HeroSection';
 import StatsSection from '@/components/home/StatsSection';
 import PartnersSection from '@/components/home/PartnersSection';
-import DualPlatformSection from '@/components/home/DualPlatformSection';
+// import DualPlatformSection from '@/components/home/DualPlatformSection';
 import ReviewsSection from '@/components/home/ReviewsSection';
 import WhyChooseUsSection from '@/components/home/WhyChooseUsSection';
 import Footer from '@/components/home/Footer';
 import WhoWeAre from '@/components/home/WhoWeAre';
+import HelpCenterSection from '@/components/home/HelpCenterSection';
 
 export default function Home() {
   return (
@@ -18,7 +19,7 @@ export default function Home() {
       <StatsSection />
 
       {/* Dual User Platform Section */}
-      <DualPlatformSection />
+      {/* <DualPlatformSection /> */}
 
       <WhoWeAre />
 
@@ -30,6 +31,9 @@ export default function Home() {
 
       {/* Why Choose Us Section */}
       <WhyChooseUsSection />
+
+      {/* Help Center Section */}
+      <HelpCenterSection />
 
       {/* Footer */}
       <Footer />

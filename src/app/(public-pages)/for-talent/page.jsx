@@ -6,6 +6,7 @@ import JobSeekerBenefitsSection from '@/components/talent/landing/JobSeekerBenef
 import ProfileMatchingSection from '@/components/talent/landing/ProfileMatchingSection';
 import { Box } from '@mui/material';
 import ChatWindow from '@/components/home/ChatWindow';
+import HelpCenterSection from '@/components/home/HelpCenterSection';
 
 export async function generateMetadata(_, parent) {
   const previousImages = (await parent).openGraph?.images || [];
@@ -39,6 +40,8 @@ export default function TalentPage() {
 
       {/* Why Choose Us Section */}
       <WhyChooseUsSection talentActionHref='/openings' />
+
+      <HelpCenterSection />
 
       {/* Footer */}
       <Footer />

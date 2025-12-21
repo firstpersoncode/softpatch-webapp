@@ -97,7 +97,7 @@ export default function HeroSection() {
             height: '200px',
             borderRadius: '50%',
             background: 'white',
-            animation: 'float 8s ease-in-out infinite reverse',
+            animation: 'float 7s ease-in-out infinite reverse',
           },
         }}
       />
@@ -114,7 +114,7 @@ export default function HeroSection() {
           }}
         >
           <Logo textColor='white' />
-          <Stack
+          {/* <Stack
             spacing={3}
             direction='row'
             sx={{
@@ -175,11 +175,11 @@ export default function HeroSection() {
                 I&apos;m Hiring
               </Button>
             </Link>
-          </Stack>
+          </Stack> */}
         </Box>
 
         <Grid container spacing={4} alignItems='center'>
-          <Grid size={{ xs: 12, md: 7 }}>
+          <Grid size={{ xs: 12, md: 8 }}>
             <Typography
               variant='h2'
               sx={{
@@ -265,13 +265,14 @@ export default function HeroSection() {
             </Box>
           </Grid>
 
-          <Grid size={{ xs: 12, md: 5 }}>
+          <Grid size={{ xs: 12, md: 4 }}>
             <Box
               sx={{
                 position: 'relative',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
+                display: { xs: 'none', md: 'block' },
               }}
             >
               {/* Placeholder for Hero Illustration */}
@@ -304,7 +305,7 @@ export default function HeroSection() {
                     animation: 'float 10s ease-in-out infinite',
                   }}
                 />
-                <Image
+                {/* <Image
                   src='/images/home-1.png'
                   alt='Hero Illustration'
                   // layout='fill'
@@ -315,7 +316,7 @@ export default function HeroSection() {
                   }}
                   width={520}
                   height={520}
-                />
+                /> */}
                 {/* <Typography variant='h4' sx={{ color: 'white', opacity: 0.7 }}>
                   🚀 Hero Illustration
                 </Typography> */}

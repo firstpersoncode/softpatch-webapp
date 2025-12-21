@@ -15,6 +15,7 @@ import Link from 'next/link';
 import HeaderMenu from '@/components/HeaderMenu';
 import { format } from 'date-fns';
 import ChatWindow from '@/components/home/ChatWindow';
+import HelpCenterSection from '@/components/home/HelpCenterSection';
 
 export async function generateMetadata(_, parent) {
   const previousImages = (await parent).openGraph?.images || [];
@@ -100,7 +101,7 @@ export default function TermsOfServicePage() {
       </Box>
 
       {/* Content */}
-      <Container maxWidth='md' sx={{ pb: 10 }}>
+      <Container maxWidth='lg' sx={{ pb: 10 }}>
         <Box
           sx={{
             bgcolor: 'white',
@@ -686,8 +687,10 @@ export default function TermsOfServicePage() {
             </Box>
           </Stack>
         </Box>
+
       </Container>
 
+      <HelpCenterSection />
       <Footer />
       <ChatWindow autoOpen={false} />
     </Box>

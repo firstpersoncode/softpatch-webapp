@@ -9,6 +9,7 @@ import PartnerApplicationForm from '@/components/partners/PartnerApplicationForm
 import HeaderMenu from '@/components/HeaderMenu';
 import { APP_NAME } from '@/utils/constants';
 import ChatWindow from '@/components/home/ChatWindow';
+import HelpCenterSection from '@/components/home/HelpCenterSection';
 
 export async function generateMetadata(_, parent) {
   const previousImages = (await parent).openGraph?.images || [];
@@ -61,6 +62,7 @@ export default function PartnersPage() {
       <PartnerBenefits />
       <PartnerTypes />
       <PartnerApplicationForm />
+      <HelpCenterSection />
       <Footer />
       <ChatWindow autoOpen={false} />
     </Box>

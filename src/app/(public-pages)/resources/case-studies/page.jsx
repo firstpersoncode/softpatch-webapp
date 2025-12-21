@@ -14,6 +14,7 @@ import Footer from '@/components/home/Footer';
 import CaseStudiesClient from '@/components/case-studies/CaseStudiesClient';
 import HeaderMenu from '@/components/HeaderMenu';
 import ChatWindow from '@/components/home/ChatWindow';
+import HelpCenterSection from '@/components/home/HelpCenterSection';
 
 const caseStudies = [
   {
@@ -161,8 +162,7 @@ export default function CaseStudiesPage() {
       </Box>
 
       <CaseStudiesClient caseStudies={caseStudies} allTags={allTags} />
-
-      <WhyChooseUsSection />
+      <HelpCenterSection />
       <Footer />
       <ChatWindow autoOpen={false} />
     </Box>

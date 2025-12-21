@@ -9,6 +9,7 @@ import ContactSection from '@/components/press/ContactSection';
 import { APP_NAME } from '@/utils/constants';
 import HeaderMenu from '@/components/HeaderMenu';
 import ChatWindow from '@/components/home/ChatWindow';
+import HelpCenterSection from '@/components/home/HelpCenterSection';
 
 const pressReleases = [
   {
@@ -129,6 +130,7 @@ export default function PressPage() {
       <MediaCoverage />
       <PressKit />
       <ContactSection />
+      <HelpCenterSection />
       <Footer />
       <ChatWindow autoOpen={false} />
     </Box>

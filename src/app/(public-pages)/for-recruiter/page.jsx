@@ -1,5 +1,6 @@
 import ChatWindow from '@/components/home/ChatWindow';
 import Footer from '@/components/home/Footer';
+import HelpCenterSection from '@/components/home/HelpCenterSection';
 import WhyChooseUsSection from '@/components/home/WhyChooseUsSection';
 import AntiCheatingSection from '@/components/recruiter/landing/AntiCheatingSection';
 import AutomatedHiringSection from '@/components/recruiter/landing/AutomatedHiringSection';
@@ -39,6 +40,8 @@ export default function RecruiterPage() {
 
       {/* Why Choose Us Section */}
       <WhyChooseUsSection recruiterActionHref='/recruiter/home' />
+
+      <HelpCenterSection />
 
       {/* Footer */}
       <Footer />

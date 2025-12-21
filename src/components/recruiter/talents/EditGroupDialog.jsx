@@ -63,7 +63,7 @@ export default function EditGroupDialog({ open, group, onClose }) {
       });
       onClose();
     } catch (err) {
-      const errorMessage = err.response?.data || err.data || err.message || err;
+      const errorMessage = err.response?.data?.message || err.data?.message || err.message || err;
       // enqueueSnackbar(errorMessage, { variant: 'error' });
       console.error(errorMessage);
     } finally {
@@ -101,7 +101,7 @@ export default function EditGroupDialog({ open, group, onClose }) {
         id='edit-group-dialog'
         open={open}
         onClose={onClose}
-        maxWidth='md'
+        maxWidth='sm'
         fullWidth
         PaperProps={{
           elevation: 2,

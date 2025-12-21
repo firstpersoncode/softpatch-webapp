@@ -72,7 +72,7 @@ export default function TalentGroupDialog({ open, onClose, onSubmit, group }) {
       onClose();
       onSubmit();
     } catch (err) {
-      const errorMessage = err.response?.data || err.data || err.message || err;
+      const errorMessage = err.response?.data?.message || err.data?.message || err.message || err;
       console.error(errorMessage);
     } finally {
       setSubmitting(false);

@@ -104,7 +104,7 @@ export default function TalentDetails({ talent }) {
           </Typography>
         </Grid>
 
-         <Grid size={{ xs: 12, md: 6 }}>
+        <Grid size={{ xs: 12, md: 6 }}>
           <Typography
             variant='caption'
             color='text.secondary'
@@ -147,7 +147,9 @@ export default function TalentDetails({ talent }) {
           >
             Nationality
           </Typography>
-          <Typography variant='body1'>{profile.nationality || 'N/A'}</Typography>
+          <Typography variant='body1'>
+            {profile.nationality || 'N/A'}
+          </Typography>
         </Grid>
 
         <Grid size={{ xs: 12, md: 6 }}>
@@ -289,6 +291,20 @@ export default function TalentDetails({ talent }) {
                   <Typography variant='subtitle1' fontWeight={600}>
                     {project.name}
                   </Typography>
+                  {project.link && (
+                    <Link href={project.link} target='_blank' rel='noopener noreferrer'>
+                      <Typography
+                        variant='caption'
+                        sx={{
+                          textDecoration: 'underline',
+                          color: 'primary.main',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {project.link}
+                      </Typography>
+                    </Link>
+                  )}
                   <Typography variant='body2' color='text.secondary'>
                     {project.start_year}
                     {project.end_year ? ` - ${project.end_year}` : ' - Present'}

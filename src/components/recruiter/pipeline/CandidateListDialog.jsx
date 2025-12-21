@@ -103,7 +103,7 @@ export default function CandidateListDialog({ open, onClose }) {
       setSubmitting(true);
       await acceptCandidatesPipeline.mutateAsync(selectedCandidates);
     } catch (error) {
-      const errorMessage = err.response?.data || err.data || err.message || err;
+      const errorMessage = err.response?.data?.message || err.data?.message || err.message || err;
       console.error(errorMessage);
     } finally {
       setSubmitting(false);
@@ -115,7 +115,7 @@ export default function CandidateListDialog({ open, onClose }) {
       setSubmitting(true);
       await rejectCandidatesPipeline.mutateAsync(selectedCandidates);
     } catch (error) {
-      const errorMessage = err.response?.data || err.data || err.message || err;
+      const errorMessage = err.response?.data?.message || err.data?.message || err.message || err;
       console.error(errorMessage);
     } finally {
       setSubmitting(false);

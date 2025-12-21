@@ -4,16 +4,19 @@ import Header from '@/components/Header';
 import AssessmentTable from '@/components/recruiter/assessment/AssessmentTable';
 import { useGlobalProvider } from '@/providers/GlobalProvider';
 import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
-import { Button, Container, Stack, Typography } from '@mui/material';
+import { signInGithub } from '@/services/session';
+import { GitHub } from '@mui/icons-material';
+import { Box, Button, Container, Stack, Typography } from '@mui/material';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect } from 'react';
 
 export default function AssessmentsPage() {
   const {
-    session: { createCheckSession },
+    session: { user, createCheckSession },
   } = useGlobalProvider();
 
   const {
+    entity: { data: entity },
     assessment: { setIsReady },
   } = useRecruiterProvider();
 
@@ -46,6 +49,58 @@ export default function AssessmentsPage() {
       setIsReady(false);
     };
   }, [setIsReady]);
+
+  if (!user?.github_username) {
+    return (
+      <Container maxWidth='md' sx={{ pb: 4 }}>
+        <Header logoHref='/recruiter/home' onBack={handleBack} />
+        <Box sx={{ textAlign: 'center', my: 10 }}>
+          <Typography variant='h6' sx={{ mb: 2 }}>
+            GitHub Authorization Required
+          </Typography>
+          <Typography sx={{ mb: 3 }}>
+            Please authorize your GitHub account first before creating
+            assessments.
+          </Typography>
+          <Button
+            variant='contained'
+            sx={{
+              px: 3,
+              py: 1,
+              textTransform: 'none',
+              bgcolor: '#292d30',
+              '&:hover': { bgcolor: '#1f2224' },
+            }}
+            onClick={() => signInGithub('recruiter')}
+            startIcon={<GitHub />}
+          >
+            Authorize GitHub
+          </Button>
+        </Box>
+      </Container>
+    );
+  }
+
+  if (!entity?.agency?.github_org_slug) {
+    return (
+      <Container maxWidth='md' sx={{ pb: 4 }}>
+        <Header logoHref='/recruiter/home' onBack={handleBack} />
+        <Box sx={{ textAlign: 'center', my: 10 }}>
+          <Typography variant='h6' sx={{ mb: 2 }}>
+            GitHub Organization Required
+          </Typography>
+          <Typography sx={{ mb: 3 }}>
+            Please configure your agency&apos;s GitHub organization before
+            creating assessments.
+          </Typography>
+          <Typography variant='caption' color='grey.600'>
+            If you are not an administrator, please contact your agency&apos;s
+            administrator to configure the GitHub organization.
+          </Typography>
+        </Box>
+      </Container>
+    );
+  }
 
   return (
     <>

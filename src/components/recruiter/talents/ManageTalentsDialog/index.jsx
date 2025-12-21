@@ -15,14 +15,20 @@ import {
   TablePagination,
   CircularProgress,
   LinearProgress,
+  Stack,
 } from '@mui/material';
-import { Search as SearchIcon, Clear } from '@mui/icons-material';
-import TalentCard from './TalentCard';
+import {
+  Search as SearchIcon,
+  Clear,
+  Add,
+} from '@mui/icons-material';
+import TalentCard from '../TalentCard';
 import Dialog from '@/components/Dialog';
 import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
 import FrameworkSelect from '@/components/FrameworkSelect';
 import { COUNTRIES } from '@/utils/countries';
-import TalentDetails from '../TalentDetails';
+import TalentDetails from '../../TalentDetails';
+import InviteTalentDialog from './InviteTalentDialog';
 
 export default function ManageTalentsDialog({
   open,
@@ -49,6 +55,9 @@ export default function ManageTalentsDialog({
   // for talent details dialog
   const [openTalentDetails, setOpenTalentDetails] = useState(false);
   const [selectedTalent, setSelectedTalent] = useState(null);
+
+  // invite talent
+  const [openInviteDialog, setOpenInviteDialog] = useState(false);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -84,9 +93,28 @@ export default function ManageTalentsDialog({
         open={open}
         onClose={onClose}
         fullWidth
-        maxWidth='lg'
+        maxWidth='md'
       >
-        <DialogTitle>Add Talents</DialogTitle>
+        <DialogTitle>
+          <Stack
+            direction='row'
+            alignItems='center'
+            justifyContent='space-between'
+            spacing={2}
+            sx={{ pr: 5 }}
+          >
+            <Typography variant='h6'>Add Talents</Typography>
+            <Button
+              startIcon={<Add />}
+              variant='outlined'
+              size='small'
+              sx={{ textTransform: 'none' }}
+              onClick={() => setOpenInviteDialog(true)}
+            >
+              Invite talent
+            </Button>
+          </Stack>
+        </DialogTitle>
         <DialogContent sx={{ pt: 2, pb: 0 }}>
           {/* Search and filter UI (visual-only, no backend/client filtering) */}
           <Box
@@ -176,9 +204,7 @@ export default function ManageTalentsDialog({
               </Box>
             </Box>
 
-            {talentsQuery.isFetching && (
-              <LinearProgress color='secondary' />
-            )}
+            {talentsQuery.isFetching && <LinearProgress color='secondary' />}
           </Box>
 
           {/* Results (scrollable) */}
@@ -277,6 +303,11 @@ export default function ManageTalentsDialog({
           {selectedTalent && <TalentDetails talent={selectedTalent} />}
         </DialogContent>
       </Dialog>
+
+      <InviteTalentDialog
+        open={openInviteDialog}
+        onClose={() => setOpenInviteDialog(false)}
+      />
     </>
   );
 }

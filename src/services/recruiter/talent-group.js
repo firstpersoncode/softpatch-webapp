@@ -239,3 +239,58 @@ export const useDeleteTalentGroup = () => {
     },
   });
 };
+
+export async function inviteTalentCheckEmail(email) {
+  const res = await axios.post(
+    `${BASE_API_URL}/recruiter/talent-group/invite-talent-check-email`,
+    { email },
+    {
+      withCredentials: true,
+    }
+  );
+
+  return res.data;
+}
+
+async function inviteTalent(userTalent) {
+  const res = await axios.post(
+    `${BASE_API_URL}/recruiter/talent-group/invite-talent`,
+    { ...userTalent, resume: undefined },
+    {
+      withCredentials: true,
+    }
+  );
+
+  const data = res.data;
+  const talentId = data.data;
+  if (userTalent.resume && talentId) {
+    const formData = new FormData();
+    formData.append('files', userTalent.resume);
+    await axios.post(
+      `${BASE_API_URL}/recruiter/talent-group/invite-talent/${talentId}/resume`,
+      formData,
+      {
+        withCredentials: true,
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      }
+    );
+  }
+
+  return data;
+}
+
+export const useInviteTalent = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (userTalent) => {
+      return inviteTalent(userTalent);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ['recruiter', 'talent-group', 'search-talents'],
+      });
+    },
+  });
+};

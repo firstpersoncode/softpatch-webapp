@@ -81,7 +81,7 @@ export default function Profile() {
       enqueueSnackbar('Profile updated successfully', { variant: 'success' });
       handleBack();
     } catch (err) {
-      const errorMessage = err.response?.data || err.data || err.message || err;
+      const errorMessage = err.response?.data?.message || err.data?.message || err.message || err;
       // enqueueSnackbar(errorMessage, { variant: 'error' });
       console.error(errorMessage);
     } finally {

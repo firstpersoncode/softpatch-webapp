@@ -65,7 +65,7 @@ const CandidateForm = ({ candidate, onClose }) => {
       });
     } catch (error) {
       const errorMessage =
-        error.response?.data || error.data || error.message || error;
+        error.response?.data?.message || error.data?.message || error.message || error;
       // enqueueSnackbar(errorMessage, { variant: 'error' });
       console.error(errorMessage);
     } finally {

@@ -8,8 +8,7 @@ import {
   useMediaQuery,
   useTheme,
 } from '@mui/material';
-import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 
 export default function Dialog({
   id: dialogId = 'mui-dialog',
@@ -59,7 +58,12 @@ export default function Dialog({
   }, [closedByPopState, dialogId, onClose]);
 
   return (
-    <MuiDialog open={opened} onClose={onClose} fullScreen={isMobile} {...props}>
+    <MuiDialog
+      open={opened}
+      onClose={disableCloseButton ? undefined : onClose}
+      fullScreen={isMobile}
+      {...props}
+    >
       {!disableCloseButton && (
         <IconButton
           sx={{

@@ -63,15 +63,13 @@ export default function SkillDialog({
 
     try {
       setSubmitting(true);
-      setTimeout(() => {
-        onSubmit(form);
-        setForm(defaultFormState);
-        setSubmitting(false);
-      }, 1000);
+      onSubmit(form);
+      setForm(defaultFormState);
     } catch (err) {
-      const errorMessage = err.response?.data || err.data || err.message || err;
+      const errorMessage = err.response?.data?.message || err.data?.message || err.message || err;
       setError(errorMessage);
       console.error(errorMessage);
+    } finally {
       setSubmitting(false);
     }
   }, [form, onSubmit, validation]);
@@ -119,7 +117,7 @@ export default function SkillDialog({
             <LabeledInput label='Skill' required>
               <FrameworkSelect
                 multiple={false}
-                placeholder="Select your skill"
+                placeholder='Select your skill'
                 value={form.frameworks?.[0] ?? null}
                 onChange={(_, v) => {
                   setForm((prev) => ({ ...prev, frameworks: v ? [v] : [] }));

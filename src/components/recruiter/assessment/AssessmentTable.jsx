@@ -32,6 +32,7 @@ import {
   MoreVert as MoreVertIcon,
   Edit as EditIcon,
   Delete as DeleteIcon,
+  GitHub,
 } from '@mui/icons-material';
 import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
 import LabelSelect from '../LabelSelect';
@@ -68,8 +69,9 @@ export default function AssessmentTable() {
     setFilters({ page: 1, limit: parseInt(event.target.value, 10) });
   };
 
-  const handleMenuOpen = (event, assessment) => {
-    setAnchorEl(event.currentTarget);
+  const handleMenuOpen = (e, assessment) => {
+    e.stopPropagation();
+    setAnchorEl(e.currentTarget);
     setSelectedAssessment(assessment);
   };
 
@@ -78,12 +80,14 @@ export default function AssessmentTable() {
     setSelectedAssessment(null);
   };
 
-  const handleEdit = () => {
+  const handleEdit = (e) => {
+    e.stopPropagation();
     router.push(`/recruiter/assessment/${selectedAssessment.id}`);
     handleMenuClose();
   };
 
-  const handleDelete = () => {
+  const handleDelete = (e) => {
+    e.stopPropagation();
     setOpenDeleteDialog(true);
     // handleMenuClose();
   };
@@ -344,7 +348,16 @@ export default function AssessmentTable() {
               </TableRow>
             ) : (
               assessments.map((assessment) => (
-                <TableRow key={assessment.id} hover sx={{ cursor: 'pointer' }}>
+                <TableRow
+                  key={assessment.id}
+                  hover
+                  sx={{ cursor: 'pointer' }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedAssessment(assessment);
+                    router.push(`/recruiter/assessment/${assessment.id}`);
+                  }}
+                >
                   <TableCell>
                     <Typography fontWeight='500' sx={{ fontSize: '.95rem' }}>
                       {assessment.title}
@@ -470,6 +483,16 @@ export default function AssessmentTable() {
           </ListItemIcon>
           Edit
         </MenuItemComponent>
+        {selectedAssessment?.repository?.html_url && (
+          <Link href={selectedAssessment.repository.html_url} target='_blank'>
+            <MenuItemComponent>
+              <ListItemIcon>
+                <GitHub fontSize='small' />
+              </ListItemIcon>
+              Repository
+            </MenuItemComponent>
+          </Link>
+        )}
         <MenuItemComponent onClick={handleDelete}>
           <ListItemIcon>
             <DeleteIcon fontSize='small' color='error' />

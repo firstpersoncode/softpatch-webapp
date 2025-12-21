@@ -220,6 +220,7 @@ const ApplicationDialog = ({
               name='phonenumber'
               label='Phone Number'
               required
+              type='tel'
               disabled={!!user?.phonenumber}
               value={form.phonenumber}
               onChange={(e) => {

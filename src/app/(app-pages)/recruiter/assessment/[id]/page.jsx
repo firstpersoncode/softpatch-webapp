@@ -16,6 +16,7 @@ import {
 import {
   AttachFile,
   Close,
+  GitHub,
   InsertDriveFileOutlined,
 } from '@mui/icons-material';
 import Link from 'next/link';
@@ -31,7 +32,11 @@ import { useRouter, useParams } from 'next/navigation';
 import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
 import { useGlobalProvider } from '@/providers/GlobalProvider';
 import LabelSelect from '@/components/recruiter/LabelSelect';
-import { ASSESSMENT_DEFAULT_PREREQUISITES, ASSESSMENT_LEVELS } from '@/utils/constants';
+import {
+  ASSESSMENT_DEFAULT_PREREQUISITES,
+  ASSESSMENT_LEVELS,
+} from '@/utils/constants';
+import { signInGithub } from '@/services/session';
 
 const RichTextField = dynamic(() => import('@/components/RichTextField'), {
   ssr: false,
@@ -60,6 +65,7 @@ export default function EditAssessmentPage() {
   const updateAssessment = useUpdateAssessment();
 
   const {
+    entity: { data: entity },
     assessment: {
       assessmentDetails: {
         data: assessmentDetails,
@@ -71,8 +77,13 @@ export default function EditAssessmentPage() {
   } = useRecruiterProvider();
 
   const {
-    session: { createCheckSession },
+    session: { user, createCheckSession },
   } = useGlobalProvider();
+
+  const repoLink = useMemo(() => {
+    if (!assessmentDetails?.repository) return '';
+    return assessmentDetails.repository.html_url;
+  }, [assessmentDetails]);
 
   const fileLink = useMemo(() => {
     if (!form.file) return '#';
@@ -162,7 +173,8 @@ export default function EditAssessmentPage() {
       });
       handleBack();
     } catch (err) {
-      const errorMessage = err.response?.data || err.data || err.message || err;
+      const errorMessage =
+        err.response?.data?.message || err.data?.message || err.message || err;
       console.error(errorMessage);
     } finally {
       setSubmitting(false);
@@ -242,6 +254,58 @@ export default function EditAssessmentPage() {
     }
   }, [updateAssessment.error, submitting, enqueueSnackbar]);
 
+  if (!user?.github_username) {
+    return (
+      <Container maxWidth='md' sx={{ pb: 4 }}>
+        <Header logoHref='/recruiter/home' onBack={handleBack} />
+        <Box sx={{ textAlign: 'center', my: 10 }}>
+          <Typography variant='h6' sx={{ mb: 2 }}>
+            GitHub Authorization Required
+          </Typography>
+          <Typography sx={{ mb: 3 }}>
+            Please authorize your GitHub account first before creating
+            assessments.
+          </Typography>
+          <Button
+            variant='contained'
+            sx={{
+              px: 3,
+              py: 1,
+              textTransform: 'none',
+              bgcolor: '#292d30',
+              '&:hover': { bgcolor: '#1f2224' },
+            }}
+            onClick={() => signInGithub('recruiter')}
+            startIcon={<GitHub />}
+          >
+            Authorize GitHub
+          </Button>
+        </Box>
+      </Container>
+    );
+  }
+
+  if (!entity?.agency?.github_org_slug) {
+    return (
+      <Container maxWidth='md' sx={{ pb: 4 }}>
+        <Header logoHref='/recruiter/home' onBack={handleBack} />
+        <Box sx={{ textAlign: 'center', my: 10 }}>
+          <Typography variant='h6' sx={{ mb: 2 }}>
+            GitHub Organization Required
+          </Typography>
+          <Typography sx={{ mb: 3 }}>
+            Please configure your agency&apos;s GitHub organization before
+            creating assessments.
+          </Typography>
+          <Typography variant='caption' color='grey.600'>
+            If you are not an administrator, please contact your agency&apos;s
+            administrator to configure the GitHub organization.
+          </Typography>
+        </Box>
+      </Container>
+    );
+  }
+
   // Show loading state while fetching assessment details
   if (!(assessmentDetailsQuery.status !== 'pending' && isInitialized)) {
     return (
@@ -285,13 +349,38 @@ export default function EditAssessmentPage() {
   return (
     <Container maxWidth='md' sx={{ pb: 4 }}>
       <Header logoHref='/recruiter/home' onBack={handleBack} />
-      <Typography
-        variant='h5'
-        fontWeight='600'
-        sx={{ fontSize: '1.25rem', textAlign: 'left', my: 3 }}
+      <Stack
+        spacing={4}
+        sx={{ my: 3 }}
+        direction='row'
+        alignItems='flex-end'
+        justifyContent='space-between'
       >
-        Edit Assessment
-      </Typography>
+        <Typography
+          variant='h5'
+          fontWeight='600'
+          sx={{ fontSize: '1.25rem', textAlign: 'left' }}
+        >
+          Edit Assessment
+        </Typography>
+        {repoLink && (
+          <Box>
+            <Typography variant='body2'>Repository Link:</Typography>
+            <Link href={repoLink} target='_blank' rel='noopener noreferrer'>
+              <Typography
+                variant='caption'
+                sx={{
+                  textDecoration: 'underline',
+                  cursor: 'pointer',
+                  color: 'primary.main',
+                }}
+              >
+                {repoLink}
+              </Typography>
+            </Link>
+          </Box>
+        )}
+      </Stack>
 
       <FormSection title='Basic Info' icon={<></>}>
         <Grid container spacing={3}>

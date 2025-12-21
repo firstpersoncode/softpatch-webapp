@@ -433,7 +433,7 @@ const ScheduleCancelDialog = ({ open, onClose, schedule, candidate }) => {
       });
       onClose();
     } catch (err) {
-      const errorMessage = err.response?.data || err.data || err.message || err;
+      const errorMessage = err.response?.data?.message || err.data?.message || err.message || err;
       console.error(errorMessage);
     } finally {
       setSubmitting(false);
@@ -516,7 +516,7 @@ const ScheduleFinishDialog = ({ open, onClose, schedule, candidate }) => {
       });
       onClose();
     } catch (err) {
-      const errorMessage = err.response?.data || err.data || err.message || err;
+      const errorMessage = err.response?.data?.message || err.data?.message || err.message || err;
       console.error(errorMessage);
     } finally {
       setSubmitting(false);
@@ -646,7 +646,7 @@ const ScheduleCreateDialog = ({
       });
       onClose();
     } catch (err) {
-      const errorMessage = err.response?.data || err.data || err.message || err;
+      const errorMessage = err.response?.data?.message || err.data?.message || err.message || err;
       console.error(errorMessage);
     } finally {
       setSubmitting(false);

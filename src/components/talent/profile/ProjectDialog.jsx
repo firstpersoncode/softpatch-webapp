@@ -103,19 +103,17 @@ export default function ProjectDialog({
 
     try {
       setSubmitting(true);
-      setTimeout(() => {
-        onSubmit({
+      onSubmit({
           ...form,
           end_year: form.is_current ? undefined : form.end_year,
         });
         setForm(defaultFormState);
-        setSubmitting(false);
-      }, 1000);
     } catch (err) {
-      const errorMessage = err.response?.data || err.data || err.message || err;
+      const errorMessage = err.response?.data?.message || err.data?.message || err.message || err;
       setError(errorMessage);
       console.error(errorMessage);
-      setSubmitting(false);
+    } finally {
+       setSubmitting(false);
     }
   }, [form, onSubmit, validation]);
 

@@ -58,7 +58,7 @@ export default function ApplyButton({ job }) {
         router.refresh();
       }, 1000);
     } catch (err) {
-      const errorMessage = err.response?.data || err.data || err.message || err;
+      const errorMessage = err.response?.data?.message || err.data?.message || err.message || err;
       console.error(errorMessage);
       enqueueSnackbar(errorMessage, { variant: 'error' });
       setSubmitting(false);

@@ -61,8 +61,9 @@ export default function TalentGroupTable({ onCreate, onEdit, onDelete }) {
     setFilters({ page: 1, limit: parseInt(event.target.value, 10) });
   };
 
-  const handleMenuOpen = (event, group) => {
-    setAnchorEl(event.currentTarget);
+  const handleMenuOpen = (e, group) => {
+    e.stopPropagation();
+    setAnchorEl(e.currentTarget);
     setSelectedGroup(group);
   };
 
@@ -71,12 +72,14 @@ export default function TalentGroupTable({ onCreate, onEdit, onDelete }) {
     setSelectedGroup(null);
   };
 
-  const handleEditGroup = () => {
+  const handleEditGroup = (e) => {
+    e.stopPropagation();
     onEdit(selectedGroup);
     handleMenuClose();
   };
 
-  const handleDeleteGroup = () => {
+  const handleDeleteGroup = (e) => {
+    e.stopPropagation();
     onDelete(selectedGroup);
     handleMenuClose();
   };
@@ -321,7 +324,18 @@ export default function TalentGroupTable({ onCreate, onEdit, onDelete }) {
               </TableRow>
             ) : (
               talentGroups.map((group) => (
-                <TableRow key={group.id} hover>
+                <TableRow
+                  key={group.id}
+                  sx={{
+                    cursor: 'pointer',
+                  }}
+                  hover
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedGroup(group);
+                    onEdit(group);
+                  }}
+                >
                   <TableCell>
                     <Typography fontWeight='500' sx={{ fontSize: '.95rem' }}>
                       {group.name}

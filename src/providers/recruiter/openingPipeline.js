@@ -5,7 +5,7 @@ import {
   useGetPipelineByOpeningId,
   useGetPipelineSchedules,
 } from '@/services/recruiter/opening-pipeline';
-import { endOfDay, endOfMonth, startOfDay, startOfMonth } from 'date-fns';
+import { endOfDay, endOfMonth, set, startOfDay, startOfMonth } from 'date-fns';
 import { useCallback, useEffect, useState } from 'react';
 
 export const openingPipelineDefaultContext = {
@@ -56,7 +56,7 @@ export const openingPipelineDefaultContext = {
 };
 
 export function useOpeningPipelineProvider({ company, opening }) {
-  const [isReady, __] = useState(
+  const [isReady, _setIsReady] = useState(
     openingPipelineDefaultContext.isReady
   );
   const [isInPipeline, _setIsInPipeline] = useState(
@@ -69,8 +69,8 @@ export function useOpeningPipelineProvider({ company, opening }) {
     openingPipelineDefaultContext.schedules.filters
   );
 
-  const _ = useCallback((value) => {
-    __((v) => {
+  const setIsReady = useCallback((value) => {
+    _setIsReady((v) => {
       if (v === value) return v;
       return value;
     });
@@ -110,6 +110,7 @@ export function useOpeningPipelineProvider({ company, opening }) {
 
   useEffect(() => {
     if (!isReady) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       _setIsReady(true);
     }
   }, [isReady]);
@@ -135,7 +136,7 @@ export function useOpeningPipelineProvider({ company, opening }) {
       setFilters: setFilterSchedules,
     },
 
-    _,
+    setIsReady,
     setIsInPipeline,
   };
 }

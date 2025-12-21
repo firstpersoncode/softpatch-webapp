@@ -9,6 +9,9 @@ import {
   Typography,
   Box,
   Fade,
+  Checkbox,
+  FormControlLabel,
+  Stack,
 } from '@mui/material';
 import { ArrowBackOutlined, MailOutline } from '@mui/icons-material';
 import { useRouter } from 'next/navigation';
@@ -16,11 +19,13 @@ import { useEffect, useState } from 'react';
 import { useGlobalProvider } from '@/providers/GlobalProvider';
 import { useRequestChangePassword } from '@/services/user';
 import Logo from '@/components/Logo';
+import Link from 'next/link';
 
 export default function RequestChangePassword() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
   const [errors, setErrors] = useState({});
+  const [agreed, setAgreed] = useState(false);
   const router = useRouter();
 
   const {
@@ -228,12 +233,18 @@ export default function RequestChangePassword() {
                 </Fade>
               )}
 
+              <Consent
+                agreed={agreed}
+                setAgreed={setAgreed}
+              />
+
               <Button
                 fullWidth
                 size='large'
                 variant='contained'
                 onClick={onSubmit}
                 sx={{
+                  mt: 3,
                   textTransform: 'none',
                   backgroundColor: isDisabled
                     ? 'action.disabledBackground'
@@ -254,7 +265,7 @@ export default function RequestChangePassword() {
                     transform: 'translateY(0)',
                   },
                 }}
-                disabled={isDisabled || submitting}
+                disabled={!agreed || isDisabled || submitting}
               >
                 {submitting ? 'Sending...' : 'Send Reset Instructions'}
               </Button>
@@ -263,5 +274,62 @@ export default function RequestChangePassword() {
         </Fade>
       </Container>
     </Box>
+  );
+}
+
+function Consent({ agreed, setAgreed }) {
+  return (
+    <Stack direction='row' sx={{ justifyContent: 'center' }}>
+      <FormControlLabel
+        value='bottom'
+        control={
+          <Checkbox
+            checked={agreed}
+            onChange={(e) => setAgreed(e.target.checked)}
+          />
+        }
+        label={
+          <Typography variant='body2'>
+            I have read and agree to the{' '}
+            <Link
+              href='/legal/privacy-policy'
+              target='_blank'
+              rel='noopener noreferrer'
+            >
+              <Typography
+                variant='body2'
+                component='span'
+                sx={{
+                  textDecoration: 'underline',
+                  cursor: 'pointer',
+                  color: 'primary.main',
+                }}
+              >
+                Privacy Policy
+              </Typography>
+            </Link>{' '}
+            and{' '}
+            <Link
+              href='/legal/terms-of-service'
+              target='_blank'
+              rel='noopener noreferrer'
+            >
+              <Typography
+                variant='body2'
+                component='span'
+                sx={{
+                  textDecoration: 'underline',
+                  cursor: 'pointer',
+                  color: 'primary.main',
+                }}
+              >
+                Terms of Service
+              </Typography>
+            </Link>
+          </Typography>
+        }
+        labelPlacement='right'
+      />
+    </Stack>
   );
 }

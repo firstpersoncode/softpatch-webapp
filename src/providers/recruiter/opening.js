@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   useCountOpenings,
   useGetOpeningById,
@@ -52,7 +52,7 @@ export const openingDefaultContext = {
 export function useOpeningProvider({ company }) {
   const [isReady, _setIsReady] = useState(openingDefaultContext.isReady);
   const [filters, _setFilters] = useState(openingDefaultContext.filters);
-  const [selectedOpening, setSelectedOpening] = useState(
+  const [selectedOpening, _setSelectedOpening] = useState(
     openingDefaultContext.selectedOpening
   );
 
@@ -71,16 +71,20 @@ export function useOpeningProvider({ company }) {
     id: selectedOpening,
   });
 
-  const setFilters = (newFilters) => {
-    _setFilters((prev) => ({ ...prev, ...newFilters }));
-  };
+  const setSelectedOpening = useCallback((id) => {
+    _setSelectedOpening(id);
+  }, []);
 
-  const setIsReady = (value) => {
+  const setFilters = useCallback((newFilters) => {
+    _setFilters((prev) => ({ ...prev, ...newFilters }));
+  }, []);
+
+  const setIsReady = useCallback((value) => {
     _setIsReady((v) => {
       if (v === value) return v;
       return value;
     });
-  };
+  }, []);
 
   return {
     isReady,

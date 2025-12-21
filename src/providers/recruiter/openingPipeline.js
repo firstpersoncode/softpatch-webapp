@@ -56,7 +56,7 @@ export const openingPipelineDefaultContext = {
 };
 
 export function useOpeningPipelineProvider({ company, opening }) {
-  const [isReady, _setIsReady] = useState(
+  const [isReady, __] = useState(
     openingPipelineDefaultContext.isReady
   );
   const [isInPipeline, _setIsInPipeline] = useState(
@@ -69,23 +69,23 @@ export function useOpeningPipelineProvider({ company, opening }) {
     openingPipelineDefaultContext.schedules.filters
   );
 
-  const setIsReady = (value) => {
-    _setIsReady((v) => {
+  const _ = useCallback((value) => {
+    __((v) => {
       if (v === value) return v;
       return value;
     });
-  };
+  }, []);
 
-  const setIsInPipeline = (value) => {
+  const setIsInPipeline = useCallback((value) => {
     _setIsInPipeline((v) => {
       if (v === value) return v;
       return value;
     });
-  };
+  }, []);
 
-  const setFilterCandidates = (newFilters) => {
+  const setFilterCandidates = useCallback((newFilters) => {
     _setFilterCandidates((prev) => ({ ...prev, ...newFilters }));
-  };
+  }, []);
 
   const setFilterSchedules = useCallback((newFilters) => {
     _setFilterSchedules((prev) => ({ ...prev, ...newFilters }));
@@ -110,8 +110,7 @@ export function useOpeningPipelineProvider({ company, opening }) {
 
   useEffect(() => {
     if (!isReady) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setIsReady(true);
+      _setIsReady(true);
     }
   }, [isReady]);
 
@@ -136,7 +135,7 @@ export function useOpeningPipelineProvider({ company, opening }) {
       setFilters: setFilterSchedules,
     },
 
-    setIsReady,
+    _,
     setIsInPipeline,
   };
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   useCountAssessments,
   useGetAssessmentById,
@@ -49,7 +49,7 @@ export const assessmentDefaultContext = {
 export function useAssessmentProvider() {
   const [isReady, _setIsReady] = useState(assessmentDefaultContext.isReady);
   const [filters, _setFilters] = useState(assessmentDefaultContext.filters);
-  const [selectedAssessment, setSelectedAssessment] = useState(
+  const [selectedAssessment, _setSelectedAssessment] = useState(
     assessmentDefaultContext.selectedAssessment
   );
 
@@ -69,16 +69,20 @@ export function useAssessmentProvider() {
       id: selectedAssessment,
     });
 
-  const setFilters = (newFilters) => {
-    _setFilters((prev) => ({ ...prev, ...newFilters }));
-  };
+  const setSelectedAssessment = useCallback((assessmentId) => {
+    _setSelectedAssessment(assessmentId);
+  }, []);
 
-  const setIsReady = (value) => {
+  const setFilters = useCallback((newFilters) => {
+    _setFilters((prev) => ({ ...prev, ...newFilters }));
+  }, []);
+
+  const setIsReady = useCallback((value) => {
     _setIsReady(v => {
       if (v === value) return v;
       return value;
     });
-  };
+  }, []);
 
   // useEffect(() => {
   //   if (!isReady) {

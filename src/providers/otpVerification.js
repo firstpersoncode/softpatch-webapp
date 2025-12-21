@@ -17,13 +17,17 @@ export const otpVerificationDefaultContext = {
 export function useOTPVerificationProvider() {
   const [isReady, setIsReady] = useState(false);
   const [form, _setForm] = useState(otpVerificationDefaultContext.form);
-  const [mode, setMode] = useState(otpVerificationDefaultContext.mode);
+  const [mode, _setMode] = useState(otpVerificationDefaultContext.mode);
   const [countdownResend, _setCountdownResend] = useState(
     otpVerificationDefaultContext.countdownResend
   );
   const [redirectUrl, _setRedirectUrl] = useState(
     otpVerificationDefaultContext.redirectUrl
   );
+
+  const setMode = useCallback((value) => {
+    _setMode(value);
+  }, []);
 
   const setCountdownResend = useCallback(
     (value) => {
@@ -71,10 +75,10 @@ export function useOTPVerificationProvider() {
     return errs;
   };
 
-  const setRedirectUrl = (url) => {
+  const setRedirectUrl = useCallback((url) => {
     _setRedirectUrl(url);
     localStorage.setItem(`${LOCAL_STORAGE_KEY_PREFIX}cpru`, url);
-  };
+  }, []);
 
   useEffect(() => {
     if (!isReady) {

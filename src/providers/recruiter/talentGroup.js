@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   useCountSearchTalents,
   useCountTalentGroups,
@@ -68,7 +68,7 @@ export function useTalentGroupProvider() {
   const [searchFilters, _setSearchFilters] = useState(
     talentGroupDefaultContext.search.filters
   );
-  const [selectedGroup, setSelectedGroup] = useState(
+  const [selectedGroup, _setSelectedGroup] = useState(
     talentGroupDefaultContext.selectedGroup
   );
 
@@ -104,20 +104,24 @@ export function useTalentGroupProvider() {
     filters: searchFilters,
   });
 
-  const setFilters = (newFilters) => {
+  const setSelectedGroup = useCallback((id) => {
+    _setSelectedGroup(id);
+  }, []);
+
+  const setFilters = useCallback((newFilters) => {
     _setFilters((prev) => ({ ...prev, ...newFilters }));
-  };
+  }, []);
 
-  const setSearchFilters = (newFilters) => {
+  const setSearchFilters = useCallback((newFilters) => {
     _setSearchFilters((prev) => ({ ...prev, ...newFilters }));
-  };
+  }, []);
 
-  const setIsReady = (value) => {
+  const setIsReady = useCallback((value) => {
     _setIsReady((v) => {
       if (v === value) return v;
       return value;
     });
-  };
+  }, []);
 
   // useEffect(() => {
   //   if (!isReady) {

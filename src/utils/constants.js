@@ -10,7 +10,7 @@ export const YEARS = Array.from(
 );
 export const PROFILE_COMPLETER_STORAGE_KEY = 'profile_completer_data';
 export const THEME_PRIMARY_COLOR = '#6E8F59';
-export const THEME_SECONDARY_COLOR = '#af3400ff';
+export const THEME_SECONDARY_COLOR = '#b96900ff';
 // export const THEME_PRIMARY_COLOR = '#af25d1ff';
 
 export const WORK_SETUP = ['Remote', 'Hybrid', 'On-Site'];

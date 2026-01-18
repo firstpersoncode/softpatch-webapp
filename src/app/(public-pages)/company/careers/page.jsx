@@ -180,12 +180,15 @@ export default function CareersPage() {
       </Box>
 
       <HeroSection />
+
+      <WhyJoinUs />
+      
       <CareersClient
         jobs={[]}
         departments={departments}
         locations={locations}
       />
-      <WhyJoinUs />
+      
       <HelpCenterSection />
       <Footer />
       <ChatWindow autoOpen={false} />

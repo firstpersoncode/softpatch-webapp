@@ -7,13 +7,13 @@ import {
   Lightbulb as LightbulbIcon,
 } from '@mui/icons-material';
 import Header from '@/components/Header';
-import Footer from '@/components/home/Footer';
-import BlogHero from '@/components/blog/BlogHero';
-import BlogClient from '@/components/blog/BlogClient';
+import Footer from '@/components/publicPages/home/Footer';
+import BlogHero from '@/components/publicPages/blog/BlogHero';
+import BlogClient from '@/components/publicPages/blog/BlogClient';
 import HeaderMenu from '@/components/HeaderMenu';
 import { APP_NAME } from '@/utils/constants';
-import ChatWindow from '@/components/home/ChatWindow';
-import HelpCenterSection from '@/components/home/HelpCenterSection';
+import ChatWindow from '@/components/publicPages/home/ChatWindow';
+import HelpCenterSection from '@/components/publicPages/home/HelpCenterSection';
 
 const blogPosts = [
   {

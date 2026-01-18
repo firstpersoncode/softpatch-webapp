@@ -18,7 +18,7 @@ import { Search as SearchIcon, Close, Tune } from '@mui/icons-material';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { COUNTRIES } from '@/utils/countries';
-import FrameworkSelect from '../FrameworkSelect';
+import FrameworkSelect from '../../FrameworkSelect';
 import { JOB_ARRANGEMENTS, WORK_SETUP } from '@/utils/constants';
 import debounce from 'lodash.debounce';
 import { useGlobalProvider } from '@/providers/GlobalProvider';

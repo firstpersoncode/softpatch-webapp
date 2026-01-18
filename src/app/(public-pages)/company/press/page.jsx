@@ -1,15 +1,15 @@
 import { Box, Container, Grid, Stack } from '@mui/material';
 import Header from '@/components/Header';
-import Footer from '@/components/home/Footer';
-import HeroSection from '@/components/press/HeroSection';
-import PressReleaseCard from '@/components/press/PressReleaseCard';
-import MediaCoverage from '@/components/press/MediaCoverage';
-import PressKit from '@/components/press/PressKit';
-import ContactSection from '@/components/press/ContactSection';
+import Footer from '@/components/publicPages/home/Footer';
+import HeroSection from '@/components/publicPages/press/HeroSection';
+import PressReleaseCard from '@/components/publicPages/press/PressReleaseCard';
+import MediaCoverage from '@/components/publicPages/press/MediaCoverage';
+import PressKit from '@/components/publicPages/press/PressKit';
+import ContactSection from '@/components/publicPages/press/ContactSection';
 import { APP_NAME } from '@/utils/constants';
 import HeaderMenu from '@/components/HeaderMenu';
-import ChatWindow from '@/components/home/ChatWindow';
-import HelpCenterSection from '@/components/home/HelpCenterSection';
+import ChatWindow from '@/components/publicPages/home/ChatWindow';
+import HelpCenterSection from '@/components/publicPages/home/HelpCenterSection';
 
 const pressReleases = [
   {

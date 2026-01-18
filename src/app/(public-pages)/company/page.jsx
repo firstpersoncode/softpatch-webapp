@@ -17,10 +17,10 @@ import {
   EmojiObjects as InnovationIcon,
 } from '@mui/icons-material';
 import Header from '@/components/Header';
-import Footer from '@/components/home/Footer';
+import Footer from '@/components/publicPages/home/Footer';
 import { APP_NAME, THEME_PRIMARY_COLOR } from '@/utils/constants';
 import HeaderMenu from '@/components/HeaderMenu';
-import ChatWindow from '@/components/home/ChatWindow';
+import ChatWindow from '@/components/publicPages/home/ChatWindow';
 
 // Helper function to convert hex to rgba
 const hexToRgba = (hex, alpha) => {
@@ -71,28 +71,24 @@ const stats = [
 
 const team = [
   {
-    name: 'Sarah Anderson',
+    name: 'Jesper T',
     role: 'Co-Founder & CEO',
-    bio: 'Former VP of Talent at leading tech companies. Passionate about revolutionizing recruitment.',
-    avatar: '/team/sarah.jpg',
+    avatar: '/team/jesper.jpg',
   },
   {
-    name: 'Michael Chen',
-    role: 'Co-Founder & CTO',
-    bio: 'Serial entrepreneur with 15+ years building scalable platforms. Loves solving complex problems.',
-    avatar: '/team/michael.jpg',
+    name: 'Mark K',
+    role: 'Engineering Manager',
+    avatar: '/team/mark.jpg',
   },
   {
-    name: 'Emily Rodriguez',
-    role: 'Head of Product',
-    bio: 'Product leader with experience at Fortune 500 companies. Focused on user experience.',
-    avatar: '/team/emily.jpg',
+    name: 'Maikko A',
+    role: 'Senior Software Engineer',
+    avatar: '/team/maikko.jpg',
   },
   {
-    name: 'David Kim',
-    role: 'VP of Engineering',
-    bio: 'Engineering veteran who has built systems serving millions of users across multiple industries.',
-    avatar: '/team/david.jpg',
+    name: 'Nasser M',
+    role: 'Senior Software Engineer',
+    avatar: '/team/nasser.jpg',
   },
 ];
 
@@ -108,24 +104,24 @@ const timeline = [
     description:
       'We launched our beta platform with core features for job postings, applications, and talent matching.',
   },
-  {
-    year: '2026',
-    title: 'Global Expansion',
-    description:
-      'Expanded to 25+ countries, helping companies build remote-first teams and connecting global talent.',
-  },
-  {
-    year: '2027',
-    title: 'Enterprise Solutions',
-    description:
-      'Launched enterprise-grade features for large organizations, including advanced analytics and team collaboration tools.',
-  },
-  {
-    year: '2028',
-    title: 'The Future',
-    description:
-      'Continuing to innovate with new features, partnerships, and tools that empower the future of work.',
-  },
+  // {
+  //   year: '2026',
+  //   title: 'Global Expansion',
+  //   description:
+  //     'Expanded to 25+ countries, helping companies build remote-first teams and connecting global talent.',
+  // },
+  // {
+  //   year: '2027',
+  //   title: 'Enterprise Solutions',
+  //   description:
+  //     'Launched enterprise-grade features for large organizations, including advanced analytics and team collaboration tools.',
+  // },
+  // {
+  //   year: '2028',
+  //   title: 'The Future',
+  //   description:
+  //     'Continuing to innovate with new features, partnerships, and tools that empower the future of work.',
+  // },
 ];
 
 export async function generateMetadata(_, parent) {

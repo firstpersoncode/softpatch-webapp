@@ -25,7 +25,7 @@ import {
 import { useMemo, useState } from 'react';
 import { useGlobalProvider } from '@/providers/GlobalProvider';
 import Link from 'next/link';
-import Header from '../Header';
+import Header from '../../Header';
 import { DRAWER_WIDTH } from './SideBar';
 
 export default function TopBar() {

@@ -15,45 +15,20 @@ import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 
 const partners = [
   {
-    name: 'TechCorp',
-    logo: 'TC',
+    name: 'UlvenTech',
+    logo: 'UT',
     type: 'Technology Partner',
-    description: 'ATS integration for seamless candidate management',
+    description: 'Advanced recruitment software solutions',
   },
   {
-    name: 'CloudHR',
-    logo: 'CH',
+    name: 'KINESSO',
+    logo: 'KN',
     type: 'Technology Partner',
     description: 'HRIS system integration for unified employee data',
-  },
-  {
-    name: 'Talent Solutions',
-    logo: 'TS',
-    type: 'Reseller Partner',
-    description: 'HR consulting and platform implementation',
-  },
-  {
-    name: 'Global Staffing',
-    logo: 'GS',
-    type: 'Reseller Partner',
-    description: 'Recruitment services across 30+ countries',
-  },
-  {
-    name: 'HR Advisors',
-    logo: 'HA',
-    type: 'Consulting Partner',
-    description: 'Strategic HR transformation consulting',
-  },
-  {
-    name: 'Workforce Analytics',
-    logo: 'WA',
-    type: 'Technology Partner',
-    description: 'People analytics and reporting tools',
   },
 ];
 
 export default function PartnersSection() {
-
   return (
     <Box
       sx={{
@@ -180,107 +155,116 @@ export default function PartnersSection() {
         </Box>
 
         {/* Partner Logos Grid with Glassmorphism */}
-        <Grid container spacing={4}>
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            mt: 8,
+            gap: 4,
+            flexWrap: 'wrap',
+          }}
+        >
           {partners.map((partner, index) => (
-            <Grid size={{ xs: 12, sm: 6, md: 4 }} key={index}>
-              <Box
-                sx={{
-                  p: 4,
-                  height: '100%',
-                  minHeight: 200,
-                  background: 'rgba(255, 255, 255, 0.15)',
-                  backdropFilter: 'blur(20px)',
-                  WebkitBackdropFilter: 'blur(20px)',
-                  borderRadius: 4,
-                  border: '1px solid rgba(255, 255, 255, 0.3)',
-                  position: 'relative',
-                  overflow: 'hidden',
-                  transition:
-                    'all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
-                  animation: `fadeIn 0.7s ease-out ${index * 0.12}s backwards`,
-                  '@keyframes fadeIn': {
-                    from: { opacity: 0, transform: 'scale(0.9)' },
-                    to: { opacity: 1, transform: 'scale(1)' },
-                  },
+            <Box
+              key={index}
+              sx={{
+                p: 4,
+                height: '100%',
+                minHeight: 200,
+                minWidth: 200,
+                width: 220,
+                background: 'rgba(255, 255, 255, 0.15)',
+                backdropFilter: 'blur(20px)',
+                WebkitBackdropFilter: 'blur(20px)',
+                borderRadius: 4,
+                border: '1px solid rgba(255, 255, 255, 0.3)',
+                position: 'relative',
+                overflow: 'hidden',
+                transition: 'all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+                animation: `fadeIn 0.7s ease-out ${index * 0.12}s backwards`,
+                '@keyframes fadeIn': {
+                  from: { opacity: 0, transform: 'scale(0.9)' },
+                  to: { opacity: 1, transform: 'scale(1)' },
+                },
+                '&::before': {
+                  content: '""',
+                  position: 'absolute',
+                  top: '-50%',
+                  left: '-50%',
+                  width: '200%',
+                  height: '200%',
+                  background:
+                    'linear-gradient(45deg, transparent, rgba(255,255,255,0.12), transparent)',
+                  transform: 'rotate(45deg)',
+                  transition: 'all 0.6s',
+                },
+                '&:hover': {
+                  transform: 'translateY(-12px) scale(1.03)',
+                  boxShadow: '0 25px 60px rgba(0, 0, 0, 0.4)',
+                  background: 'rgba(255, 255, 255, 0.25)',
+                  borderColor: 'rgba(255, 255, 255, 0.5)',
                   '&::before': {
-                    content: '""',
-                    position: 'absolute',
-                    top: '-50%',
-                    left: '-50%',
-                    width: '200%',
-                    height: '200%',
+                    left: '100%',
+                  },
+                  '& .partner-avatar': {
+                    transform: 'scale(1.15)',
+                    boxShadow: '0 15px 40px rgba(255, 255, 255, 0.3)',
+                  },
+                },
+              }}
+            >
+              <Stack spacing={2.5} alignItems='center' textAlign='center'>
+                <Avatar
+                  className='partner-avatar'
+                  sx={{
+                    width: 90,
+                    height: 90,
                     background:
-                      'linear-gradient(45deg, transparent, rgba(255,255,255,0.12), transparent)',
-                    transform: 'rotate(45deg)',
-                    transition: 'all 0.6s',
-                  },
-                  '&:hover': {
-                    transform: 'translateY(-12px) scale(1.03)',
-                    boxShadow: '0 25px 60px rgba(0, 0, 0, 0.4)',
-                    background: 'rgba(255, 255, 255, 0.25)',
-                    borderColor: 'rgba(255, 255, 255, 0.5)',
-                    '&::before': {
-                      left: '100%',
-                    },
-                    '& .partner-avatar': {
-                      transform: 'scale(1.15)',
-                      boxShadow: '0 15px 40px rgba(255, 255, 255, 0.3)',
-                    },
-                  },
-                }}
-              >
-                <Stack spacing={2.5} alignItems='center' textAlign='center'>
-                  <Avatar
-                    className='partner-avatar'
+                      'linear-gradient(135deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.15) 100%)',
+                    backdropFilter: 'blur(10px)',
+                    border: '3px solid rgba(255, 255, 255, 0.4)',
+                    color: 'white',
+                    fontSize: '2rem',
+                    fontWeight: 900,
+                    boxShadow: '0 10px 30px rgba(255, 255, 255, 0.2)',
+                    transition: 'all 0.4s ease',
+                  }}
+                >
+                  {partner.logo}
+                </Avatar>
+                <Box>
+                  <Typography
+                    variant='h6'
                     sx={{
-                      width: 90,
-                      height: 90,
-                      background:
-                        'linear-gradient(135deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.15) 100%)',
-                      backdropFilter: 'blur(10px)',
-                      border: '3px solid rgba(255, 255, 255, 0.4)',
+                      fontWeight: 800,
+                      mb: 1,
+                      fontSize: '1.3rem',
                       color: 'white',
-                      fontSize: '2rem',
-                      fontWeight: 900,
-                      boxShadow: '0 10px 30px rgba(255, 255, 255, 0.2)',
-                      transition: 'all 0.4s ease',
+                      textShadow: '0 2px 8px rgba(0, 0, 0, 0.3)',
                     }}
                   >
-                    {partner.logo}
-                  </Avatar>
-                  <Box>
-                    <Typography
-                      variant='h6'
-                      sx={{
-                        fontWeight: 800,
-                        mb: 1,
-                        fontSize: '1.3rem',
-                        color: 'white',
-                        textShadow: '0 2px 8px rgba(0, 0, 0, 0.3)',
-                      }}
-                    >
-                      {partner.name}
-                    </Typography>
-                    <Chip
-                      label={partner.type}
-                      size='small'
-                      sx={{
-                        bgcolor: 'rgba(255, 255, 255, 0.3)',
-                        backdropFilter: 'blur(10px)',
-                        color: 'white',
-                        fontWeight: 700,
-                        fontSize: '0.75rem',
-                        height: '24px',
-                        border: '1px solid rgba(255, 255, 255, 0.4)',
-                        mb: 2,
-                      }}
-                    />
-                  </Box>
-                </Stack>
-              </Box>
-            </Grid>
+                    {partner.name}
+                  </Typography>
+                  <Chip
+                    label={partner.type}
+                    size='small'
+                    sx={{
+                      bgcolor: 'rgba(255, 255, 255, 0.3)',
+                      backdropFilter: 'blur(10px)',
+                      color: 'white',
+                      fontWeight: 700,
+                      fontSize: '0.75rem',
+                      height: '24px',
+                      border: '1px solid rgba(255, 255, 255, 0.4)',
+                      mb: 2,
+                    }}
+                  />
+                </Box>
+              </Stack>
+            </Box>
           ))}
-        </Grid>
+        </Box>
 
         {/* Call to Action Section */}
         <Box
@@ -313,7 +297,7 @@ export default function PartnersSection() {
                 textShadow: '0 2px 10px rgba(0,0,0,0.2)',
               }}
             >
-              Join 500+ companies already using our platform
+              Join our platform and elevate your business today!
             </Typography>
           </Box>
 

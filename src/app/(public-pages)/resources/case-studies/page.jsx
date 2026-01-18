@@ -9,12 +9,12 @@ import {
 } from '@mui/icons-material';
 import Header from '@/components/Header';
 import { APP_NAME } from '@/utils/constants';
-import WhyChooseUsSection from '@/components/home/WhyChooseUsSection';
-import Footer from '@/components/home/Footer';
-import CaseStudiesClient from '@/components/case-studies/CaseStudiesClient';
+import WhyChooseUsSection from '@/components/publicPages/home/WhyChooseUsSection';
+import Footer from '@/components/publicPages/home/Footer';
+import CaseStudiesClient from '@/components/publicPages/case-studies/CaseStudiesClient';
 import HeaderMenu from '@/components/HeaderMenu';
-import ChatWindow from '@/components/home/ChatWindow';
-import HelpCenterSection from '@/components/home/HelpCenterSection';
+import ChatWindow from '@/components/publicPages/home/ChatWindow';
+import HelpCenterSection from '@/components/publicPages/home/HelpCenterSection';
 
 const caseStudies = [
   {

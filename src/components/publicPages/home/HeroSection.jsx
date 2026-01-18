@@ -15,7 +15,7 @@ import { useEffect, useState } from 'react';
 import Logo from '@/components/Logo';
 import Link from 'next/link';
 import DualPlatformSection from './DualPlatformSection';
-import Dialog from '../Dialog';
+import Dialog from '@/components/Dialog';
 import { useGlobalProvider } from '@/providers/GlobalProvider';
 import Image from 'next/image';
 import ChatWindow from './ChatWindow';

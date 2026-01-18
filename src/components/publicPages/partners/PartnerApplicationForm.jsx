@@ -23,6 +23,7 @@ const partnershipTypes = [
 export default function PartnerApplicationForm() {
   return (
     <Box
+      id="partner-application-form"
       sx={{
         py: { xs: 10, md: 14 },
         position: 'relative',

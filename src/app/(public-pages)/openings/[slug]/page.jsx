@@ -1,7 +1,7 @@
 import InfoItem from '@/components/InfoItem';
 import Logo from '@/components/Logo';
-import ApplyButton from '@/components/openings/details/ApplyButton';
-import BackButton from '@/components/openings/details/BackButton';
+import ApplyButton from '@/components/publicPages/openings/details/ApplyButton';
+import BackButton from '@/components/publicPages/openings/details/BackButton';
 import RenderRichText from '@/components/RenderRichText';
 import Section from '@/components/Section';
 import { getOpeningBySlug, getOpenings } from '@/services/opening';

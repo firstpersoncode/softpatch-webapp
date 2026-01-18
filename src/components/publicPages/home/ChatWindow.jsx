@@ -204,7 +204,7 @@ export default function ChatWindow({
               }}
             >
               <Avatar
-                src='/images/chat.gif'
+                // src='/images/chat.gif'
                 alt='Support Team'
                 sx={{
                   width: 120,
@@ -226,7 +226,7 @@ export default function ChatWindow({
                 gutterBottom
                 color='white'
               >
-                Sarah from Support
+                From Support Team
               </Typography>
               <Typography
                 variant='body2'

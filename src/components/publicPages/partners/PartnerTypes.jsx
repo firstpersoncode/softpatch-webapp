@@ -1,3 +1,5 @@
+'use client';
+
 import {
   Box,
   Container,
@@ -59,6 +61,12 @@ const partnerTypes = [
 ];
 
 export default function PartnerTypes() {
+  const handleScrollToForm = () => {
+    const formElement = document.getElementById('partner-application-form');
+    if (formElement) {
+      formElement.scrollIntoView({ behavior: 'smooth' });
+    }
+  }
   return (
     <Box 
       sx={{ 
@@ -256,6 +264,7 @@ export default function PartnerTypes() {
                         className="cta-button"
                         variant="outlined"
                         fullWidth
+                        onClick={handleScrollToForm}
                         sx={{ 
                           textTransform: 'none',
                           mt: 'auto',

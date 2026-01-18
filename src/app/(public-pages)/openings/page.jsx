@@ -1,7 +1,7 @@
 import { Box } from '@mui/material';
-import SideBar from '@/components/openings/SideBar';
-import TopBar from '@/components/openings/TopBar';
-import JobList from '@/components/openings/JobList';
+import SideBar from '@/components/publicPages/openings/SideBar';
+import TopBar from '@/components/publicPages/openings/TopBar';
+import JobList from '@/components/publicPages/openings/JobList';
 import { countOpenings, getOpenings } from '@/services/opening';
 import { cache } from 'react';
 

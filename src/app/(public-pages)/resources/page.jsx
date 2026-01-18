@@ -7,13 +7,13 @@ import {
   PersonOutline as PersonIcon,
 } from '@mui/icons-material';
 import Header from '@/components/Header';
-import Footer from '@/components/home/Footer';
-import HelpHero from '@/components/help/HelpHero';
-import HelpClient from '@/components/help/HelpClient';
+import Footer from '@/components/publicPages/home/Footer';
+import HelpHero from '@/components/publicPages/help/HelpHero';
+import HelpClient from '@/components/publicPages/help/HelpClient';
 import { APP_NAME, THEME_PRIMARY_COLOR } from '@/utils/constants';
 import HeaderMenu from '@/components/HeaderMenu';
 import { FAQ } from '@/utils/faq';
-import HelpCards from '@/components/help/HelpCards';
+import HelpCards from '@/components/publicPages/help/HelpCards';
 
 // Helper function to convert hex to rgba
 const hexToRgba = (hex, alpha) => {

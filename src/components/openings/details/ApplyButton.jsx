@@ -9,6 +9,10 @@ import ApplicationDialog from './ApplicationDialog';
 import { useSnackbar } from 'notistack';
 import { useApplyToOpening, useGetOpeningBySlug } from '@/services/opening';
 import { useRouter } from 'next/navigation';
+import {
+  trackJobApplication,
+  trackJobApplicationFailure,
+} from '@/utils/analytics';
 
 export default function ApplyButton({ job }) {
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -50,6 +54,14 @@ export default function ApplyButton({ job }) {
         slug: opening.slug,
         ...form,
       });
+      
+      // Track successful job application
+      trackJobApplication(
+        opening.id || opening.slug,
+        opening.title,
+        talent?.id
+      );
+      
       enqueueSnackbar('Application submitted successfully', {
         variant: 'success',
       });
@@ -59,6 +71,18 @@ export default function ApplyButton({ job }) {
       }, 1000);
     } catch (err) {
       const errorMessage = err.response?.data?.message || err.data?.message || err.message || err;
+      
+      // Track failed job application
+      const errorType = err.response?.status === 400 ? 'validation_error' : 
+                       err.response?.status === 409 ? 'duplicate_application' : 'server_error';
+      trackJobApplicationFailure(
+        opening.id || opening.slug,
+        opening.title,
+        errorType,
+        errorMessage,
+        talent?.id
+      );
+      
       console.error(errorMessage);
       enqueueSnackbar(errorMessage, { variant: 'error' });
       setSubmitting(false);

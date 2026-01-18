@@ -34,6 +34,10 @@ import {
   useSignIn,
   useSignUp,
 } from '@/services/session';
+import {
+  trackRegistrationFailure,
+  trackSignIn,
+} from '@/utils/analytics';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Logo from './Logo';
@@ -108,11 +112,15 @@ export default function SessionModal({
 
     try {
       setSubmitting(true);
-      await signin.mutateAsync({
+      const result = await signin.mutateAsync({
         email: form.email,
         password: form.password,
         role: forRole,
       });
+      
+      // Track successful sign in
+      trackSignIn(forRole, 'email', result?.data?.id);
+      
       onClose();
     } catch (err) {
       const errorMessage =
@@ -134,11 +142,20 @@ export default function SessionModal({
         password: form.password,
         role: forRole,
       });
+      
+      // Registration tracking is handled in session provider
+      
       router.push('/talent/profile/get-started');
       onClose();
     } catch (err) {
       const errorMessage =
         err.response?.data?.message || err.data?.message || err.message || err;
+      
+      // Track failed registration
+      const errorType = err.response?.status === 409 ? 'duplicate_email' : 
+                       err.response?.status === 400 ? 'validation_error' : 'server_error';
+      trackRegistrationFailure(forRole, 'email', errorType, errorMessage);
+      
       // setError(errorMessage);
       console.error(errorMessage);
     } finally {
@@ -150,6 +167,10 @@ export default function SessionModal({
     try {
       setSubmitting(true);
       await signInGoogle(forRole);
+      
+      // Track Google sign in (note: actual success tracking should happen after redirect)
+      trackSignIn(forRole, 'google');
+      
       onClose();
     } catch (err) {
       const errorMessage =

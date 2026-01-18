@@ -1,8 +1,10 @@
 import { Geist, Geist_Mono } from 'next/font/google';
+import { GoogleTagManager, GoogleAnalytics } from '@next/third-parties/google';
 import 'react-quill-new/dist/quill.snow.css';
 import './globals.css';
 import Providers from '@/providers/Providers';
 import GlobalProvider from '@/providers/GlobalProvider';
+import Analytics from '@/components/Analytics';
 import { APP_NAME } from '@/utils/constants';
 
 const geistSans = Geist({
@@ -22,13 +24,21 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }) {
+  const gtmId = process.env.NEXT_PUBLIC_GTM_ID;
+  const gaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
+
   return (
     <html lang='en'>
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
         <Providers>
-          <GlobalProvider>{children}</GlobalProvider>
+          <GlobalProvider>
+            <Analytics />
+            {children}
+          </GlobalProvider>
         </Providers>
       </body>
+      {gtmId && <GoogleTagManager gtmId={gtmId} />}
+      {gaId && <GoogleAnalytics gaId={gaId} />}
     </html>
   );
 }

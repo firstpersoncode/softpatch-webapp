@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useRef } from 'react';
 import {
   signOut,
   useGetUser,
@@ -12,6 +12,7 @@ import debounce from 'lodash.debounce';
 import { useRouter } from 'next/navigation';
 import { LOCAL_STORAGE_KEY_PREFIX } from '@/utils/constants';
 import { useQueryClient } from '@tanstack/react-query';
+import { trackRegistration } from '@/utils/analytics';
 
 export const sessionDefaultContext = {
   isReady: false,
@@ -47,6 +48,7 @@ export function useSessionProvider({ urlHistory, otpVerification }) {
   const [tokenHashChecked, setTokenHashChecked] = useState(false);
   // const [oauthCallbackParams, _setOauthCallbackParams] = useState(null);
   const [emailVerifiedChecked, setEmailVerifiedChecked] = useState(false);
+  const hasTrackedRegistration = useRef(false);
 
   const { data, ...userQuery } = useGetUser();
 
@@ -221,6 +223,20 @@ export function useSessionProvider({ urlHistory, otpVerification }) {
     if (data.entity_role === forRole) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setUser(data);
+      
+      // Track new user registration (email_verified is false for new users)
+      if (!data.email_verified && !hasTrackedRegistration.current) {
+        // Determine sign-in method from URL hash if available
+        const url = new URL(window.location.href);
+        const hash = url.hash;
+        const _params = new URLSearchParams(hash.replace('#', '?'));
+        const provider = _params.get('provider');
+        const method = provider || 'email';
+        
+        trackRegistration(data.entity_role, method, data.id);
+        hasTrackedRegistration.current = true;
+      }
+      
       if (
         !data.email_verified &&
         !urlHistory.currentUrl.includes('/email/verification')

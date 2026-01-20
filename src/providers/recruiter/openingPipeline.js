@@ -6,7 +6,7 @@ import {
   useGetPipelineSchedules,
 } from '@/services/recruiter/opening-pipeline';
 import { endOfDay, endOfMonth, set, startOfDay, startOfMonth } from 'date-fns';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 export const openingPipelineDefaultContext = {
   isReady: false,
@@ -57,16 +57,16 @@ export const openingPipelineDefaultContext = {
 
 export function useOpeningPipelineProvider({ company, opening }) {
   const [isReady, _setIsReady] = useState(
-    openingPipelineDefaultContext.isReady
+    openingPipelineDefaultContext.isReady,
   );
   const [isInPipeline, _setIsInPipeline] = useState(
-    openingPipelineDefaultContext.isInPipeline
+    openingPipelineDefaultContext.isInPipeline,
   );
   const [filterCandidates, _setFilterCandidates] = useState(
-    openingPipelineDefaultContext.candidates.filters
+    openingPipelineDefaultContext.candidates.filters,
   );
   const [filterSchedules, _setFilterSchedules] = useState(
-    openingPipelineDefaultContext.schedules.filters
+    openingPipelineDefaultContext.schedules.filters,
   );
 
   const setIsReady = useCallback((value) => {
@@ -108,6 +108,30 @@ export function useOpeningPipelineProvider({ company, opening }) {
       id: pipeline?.id,
     });
 
+  const filteredCandidates = useMemo(() => {
+    if (!candidates?.length) return [];
+    return candidates.filter((candidate) => {
+      let labelsIncluded = true;
+      let groupsIncluded = true;
+
+      if (filterCandidates.labels.length > 0) {
+        const candidateLabelIds = candidate.labels.map((label) => label.id);
+        const filterLabelIds = filterCandidates.labels.map((f) => f.id);
+        labelsIncluded = filterLabelIds.some((labelId) =>
+          candidateLabelIds.includes(labelId),
+        );
+      }
+      if (filterCandidates.groups.length > 0) {
+        const candidateGroupIds = candidate.groups.map((group) => group.id);
+        const filterGroupIds = filterCandidates.groups.map((f) => f.id);
+        groupsIncluded = filterGroupIds.some((groupId) =>
+          candidateGroupIds.includes(groupId),
+        );
+      }
+      return labelsIncluded && groupsIncluded;
+    });
+  }, [candidates, filterCandidates]);
+
   useEffect(() => {
     if (!isReady) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -123,7 +147,7 @@ export function useOpeningPipelineProvider({ company, opening }) {
     query: pipelineQuery,
 
     candidates: {
-      data: candidates,
+      data: filteredCandidates,
       query: candidatesQuery,
       filters: filterCandidates,
       setFilters: setFilterCandidates,

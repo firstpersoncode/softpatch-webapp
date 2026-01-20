@@ -41,7 +41,7 @@ import GroupSelect from '@/components/recruiter/pipeline/GroupSelect';
 export default function OpeningPipelinePage() {
   const router = useRouter();
   const params = useParams();
-  const [selectedCandidate, setSelectedCandidate] = useState(null);
+  // const [selectedCandidate, setSelectedCandidate] = useState(null);
   const [dialogType, setDialogType] = useState(null);
 
   const {
@@ -58,6 +58,8 @@ export default function OpeningPipelinePage() {
       data: pipeline,
       query: pipelineQuery,
       setIsInPipeline,
+      selectedCandidate,
+      setSelectedCandidate,
       candidates: {
         data: candidates = [],
         query: candidatesQuery,
@@ -78,23 +80,23 @@ export default function OpeningPipelinePage() {
   const closeDialog = useCallback(() => {
     setDialogType(null);
     setTimeout(() => setSelectedCandidate(null), 200);
-  }, []);
+  }, [setSelectedCandidate]);
 
   const unacceptedCandidates = useMemo(
     () => candidates.filter((c) => c.status === 'candidate'),
-    [candidates]
+    [candidates],
   );
   const acceptedCandidates = useMemo(
     () => candidates.filter((c) => c.status === 'accepted'),
-    [candidates]
+    [candidates],
   );
   const screeningCandidates = useMemo(
     () => candidates.filter((c) => c.status === 'screening'),
-    [candidates]
+    [candidates],
   );
   const shortlistedCandidates = useMemo(
     () => candidates.filter((c) => c.status === 'shortlisted'),
-    [candidates]
+    [candidates],
   );
 
   useEffect(() => {
@@ -139,18 +141,18 @@ export default function OpeningPipelinePage() {
     if (candidateId && scheduleId) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setSelectedCandidate(
-        candidates.find((c) => c.id === Number(candidateId)) || null
+        candidates.find((c) => c.id === Number(candidateId)) || null,
       );
       setTimeout(() => {
         openDialog('schedule');
         window.history.replaceState(
           {},
           document.title,
-          window.location.pathname
+          window.location.pathname,
         );
       }, 500);
     }
-  }, [openDialog, candidates]);
+  }, [openDialog, candidates, setSelectedCandidate]);
 
   if (openingDetailsQuery.error || pipelineQuery.error) {
     return (
@@ -188,12 +190,7 @@ export default function OpeningPipelinePage() {
             {openingDetailsQuery.status === 'pending' ? (
               <Skeleton variant='text' width={300} height={40} sx={{ mb: 1 }} />
             ) : (
-              <Stack
-                direction='row'
-                spacing={1}
-                gap={1}
-                alignItems='center'
-              >
+              <Stack direction='row' spacing={1} gap={1} alignItems='center'>
                 <Typography variant='h4' fontWeight={600}>
                   {openingDetails?.title || 'Untitled Opening'}
                 </Typography>
@@ -217,7 +214,7 @@ export default function OpeningPipelinePage() {
                       {pipeline.end_date
                         ? ` - End: ${format(
                             new Date(pipeline.end_date),
-                            'MMMM dd, yyyy'
+                            'MMMM dd, yyyy',
                           )}`
                         : ''}
                     </Typography>

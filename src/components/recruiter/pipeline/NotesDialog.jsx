@@ -49,6 +49,7 @@ export default function NotesDialog({ open, onClose, candidate }) {
     openingPipeline: {
       data: openingPipeline,
       candidates: { data: candidates = [] },
+      candidateNotes: { data: candidateNotes = [] },
     },
   } = useRecruiterProvider();
 
@@ -59,15 +60,15 @@ export default function NotesDialog({ open, onClose, candidate }) {
   const addCandidateNote = useAddCandidateNote(openingPipeline?.id);
 
   const notes = useMemo(() => {
-    if (!selectedCandidate?.notes) return [];
-    const res = selectedCandidate.notes.filter((note) => note.type === 'note');
+    if (!candidateNotes) return [];
+    const res = candidateNotes.filter((note) => note.type === 'note');
     return res.map((note) => ({
       ...note,
       owner: note.owner?.talent ?? note.owner?.recruiter,
       content: note.data?.message || '',
       file: note.files?.[0] || null,
     }));
-  }, [selectedCandidate]);
+  }, [candidateNotes]);
 
   const formatDate = (dateString) => {
     if (!dateString) return '';

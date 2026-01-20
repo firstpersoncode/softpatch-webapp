@@ -1,6 +1,9 @@
 'use client';
 
 import {
+  useGetCandidateLogs,
+  useGetCandidateNotes,
+  useGetCandidateSchedules,
   useGetOpeningPipelineCandidates,
   useGetPipelineByOpeningId,
   useGetPipelineSchedules,
@@ -18,6 +21,7 @@ export const openingPipelineDefaultContext = {
     error: null,
     status: 'pending',
   },
+  selectedCandidate: null,
   schedules: {
     data: null,
     query: {
@@ -53,6 +57,33 @@ export const openingPipelineDefaultContext = {
       status: 'pending',
     },
   },
+  candidateNotes: {
+    data: null,
+    query: {
+      isFetching: false,
+      isFetched: false,
+      error: null,
+      status: 'pending',
+    },
+  },
+  candidateLogs: {
+    data: null,
+    query: {
+      isFetching: false,
+      isFetched: false,
+      error: null,
+      status: 'pending',
+    },
+  },
+  candidateSchedules: {
+    data: null,
+    query: {
+      isFetching: false,
+      isFetched: false,
+      error: null,
+      status: 'pending',
+    },
+  },
 };
 
 export function useOpeningPipelineProvider({ company, opening }) {
@@ -67,6 +98,9 @@ export function useOpeningPipelineProvider({ company, opening }) {
   );
   const [filterSchedules, _setFilterSchedules] = useState(
     openingPipelineDefaultContext.schedules.filters,
+  );
+  const [selectedCandidate, _setSelectedCandidate] = useState(
+    openingPipelineDefaultContext.selectedCandidate,
   );
 
   const setIsReady = useCallback((value) => {
@@ -91,6 +125,10 @@ export function useOpeningPipelineProvider({ company, opening }) {
     _setFilterSchedules((prev) => ({ ...prev, ...newFilters }));
   }, []);
 
+  const setSelectedCandidate = useCallback((id) => {
+    _setSelectedCandidate(id);
+  }, []);
+
   const { data: schedules, ...schedulesQuery } = useGetPipelineSchedules({
     enabled: isReady && !!company.data,
     filters: filterSchedules,
@@ -106,6 +144,24 @@ export function useOpeningPipelineProvider({ company, opening }) {
       enabled: isReady && isInPipeline && !!pipeline,
       filters: filterCandidates,
       id: pipeline?.id,
+    });
+
+  const { data: candidateNotes, ...candidateNotesQuery } =
+    useGetCandidateNotes({
+      enabled: isReady && isInPipeline && !!selectedCandidate?.id,
+      candidateId: selectedCandidate?.id,
+    });
+
+  const { data: candidateLogs, ...candidateLogsQuery } =
+    useGetCandidateLogs({
+      enabled: isReady && isInPipeline && !!selectedCandidate?.id,
+      candidateId: selectedCandidate?.id,
+    });
+
+  const { data: candidateSchedules, ...candidateSchedulesQuery } =
+    useGetCandidateSchedules({
+      enabled: isReady && isInPipeline && !!selectedCandidate?.id,
+      candidateId: selectedCandidate?.id,
     });
 
   const filteredCandidates = useMemo(() => {
@@ -159,6 +215,24 @@ export function useOpeningPipelineProvider({ company, opening }) {
       filters: filterSchedules,
       setFilters: setFilterSchedules,
     },
+
+    candidateNotes: {
+      data: candidateNotes,
+      query: candidateNotesQuery,
+    },
+
+    candidateLogs: {
+      data: candidateLogs,
+      query: candidateLogsQuery,
+    },
+
+    candidateSchedules: {
+      data: candidateSchedules,
+      query: candidateSchedulesQuery,
+    },
+
+    selectedCandidate,
+    setSelectedCandidate,
 
     setIsReady,
     setIsInPipeline,

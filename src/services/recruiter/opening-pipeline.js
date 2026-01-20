@@ -15,7 +15,7 @@ async function getPipelineSchedules(filters) {
     `${BASE_API_URL}/recruiter/opening-pipeline/schedules?${qs.toString()}`,
     {
       withCredentials: true,
-    }
+    },
   );
   return res.data;
 }
@@ -41,7 +41,7 @@ async function getPipelineByOpeningId(openingId) {
     `${BASE_API_URL}/recruiter/opening-pipeline/opening/${openingId}`,
     {
       withCredentials: true,
-    }
+    },
   );
 
   return res.data;
@@ -60,17 +60,17 @@ export const useGetPipelineByOpeningId = ({ openingId, enabled }) => {
 
 async function getOpeningPipelineCandidates(id, filters) {
   const qs = new URLSearchParams();
-  if (filters.labels && filters.labels.length > 0) {
-    qs.append('labels', filters.labels.map((f) => f.id).join(','));
-  }
-  if (filters.groups && filters.groups.length > 0) {
-    qs.append('groups', filters.groups.map((f) => f.id).join(','));
-  }
+  // if (filters.labels && filters.labels.length > 0) {
+  //   qs.append('labels', filters.labels.map((f) => f.id).join(','));
+  // }
+  // if (filters.groups && filters.groups.length > 0) {
+  //   qs.append('groups', filters.groups.map((f) => f.id).join(','));
+  // }
   const res = await axios.get(
     `${BASE_API_URL}/recruiter/opening-pipeline/${id}/candidates?${qs.toString()}`,
     {
       withCredentials: true,
-    }
+    },
   );
 
   return res.data;
@@ -83,8 +83,8 @@ export const useGetOpeningPipelineCandidates = ({ id, filters, enabled }) => {
       'opening-pipeline',
       id,
       'candidates',
-      filters.labels.map((f) => f.id).join(','),
-      filters.groups.map((f) => f.id).join(','),
+      // filters.labels.map((f) => f.id).join(','),
+      // filters.groups.map((f) => f.id).join(','),
     ],
     queryFn: async () => {
       return getOpeningPipelineCandidates(id, filters);
@@ -99,7 +99,7 @@ async function getOpeningPipelineGroups(id) {
     `${BASE_API_URL}/recruiter/opening-pipeline/${id}/groups`,
     {
       withCredentials: true,
-    }
+    },
   );
 
   return res.data;
@@ -116,6 +116,90 @@ export const useGetOpeningPipelineGroups = ({ id, enabled }) => {
   });
 };
 
+async function getCandidateNotes(candidateId) {
+  const res = await axios.get(
+    `${BASE_API_URL}/recruiter/opening-pipeline/candidate/${candidateId}/notes`,
+    {
+      withCredentials: true,
+    },
+  );
+
+  return res.data;
+}
+
+export const useGetCandidateNotes = ({ candidateId, enabled }) => {
+  return useQuery({
+    queryKey: [
+      'recruiter',
+      'opening-pipeline',
+      'candidate',
+      candidateId,
+      'notes',
+    ],
+    queryFn: async () => {
+      return getCandidateNotes(candidateId);
+    },
+    // placeholderData: (prev) => prev,
+    enabled,
+  });
+};
+
+async function getCandidateLogs(candidateId) {
+  const res = await axios.get(
+    `${BASE_API_URL}/recruiter/opening-pipeline/candidate/${candidateId}/logs`,
+    {
+      withCredentials: true,
+    },
+  );
+
+  return res.data;
+}
+
+export const useGetCandidateLogs = ({ candidateId, enabled }) => {
+  return useQuery({
+    queryKey: [
+      'recruiter',
+      'opening-pipeline',
+      'candidate',
+      candidateId,
+      'logs',
+    ],
+    queryFn: async () => {
+      return getCandidateLogs(candidateId);
+    },
+    // placeholderData: (prev) => prev,
+    enabled,
+  });
+};
+
+async function getCandidateSchedules(candidateId) {
+  const res = await axios.get(
+    `${BASE_API_URL}/recruiter/opening-pipeline/candidate/${candidateId}/schedules`,
+    {
+      withCredentials: true,
+    },
+  );
+
+  return res.data;
+}
+
+export const useGetCandidateSchedules = ({ candidateId, enabled }) => {
+  return useQuery({
+    queryKey: [
+      'recruiter',
+      'opening-pipeline',
+      'candidate',
+      candidateId,
+      'schedules',
+    ],
+    queryFn: async () => {
+      return getCandidateSchedules(candidateId);
+    },
+    // placeholderData: (prev) => prev,
+    enabled,
+  });
+};
+
 /** ======================== ACTIONS ======================== */
 
 async function createOpeningPipeline(data) {
@@ -124,7 +208,7 @@ async function createOpeningPipeline(data) {
     data,
     {
       withCredentials: true,
-    }
+    },
   );
 
   return res.data;
@@ -142,12 +226,7 @@ export const useCreateOpeningPipeline = () => {
       });
 
       queryClient.invalidateQueries({
-        queryKey: [
-          'recruiter',
-          'opening-pipeline',
-          'opening',
-          variables.id,
-        ],
+        queryKey: ['recruiter', 'opening-pipeline', 'opening', variables.id],
       });
     },
   });
@@ -158,7 +237,7 @@ async function finishOpeningPipeline(id) {
     `${BASE_API_URL}/recruiter/opening-pipeline/${id}/finish`,
     {
       withCredentials: true,
-    }
+    },
   );
 
   return res.data;
@@ -199,7 +278,7 @@ export const updateOpeningPipelineDates = async (id, startDate, endDate) => {
     { start_date: startDate, end_date: endDate },
     {
       withCredentials: true,
-    }
+    },
   );
 
   return res.data;
@@ -238,7 +317,7 @@ async function addTalentsAsCandidatePipeline(id, talentIds) {
     { talents: talentIds },
     {
       withCredentials: true,
-    }
+    },
   );
 
   return res.data;
@@ -265,7 +344,7 @@ async function acceptCandidatesPipeline(id, candidateIds) {
     { candidates: candidateIds },
     {
       withCredentials: true,
-    }
+    },
   );
 
   return res.data;
@@ -277,10 +356,21 @@ export const useAcceptCandidatesPipeline = (id) => {
     mutationFn: async (candidateIds) => {
       return acceptCandidatesPipeline(id, candidateIds);
     },
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({
         queryKey: ['recruiter', 'opening-pipeline', id, 'candidates'],
       });
+      for (const candidateId of variables.candidateIds) {
+        queryClient.invalidateQueries({
+          queryKey: [
+            'recruiter',
+            'opening-pipeline',
+            'candidate',
+            candidateId,
+            'logs',
+          ],
+        });
+      }
     },
   });
 };
@@ -292,7 +382,7 @@ async function rejectCandidatesPipeline(id, candidateIds) {
     { candidates: candidateIds },
     {
       withCredentials: true,
-    }
+    },
   );
 
   return res.data;
@@ -304,10 +394,21 @@ export const useRejectCandidatesPipeline = (id) => {
     mutationFn: async (candidateIds) => {
       return rejectCandidatesPipeline(id, candidateIds);
     },
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({
         queryKey: ['recruiter', 'opening-pipeline', id, 'candidates'],
       });
+      for (const candidateId of variables.candidateIds) {
+        queryClient.invalidateQueries({
+          queryKey: [
+            'recruiter',
+            'opening-pipeline',
+            'candidate',
+            candidateId,
+            'logs',
+          ],
+        });
+      }
     },
   });
 };
@@ -319,7 +420,7 @@ async function updateCandidateStatus(id, candidateId, status) {
     { status },
     {
       withCredentials: true,
-    }
+    },
   );
 
   return res.data;
@@ -335,12 +436,20 @@ export const useUpdateCandidateStatus = (id) => {
       queryClient.invalidateQueries({
         queryKey: ['recruiter', 'opening-pipeline', id, 'candidates'],
       });
+      queryClient.invalidateQueries({
+        queryKey: [
+          'recruiter',
+          'opening-pipeline',
+          'candidate',
+          variables.candidateId,
+          'logs',
+        ],
+      });
       if (variables.status === 'rejected') {
         queryClient.invalidateQueries({
-        queryKey: ['recruiter', 'opening', 'list'],
-      });
+          queryKey: ['recruiter', 'opening', 'list'],
+        });
       }
-      
     },
   });
 };
@@ -352,7 +461,7 @@ async function updateCandidateLabels(id, candidateId, labels) {
     { labels },
     {
       withCredentials: true,
-    }
+    },
   );
 
   return res.data;
@@ -382,7 +491,7 @@ async function updateCandidateGroups(id, candidateId, groups) {
     { groups },
     {
       withCredentials: true,
-    }
+    },
   );
 
   return res.data;
@@ -415,7 +524,7 @@ async function addCandidateNote(id, candidateId, note) {
     { ...note, file: undefined },
     {
       withCredentials: true,
-    }
+    },
   );
 
   const data = res.data;
@@ -433,7 +542,7 @@ async function addCandidateNote(id, candidateId, note) {
         headers: {
           'Content-Type': 'multipart/form-data',
         },
-      }
+      },
     );
   }
 
@@ -446,9 +555,19 @@ export const useAddCandidateNote = (id) => {
     mutationFn: async ({ candidateId, note }) => {
       return addCandidateNote(id, candidateId, note);
     },
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({
         queryKey: ['recruiter', 'opening-pipeline', id, 'candidates'],
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: [
+          'recruiter',
+          'opening-pipeline',
+          'candidate',
+          variables.candidateId,
+          'notes',
+        ],
       });
     },
   });
@@ -461,7 +580,7 @@ async function addCandidateSchedule(id, candidateId, schedule) {
     schedule,
     {
       withCredentials: true,
-    }
+    },
   );
 
   return res.data;
@@ -473,12 +592,21 @@ export const useAddCandidateSchedule = (id) => {
     mutationFn: async ({ candidateId, schedule }) => {
       return addCandidateSchedule(id, candidateId, schedule);
     },
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({
         queryKey: ['recruiter', 'opening-pipeline', id, 'candidates'],
       });
       queryClient.invalidateQueries({
         queryKey: ['recruiter', 'opening-pipeline', 'schedules'],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [
+          'recruiter',
+          'opening-pipeline',
+          'candidate',
+          variables.candidateId,
+          'schedules',
+        ],
       });
     },
   });
@@ -490,7 +618,7 @@ async function cancelCandidateSchedule(id, candidateId, scheduleId) {
     `${BASE_API_URL}/recruiter/opening-pipeline/${id}/candidate/${candidateId}/schedule/${scheduleId}`,
     {
       withCredentials: true,
-    }
+    },
   );
 
   return res.data;
@@ -502,12 +630,21 @@ export const useCancelCandidateSchedule = (id) => {
     mutationFn: async ({ candidateId, scheduleId }) => {
       return cancelCandidateSchedule(id, candidateId, scheduleId);
     },
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({
         queryKey: ['recruiter', 'opening-pipeline', id, 'candidates'],
       });
       queryClient.invalidateQueries({
         queryKey: ['recruiter', 'opening-pipeline', 'schedules'],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [
+          'recruiter',
+          'opening-pipeline',
+          'candidate',
+          variables.candidateId,
+          'schedules',
+        ],
       });
     },
   });
@@ -520,7 +657,7 @@ async function finishCandidateSchedule(id, candidateId, scheduleId) {
     { schedule: scheduleId },
     {
       withCredentials: true,
-    }
+    },
   );
 
   return res.data;

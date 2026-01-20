@@ -119,7 +119,7 @@ export default function SessionModal({
       });
       
       // Track successful sign in
-      trackSignIn(forRole, 'email', result?.data?.id);
+      trackSignIn(forRole, 'email', null);
       
       onClose();
     } catch (err) {

@@ -3,7 +3,6 @@ import { GoogleTagManager, GoogleAnalytics } from '@next/third-parties/google';
 import 'react-quill-new/dist/quill.snow.css';
 import './globals.css';
 import Providers from '@/providers/Providers';
-import GlobalProvider from '@/providers/GlobalProvider';
 import Analytics from '@/components/Analytics';
 import { APP_NAME } from '@/utils/constants';
 
@@ -31,10 +30,8 @@ export default function RootLayout({ children }) {
     <html lang='en'>
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
         <Providers>
-          <GlobalProvider>
-            <Analytics />
-            {children}
-          </GlobalProvider>
+          <Analytics />
+          {children}
         </Providers>
       </body>
       {gtmId && <GoogleTagManager gtmId={gtmId} />}

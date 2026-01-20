@@ -122,7 +122,7 @@ export default function HomeMenu() {
             disabled={
               !entity ||
               entityQuery.status === 'pending' ||
-              agency.id === entity.agency.id
+              agency.id === entity.agency?.id
             }
             sx={{
               py: 1.2,
@@ -242,7 +242,7 @@ export default function HomeMenu() {
             disabled={
               !entity ||
               entityQuery.status === 'pending' ||
-              company.id === entity.company.id
+              company.id === entity.company?.id
             }
             sx={{
               py: 1.2,

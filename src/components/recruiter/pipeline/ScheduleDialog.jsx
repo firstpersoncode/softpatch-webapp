@@ -64,6 +64,7 @@ export default function ScheduleDialog({ open, onClose, candidate }) {
     openingPipeline: {
       data: openingPipeline,
       candidates: { data: candidates, query: candidatesQuery },
+      candidateSchedules: { data: candidateSchedules = [] }
     },
   } = useRecruiterProvider();
 
@@ -74,20 +75,22 @@ export default function ScheduleDialog({ open, onClose, candidate }) {
 
   const activeSchedule = useMemo(() => {
     if (!selectedCandidate) return null;
-    return selectedCandidate.schedules.find(
+    if (!candidateSchedules?.length) return null;
+    return candidateSchedules.find(
       (s) => s.status === 'pending' || s.status === 'confirmed'
     );
-  }, [selectedCandidate]);
+  }, [selectedCandidate, candidateSchedules]);
 
   const pastSchedules = useMemo(() => {
     if (!selectedCandidate) return [];
-    return selectedCandidate.schedules
+    if (!candidateSchedules?.length) return [];
+    return candidateSchedules
       .filter((s) => s.status === 'finished' || s.status === 'canceled')
       .sort(
         (a, b) =>
           new Date(b.start_date).getTime() - new Date(a.start_date).getTime()
       );
-  }, [selectedCandidate]);
+  }, [selectedCandidate, candidateSchedules]);
 
   const formatDate = (dateString) => {
     if (!dateString) return 'N/A';

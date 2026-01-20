@@ -304,7 +304,7 @@ export default function NotesDialog({ open, onClose, candidate }) {
               )}
             </Box>
 
-            <FormControlLabel
+            {/* <FormControlLabel
               control={
                 <Checkbox
                   checked={sendEmail}
@@ -316,7 +316,7 @@ export default function NotesDialog({ open, onClose, candidate }) {
                   Send this as email also
                 </Typography>
               }
-            />
+            /> */}
           </Stack>
         </DialogContent>
         <DialogActions sx={{ px: 3, py: 2 }}>

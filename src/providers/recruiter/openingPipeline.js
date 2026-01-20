@@ -146,22 +146,28 @@ export function useOpeningPipelineProvider({ company, opening }) {
       id: pipeline?.id,
     });
 
-  const { data: candidateNotes, ...candidateNotesQuery } =
-    useGetCandidateNotes({
-      enabled: isReady && isInPipeline && !!selectedCandidate?.id,
+  const { data: candidateNotes, ...candidateNotesQuery } = useGetCandidateNotes(
+    {
+      enabled:
+        isReady && isInPipeline && !!pipeline?.id && !!selectedCandidate?.id,
       candidateId: selectedCandidate?.id,
-    });
+      pipelineId: pipeline?.id,
+    },
+  );
 
-  const { data: candidateLogs, ...candidateLogsQuery } =
-    useGetCandidateLogs({
-      enabled: isReady && isInPipeline && !!selectedCandidate?.id,
-      candidateId: selectedCandidate?.id,
-    });
+  const { data: candidateLogs, ...candidateLogsQuery } = useGetCandidateLogs({
+    enabled:
+      isReady && isInPipeline && !!pipeline?.id && !!selectedCandidate?.id,
+    candidateId: selectedCandidate?.id,
+    pipelineId: pipeline?.id,
+  });
 
   const { data: candidateSchedules, ...candidateSchedulesQuery } =
     useGetCandidateSchedules({
-      enabled: isReady && isInPipeline && !!selectedCandidate?.id,
+      enabled:
+        isReady && isInPipeline && !!pipeline?.id && !!selectedCandidate?.id,
       candidateId: selectedCandidate?.id,
+      pipelineId: pipeline?.id,
     });
 
   const filteredCandidates = useMemo(() => {

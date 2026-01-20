@@ -127,11 +127,12 @@ async function getCandidateNotes(candidateId) {
   return res.data;
 }
 
-export const useGetCandidateNotes = ({ candidateId, enabled }) => {
+export const useGetCandidateNotes = ({ candidateId, pipelineId, enabled }) => {
   return useQuery({
     queryKey: [
       'recruiter',
       'opening-pipeline',
+      pipelineId,
       'candidate',
       candidateId,
       'notes',
@@ -155,11 +156,12 @@ async function getCandidateLogs(candidateId) {
   return res.data;
 }
 
-export const useGetCandidateLogs = ({ candidateId, enabled }) => {
+export const useGetCandidateLogs = ({ candidateId, pipelineId, enabled }) => {
   return useQuery({
     queryKey: [
       'recruiter',
       'opening-pipeline',
+      pipelineId,
       'candidate',
       candidateId,
       'logs',
@@ -183,11 +185,12 @@ async function getCandidateSchedules(candidateId) {
   return res.data;
 }
 
-export const useGetCandidateSchedules = ({ candidateId, enabled }) => {
+export const useGetCandidateSchedules = ({ candidateId, pipelineId, enabled }) => {
   return useQuery({
     queryKey: [
       'recruiter',
       'opening-pipeline',
+      pipelineId,
       'candidate',
       candidateId,
       'schedules',
@@ -365,6 +368,7 @@ export const useAcceptCandidatesPipeline = (id) => {
           queryKey: [
             'recruiter',
             'opening-pipeline',
+            id,
             'candidate',
             candidateId,
             'logs',
@@ -403,6 +407,7 @@ export const useRejectCandidatesPipeline = (id) => {
           queryKey: [
             'recruiter',
             'opening-pipeline',
+            id,
             'candidate',
             candidateId,
             'logs',
@@ -440,6 +445,7 @@ export const useUpdateCandidateStatus = (id) => {
         queryKey: [
           'recruiter',
           'opening-pipeline',
+          id,
           'candidate',
           variables.candidateId,
           'logs',
@@ -564,6 +570,7 @@ export const useAddCandidateNote = (id) => {
         queryKey: [
           'recruiter',
           'opening-pipeline',
+          id,
           'candidate',
           variables.candidateId,
           'notes',
@@ -603,6 +610,7 @@ export const useAddCandidateSchedule = (id) => {
         queryKey: [
           'recruiter',
           'opening-pipeline',
+          id,
           'candidate',
           variables.candidateId,
           'schedules',
@@ -641,6 +649,7 @@ export const useCancelCandidateSchedule = (id) => {
         queryKey: [
           'recruiter',
           'opening-pipeline',
+          id,
           'candidate',
           variables.candidateId,
           'schedules',
@@ -669,12 +678,22 @@ export const useFinishCandidateSchedule = (id) => {
     mutationFn: async ({ candidateId, scheduleId }) => {
       return finishCandidateSchedule(id, candidateId, scheduleId);
     },
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({
         queryKey: ['recruiter', 'opening-pipeline', id, 'candidates'],
       });
       queryClient.invalidateQueries({
         queryKey: ['recruiter', 'opening-pipeline', 'schedules'],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [
+          'recruiter',
+          'opening-pipeline',
+          id,
+          'candidate',
+          variables.candidateId,
+          'schedules',
+        ],
       });
     },
   });

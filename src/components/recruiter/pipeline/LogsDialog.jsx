@@ -14,18 +14,25 @@ import {
 import Dialog from '@/components/Dialog';
 import { useMemo } from 'react';
 import { getStatus } from '@/utils/constants';
+import { useRecruiterProvider } from '@/providers/recruiter/RecruiterProvider';
 
 export default function LogsDialog({ open, onClose, candidate }) {
+  const {
+    openingPipeline: {
+      candidateLogs: { data: candidateLogs = [] },
+    },
+  } = useRecruiterProvider();
   const logs = useMemo(() => {
-    if (!candidate?.notes) return [];
-    const res = candidate.notes.filter((log) => log.type === 'log');
+    if (!candidate) return [];
+    if (!candidateLogs?.length) return [];
+    const res = candidateLogs.filter((log) => log.type === 'log');
     return res.map((log) => ({
       ...log,
       owner: log.owner?.talent ?? log.owner?.recruiter,
       content: log.data?.message || '',
       logStatus: log.data?.status || 'info',
     }));
-  }, [candidate]);
+  }, [candidate, candidateLogs]);
 
   const formatDate = (dateString) => {
     if (!dateString) return 'N/A';

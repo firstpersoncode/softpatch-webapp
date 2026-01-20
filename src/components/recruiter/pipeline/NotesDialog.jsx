@@ -60,7 +60,7 @@ export default function NotesDialog({ open, onClose, candidate }) {
   const addCandidateNote = useAddCandidateNote(openingPipeline?.id);
 
   const notes = useMemo(() => {
-    if (!candidateNotes) return [];
+    if (!candidateNotes?.length) return [];
     const res = candidateNotes.filter((note) => note.type === 'note');
     return res.map((note) => ({
       ...note,

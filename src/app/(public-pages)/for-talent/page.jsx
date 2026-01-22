@@ -1,12 +1,12 @@
-import Footer from '@/components/publicPages/home/Footer';
-import WhyChooseUsSection from '@/components/publicPages/home/WhyChooseUsSection';
-import HeroSection from '@/components/talent/landing/HeroSection';
-import AssessmentSection from '@/components/talent/landing/AssessmentSection';
-import JobSeekerBenefitsSection from '@/components/talent/landing/JobSeekerBenefitsSection';
-import ProfileMatchingSection from '@/components/talent/landing/ProfileMatchingSection';
+import Footer from '@/app/components/home/Footer';
+import WhyChooseUsSection from '@/app/components/home/WhyChooseUsSection';
+import HeroSection from './components/HeroSection';
+import AssessmentSection from './components/AssessmentSection';
+import JobSeekerBenefitsSection from './components/JobSeekerBenefitsSection';
+import ProfileMatchingSection from './components/ProfileMatchingSection';
 import { Box } from '@mui/material';
-import ChatWindow from '@/components/publicPages/home/ChatWindow';
-import HelpCenterSection from '@/components/publicPages/home/HelpCenterSection';
+import ChatWindow from '@/app/components/home/ChatWindow';
+import HelpCenterSection from '@/app/components/home/HelpCenterSection';
 
 export async function generateMetadata(_, parent) {
   const previousImages = (await parent).openGraph?.images || [];

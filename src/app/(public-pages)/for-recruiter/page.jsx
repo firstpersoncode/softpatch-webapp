@@ -1,11 +1,11 @@
-import ChatWindow from '@/components/publicPages/home/ChatWindow';
-import Footer from '@/components/publicPages/home/Footer';
-import HelpCenterSection from '@/components/publicPages/home/HelpCenterSection';
-import WhyChooseUsSection from '@/components/publicPages/home/WhyChooseUsSection';
-import AntiCheatingSection from '@/components/recruiter/landing/AntiCheatingSection';
-import AutomatedHiringSection from '@/components/recruiter/landing/AutomatedHiringSection';
-import HeroSection from '@/components/recruiter/landing/HeroSection';
-import RatingSection from '@/components/recruiter/landing/RatingSection';
+import ChatWindow from '@/app/components/home/ChatWindow';
+import Footer from '@/app/components/home/Footer';
+import HelpCenterSection from '@/app/components/home/HelpCenterSection';
+import WhyChooseUsSection from '@/app/components/home/WhyChooseUsSection';
+import AntiCheatingSection from './components/AntiCheatingSection';
+import AutomatedHiringSection from './components/AutomatedHiringSection';
+import HeroSection from './components/HeroSection';
+import RatingSection from './components/RatingSection';
 import { Box } from '@mui/material';
 
 export async function generateMetadata(_, parent) {

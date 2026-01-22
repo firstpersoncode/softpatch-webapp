@@ -16,11 +16,11 @@ import {
   Public as GlobalIcon,
   EmojiObjects as InnovationIcon,
 } from '@mui/icons-material';
-import Header from '@/components/Header';
-import Footer from '@/components/publicPages/home/Footer';
-import { APP_NAME, THEME_PRIMARY_COLOR } from '@/utils/constants';
-import HeaderMenu from '@/components/HeaderMenu';
-import ChatWindow from '@/components/publicPages/home/ChatWindow';
+import Header from '@/app/components/Header';
+import Footer from '@/app/components/home/Footer';
+import { APP_NAME, THEME_PRIMARY_COLOR } from '@/app/utils/constants';
+import HeaderMenu from '@/app/components/HeaderMenu';
+import ChatWindow from '@/app/components/home/ChatWindow';
 
 // Helper function to convert hex to rgba
 const hexToRgba = (hex, alpha) => {

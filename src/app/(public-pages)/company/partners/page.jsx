@@ -1,15 +1,15 @@
 import { Box, Container } from '@mui/material';
-import Header from '@/components/Header';
-import Footer from '@/components/publicPages/home/Footer';
-import HeroSection from '@/components/publicPages/partners/HeroSection';
-import PartnerBenefits from '@/components/publicPages/partners/PartnerBenefits';
-import PartnerTypes from '@/components/publicPages/partners/PartnerTypes';
-import FeaturedPartners from '@/components/publicPages/partners/FeaturedPartners';
-import PartnerApplicationForm from '@/components/publicPages/partners/PartnerApplicationForm';
-import HeaderMenu from '@/components/HeaderMenu';
-import { APP_NAME } from '@/utils/constants';
-import ChatWindow from '@/components/publicPages/home/ChatWindow';
-import HelpCenterSection from '@/components/publicPages/home/HelpCenterSection';
+import Header from '@/app/components/Header';
+import Footer from '@/app/components/home/Footer';
+import HeroSection from './components/HeroSection';
+import PartnerBenefits from './components/PartnerBenefits';
+import PartnerTypes from './components/PartnerTypes';
+import FeaturedPartners from './components/FeaturedPartners';
+import PartnerApplicationForm from './components/PartnerApplicationForm';
+import HeaderMenu from '@/app/components/HeaderMenu';
+import { APP_NAME } from '@/app/utils/constants';
+import ChatWindow from '@/app/components/home/ChatWindow';
+import HelpCenterSection from '@/app/components/home/HelpCenterSection';
 
 export async function generateMetadata(_, parent) {
   const previousImages = (await parent).openGraph?.images || [];

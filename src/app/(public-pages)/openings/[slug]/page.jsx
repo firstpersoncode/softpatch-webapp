@@ -1,10 +1,10 @@
-import InfoItem from '@/components/InfoItem';
-import Logo from '@/components/Logo';
-import ApplyButton from '@/components/publicPages/openings/details/ApplyButton';
-import BackButton from '@/components/publicPages/openings/details/BackButton';
-import RenderRichText from '@/components/RenderRichText';
-import Section from '@/components/Section';
-import { getOpeningBySlug, getOpenings } from '@/services/opening';
+import InfoItem from '@/app/components/InfoItem';
+import Logo from '@/app/components/Logo';
+import ApplyButton from './components/ApplyButton';
+import BackButton from './components/BackButton';
+import RenderRichText from '@/app/components/RenderRichText';
+import Section from '@/app/components/Section';
+import { getOpeningBySlug, getOpenings } from '@/app/api/opening';
 import {
   AccessTime,
   AttachMoney,

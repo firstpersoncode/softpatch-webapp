@@ -1,8 +1,8 @@
 import { Box } from '@mui/material';
-import SideBar from '@/components/publicPages/openings/SideBar';
-import TopBar from '@/components/publicPages/openings/TopBar';
-import JobList from '@/components/publicPages/openings/JobList';
-import { countOpenings, getOpenings } from '@/services/opening';
+import SideBar from './components/SideBar';
+import TopBar from './components/TopBar';
+import JobList from './components/JobList';
+import { countOpenings, getOpenings } from '@/app/api/opening';
 import { cache } from 'react';
 
 const withCacheGetOpenings = cache(getOpenings);

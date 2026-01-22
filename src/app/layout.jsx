@@ -2,9 +2,9 @@ import { Geist, Geist_Mono } from 'next/font/google';
 import { GoogleTagManager, GoogleAnalytics } from '@next/third-parties/google';
 import 'react-quill-new/dist/quill.snow.css';
 import './globals.css';
-import Providers from '@/providers/Providers';
-import Analytics from '@/components/Analytics';
-import { APP_NAME } from '@/utils/constants';
+import Providers from '@/app/providers/Providers';
+import Analytics from '@/app/components/Analytics';
+import { APP_NAME } from '@/app/utils/constants';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',

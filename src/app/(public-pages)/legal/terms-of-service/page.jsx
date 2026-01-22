@@ -8,14 +8,14 @@ import {
   ListItem,
   ListItemText,
 } from '@mui/material';
-import Header from '@/components/Header';
-import Footer from '@/components/publicPages/home/Footer';
-import { APP_NAME } from '@/utils/constants';
+import Header from '@/app/components/Header';
+import Footer from '@/app/components/home/Footer';
+import { APP_NAME } from '@/app/utils/constants';
 import Link from 'next/link';
-import HeaderMenu from '@/components/HeaderMenu';
+import HeaderMenu from '@/app/components/HeaderMenu';
 import { format } from 'date-fns';
-import ChatWindow from '@/components/publicPages/home/ChatWindow';
-import HelpCenterSection from '@/components/publicPages/home/HelpCenterSection';
+import ChatWindow from '@/app/components/home/ChatWindow';
+import HelpCenterSection from '@/app/components/home/HelpCenterSection';
 
 export async function generateMetadata(_, parent) {
   const previousImages = (await parent).openGraph?.images || [];

@@ -1,13 +1,12 @@
 import { Box } from '@mui/material';
-import HeroSection from '@/components/publicPages/home/HeroSection';
-import StatsSection from '@/components/publicPages/home/StatsSection';
-import PartnersSection from '@/components/publicPages/home/PartnersSection';
-// import DualPlatformSection from '@/components/publicPages/home/DualPlatformSection';
-import ReviewsSection from '@/components/publicPages/home/ReviewsSection';
-import WhyChooseUsSection from '@/components/publicPages/home/WhyChooseUsSection';
-import Footer from '@/components/publicPages/home/Footer';
-import WhoWeAre from '@/components/publicPages/home/WhoWeAre';
-import HelpCenterSection from '@/components/publicPages/home/HelpCenterSection';
+import HeroSection from '@/app/components/home/HeroSection';
+import StatsSection from '@/app/components/home/StatsSection';
+import PartnersSection from '@/app/components/home/PartnersSection';
+import ReviewsSection from '@/app/components/home/ReviewsSection';
+import WhyChooseUsSection from '@/app/components/home/WhyChooseUsSection';
+import Footer from '@/app/components/home/Footer';
+import WhoWeAre from '@/app/components/home/WhoWeAre';
+import HelpCenterSection from '@/app/components/home/HelpCenterSection';
 
 export default function Home() {
   return (

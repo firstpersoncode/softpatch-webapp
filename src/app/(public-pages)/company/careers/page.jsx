@@ -1,13 +1,13 @@
 import { Box, Container } from '@mui/material';
-import Header from '@/components/Header';
-import Footer from '@/components/publicPages/home/Footer';
-import HeroSection from '@/components/publicPages/careers/HeroSection';
-import WhyJoinUs from '@/components/publicPages/careers/WhyJoinUs';
-import CareersClient from '@/components/publicPages/careers/CareersClient';
-import HeaderMenu from '@/components/HeaderMenu';
-import { APP_NAME } from '@/utils/constants';
-import ChatWindow from '@/components/publicPages/home/ChatWindow';
-import HelpCenterSection from '@/components/publicPages/home/HelpCenterSection';
+import Header from '@/app/components/Header';
+import Footer from '@/app/components/home/Footer';
+import HeroSection from './components/HeroSection';
+import WhyJoinUs from './components/WhyJoinUs';
+import CareersClient from './components/CareersClient';
+import HeaderMenu from '@/app/components/HeaderMenu';
+import { APP_NAME } from '@/app/utils/constants';
+import ChatWindow from '@/app/components/home/ChatWindow';
+import HelpCenterSection from '@/app/components/home/HelpCenterSection';
 
 const jobs = [
   {

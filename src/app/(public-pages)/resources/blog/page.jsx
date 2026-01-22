@@ -6,14 +6,14 @@ import {
   Psychology as PsychologyIcon,
   Lightbulb as LightbulbIcon,
 } from '@mui/icons-material';
-import Header from '@/components/Header';
-import Footer from '@/components/publicPages/home/Footer';
-import BlogHero from '@/components/publicPages/blog/BlogHero';
-import BlogClient from '@/components/publicPages/blog/BlogClient';
-import HeaderMenu from '@/components/HeaderMenu';
-import { APP_NAME } from '@/utils/constants';
-import ChatWindow from '@/components/publicPages/home/ChatWindow';
-import HelpCenterSection from '@/components/publicPages/home/HelpCenterSection';
+import Header from '@/app/components/Header';
+import Footer from '@/app/components/home/Footer';
+import BlogHero from './components/BlogHero';
+import BlogClient from './components/BlogClient';
+import HeaderMenu from '@/app/components/HeaderMenu';
+import { APP_NAME } from '@/app/utils/constants';
+import ChatWindow from '@/app/components/home/ChatWindow';
+import HelpCenterSection from '@/app/components/home/HelpCenterSection';
 
 const blogPosts = [
   {

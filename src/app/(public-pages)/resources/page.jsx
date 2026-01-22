@@ -6,14 +6,14 @@ import {
   WorkOutline as WorkIcon,
   PersonOutline as PersonIcon,
 } from '@mui/icons-material';
-import Header from '@/components/Header';
-import Footer from '@/components/publicPages/home/Footer';
-import HelpHero from '@/components/publicPages/help/HelpHero';
-import HelpClient from '@/components/publicPages/help/HelpClient';
-import { APP_NAME, THEME_PRIMARY_COLOR } from '@/utils/constants';
-import HeaderMenu from '@/components/HeaderMenu';
-import { FAQ } from '@/utils/faq';
-import HelpCards from '@/components/publicPages/help/HelpCards';
+import Header from '@/app/components/Header';
+import Footer from '@/app/components/home/Footer';
+import HelpHero from './components/HelpHero';
+import HelpClient from './components/HelpClient';
+import { APP_NAME, THEME_PRIMARY_COLOR } from '@/app/utils/constants';
+import HeaderMenu from '@/app/components/HeaderMenu';
+import { FAQ } from '@/app/utils/faq';
+import HelpCards from './components/HelpCards';
 
 // Helper function to convert hex to rgba
 const hexToRgba = (hex, alpha) => {
